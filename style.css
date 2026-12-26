@@ -24,3 +24,35 @@ dialog button{float:right}
 dialog::backdrop{background:#1118}
 @media(max-width:720px){section{grid-template-columns:1fr}.cover{height:372px}h1{margin:.9em 0}}
 @media(prefers-reduced-motion:reduce){.phone{transition:none}}
+html{scroll-behavior:smooth;background:#07080d}
+body{background:#07080d;color:#f6f6ff}
+main{padding-top:0}
+header{height:78px;padding:0;border-color:#ffffff24}
+header a{text-decoration:none;font-size:14px}
+.hero{height:clamp(550px,calc(94svh - 78px),890px);position:relative;display:flex;align-items:center}
+canvas{position:absolute;width:calc(100vw - 18px);left:50%;transform:translateX(-50%);height:100%;top:0;background:radial-gradient(ellipse 38% 56% at 69% 48%,#201946,transparent);touch-action:pan-y;cursor:grab}
+canvas:active{cursor:grabbing}
+.intro{position:relative;pointer-events:none;margin-bottom:4%}
+.label,.controls{font:12px monospace;letter-spacing:.06em;color:#acaec3}
+.label{color:#91eeff;letter-spacing:.18em}
+h1{font-size:min(9.5vw,138px);line-height:.91;letter-spacing:-.08em;margin:.27em 0 .43em}
+em{font:inherit;color:inherit}
+i{font-style:normal;color:#9c96ff}
+.intro a,.controls button{display:inline-block;pointer-events:auto;text-decoration:none;border-radius:40px;padding:16px 24px;background:#eeefff;color:#080815;transition:.25s}
+.intro a:hover,.controls button:hover{background:#96edff;color:#080815}
+.controls{position:absolute;bottom:22px;width:100%;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.controls button{background:transparent;color:white;border:1px solid #ffffff42;padding:10px 16px}
+#work{border-top:1px solid #ffffff24;padding-top:50px;margin:0 0 32px;font-size:clamp(38px,5vw,76px);letter-spacing:-.06em;font-weight:400}
+.phone{color:#17171a}
+section h2{font-weight:400}
+dialog{background:#181925;color:white;border:1px solid #ffffff30}
+@media(max-width:729px){
+header{height:64px}
+.hero{height:clamp(660px,calc(100svh - 64px),960px);align-items:flex-start}
+.intro{margin-top:36px}
+h1{font-size:min(18vw,88px)}
+.intro a{padding:12px 18px;font-size:14px}
+canvas{background:radial-gradient(ellipse 64% 40% at 50% 64%,#201946,transparent)}
+.controls{font-size:10px;letter-spacing:0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

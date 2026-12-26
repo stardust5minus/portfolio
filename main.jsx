@@ -1,4 +1,71 @@
 import React from "react"
+
+function Orbit(){
+ const canvas=React.useRef()
+ const [paused,pause]=React.useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
+ React.useEffect(()=>{
+  const el=canvas.current,c=el.getContext('2d')
+  let x=0,y=0,u=0,v=0,time=0,last=0,pulse=-10,frame,w,h
+  function resize(){
+   w=el.clientWidth;h=el.clientHeight
+   const d=Math.min(devicePixelRatio,1.6)
+   el.width=w*d;el.height=h*d;c.scale(d,d)
+   if(paused)draw(0)
+  }
+  function move(e){
+   const b=el.getBoundingClientRect()
+   u=(e.clientX-b.left)/w-.5;v=(e.clientY-b.top)/h-.5
+  }
+  function reset(){u=v=0}
+  function tap(e){move(e);pulse=time}
+  function draw(now){
+   if(!paused)frame=requestAnimationFrame(draw)
+   if(now && now-last<30)return
+   time+=Math.min(.06,(now-last)/1000);last=now
+   x+=(u-x)*.13;y+=(v-y)*.13
+   const mobile=w<730, cx=w*(mobile?.5:.703),cy=h*(mobile?.633:.49)
+   const r=Math.min(w*(mobile?.185:.114),h*(mobile?.106:.154))
+   c.clearRect(0,0,w,h)
+   c.globalCompositeOperation='lighter'
+   const age=time-pulse
+   const turn=.45*Math.sin(time*.44)+x*1.9, tilt=.36+y*1.8+.21*Math.cos(time*.5)
+   const a=Math.cos(turn),b=Math.sin(turn),d=Math.cos(tilt),f=Math.sin(tilt)
+   for(let j=0;j<64;j++){
+    const k=j/64,q=k*6.283
+    c.beginPath()
+    for(let i=0;i<=240;i++){
+     const t=i*Math.PI/120, m=t*3+time*.26
+     const wave=Math.exp(-age*2)*.44*Math.sin(t*9-age*11)
+     const radius=1.37+.55*Math.cos(m)+(.32+wave)*Math.cos(q+2*t)
+     const X=radius*Math.cos(2*t),Y=radius*Math.sin(2*t),Z=.83*Math.sin(m)+.42*Math.sin(q+2*t)
+     const A=X*a-Z*b,B=Z*a+X*b,S=r*4.9/(5+B*d-Y*f)
+     const px=cx+A*S,py=cy+(Y*d+B*f)*S
+     if(i)c.lineTo(px,py);else c.moveTo(px,py)
+    }
+    c.strokeStyle='hsla('+(175+119*k+15*Math.sin(time*.6)+waveHue(age))+',100%,66%,.58)'
+    c.lineWidth=.85;c.stroke()
+   }
+   if(age<1.3){
+    c.beginPath();c.arc(cx+x*w,cy+y*h,r*age*2,0,7)
+    c.strokeStyle='rgba(140,225,255,'+(.65-age*.5)+')';c.stroke()
+   }
+  }
+  function waveHue(age){return 85*Math.exp(-age*2)}
+  const obs=new ResizeObserver(resize);obs.observe(el);resize()
+  el.onpointermove=move;el.onpointerleave=reset;el.onpointerdown=tap
+  if(!paused)frame=requestAnimationFrame(draw)
+  return ()=>{cancelAnimationFrame(frame);obs.disconnect()}
+ },[paused])
+ return <div className="hero">
+  <canvas ref={canvas} aria-hidden="true"/>
+  <div className="intro"><div className="label">PORTFOLIO　/　01</div>
+  <h1>UI/UX<br/><em>Designer</em><i>.</i></h1>
+  <a href="#work">Explore work　↘</a></div>
+  <div className="controls"><button onClick={()=>pause(!paused)}>{paused?'▷　Play':'Ⅱ　Pause'}</button>
+  <div>{paused?'Motion paused':'Drag to rotate　/　Tap to pulse'}</div></div>
+ </div>
+}
+
 import {createRoot} from "react-dom/client"
 import "./style.css"
 
@@ -11,9 +78,9 @@ function App(){
  const [i,select]=React.useState(0)
  const p=projects[i]
  return <main>
-  <header><b>✳ &nbsp; Portfolio</b><a href="#work">Selected work ↓</a></header>
-  <h1>UI/UX <em>Design.</em></h1>
-  <section id="work">{projects.map(([name,type],n)=>
+  <header><b>✳ &nbsp; Stardust</b><a href="#work">Selected work ↓</a></header>
+  <Orbit/><h2 id="work">Selected work</h2>
+  <section>{projects.map(([name,type],n)=>
    <button key={name} onClick={()=>{select(n);dialog.current.showModal()}}>
     <div className={'cover c'+n}>
      <div className="phone">
@@ -28,3 +95,5 @@ function App(){
  </main>
 }
 createRoot(document.getElementById('root')).render(<App/>)
+
+
