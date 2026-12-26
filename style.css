@@ -1,0 +1,26 @@
+body{background:#faf9f5;color:#20201e;font:16px Arial;margin:0}
+main{width:90%;max-width:1280px;margin:auto;padding:32px 0 80px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ccc;padding-bottom:24px}
+a{color:inherit;text-underline-offset:5px}
+b{font-size:21px}
+h1{font-size:min(13.4vw,188px);font-weight:500;letter-spacing:-.085em;margin:.45em 0}
+em{font-family:Georgia;font-weight:400;color:#254fff}
+section{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+button{font:inherit;background:none;border:none;padding:0;text-align:left;color:inherit;cursor:pointer}
+.cover{height:clamp(340px,34vw,480px);display:grid;place-items:center;overflow:hidden;background:#b9d4ff;border-radius:18px}
+.phone{box-sizing:border-box;width:218px;height:422px;border:7px solid #18191a;background:white;border-radius:36px;padding:12px;margin-top:48px;box-shadow:10px 22px 40px #13234a40;transform:rotate(-9deg);transition:.35s}
+button:hover .phone,button:focus-visible .phone{transform:translateY(-16px)}
+strong,span,small{display:block;text-align:center}
+strong{margin:25px 0 15px;font-size:22px;letter-spacing:-1px}
+.map{background:repeating-linear-gradient(30deg,transparent 0 26px,white 27px 33px),repeating-linear-gradient(-60deg,#e6eee4 0 38px,white 39px 45px);border-radius:16px}
+span{font-size:14px;background:#20201e;color:white;border-radius:24px;padding:14px 0;margin-top:16px}
+.c1{background:#ffc4a9}
+.c1 .phone{transform:rotate(9deg);background:#222;color:white}
+.timer{display:grid;place-items:center;height:144px;width:144px;margin:auto;border:10px solid #ff926a;border-left-color:#464442;border-radius:100%;font-size:38px}
+.c1 span{background:#ff926a;color:#222}
+h2{margin:18px 0 6px;font-size:28px;letter-spacing:-1px}
+dialog{max-width:min(70vw,420px);border:0;border-radius:20px;padding:32px;line-height:1.5}
+dialog button{float:right}
+dialog::backdrop{background:#1118}
+@media(max-width:720px){section{grid-template-columns:1fr}.cover{height:372px}h1{margin:.9em 0}}
+@media(prefers-reduced-motion:reduce){.phone{transition:none}}
