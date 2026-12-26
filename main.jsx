@@ -78,7 +78,7 @@ function App(){
  const [i,select]=React.useState(0)
  const p=projects[i]
  return <main>
-  <header><b>✳ &nbsp; Stardust</b><a href="#work">Selected work ↓</a></header>
+  <header><b>✳ &nbsp; Jane Lou</b><a href="#work">Selected work ↓</a></header>
   <Orbit/><h2 id="work">Selected work</h2>
   <section>{projects.map(([name,type],n)=>
    <button key={name} onClick={()=>{select(n);dialog.current.showModal()}}>
