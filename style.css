@@ -82,3 +82,29 @@ canvas{background:radial-gradient(ellipse 64% 40% at 50% 64%,#201946,transparent
   }
   .intro h1 b:last-child::after {animation-duration:300ms}
 }
+
+.stage {position:relative; height:158svh; margin-bottom:-49svh; pointer-events:none}
+.stage .hero {position:sticky;top:0;height:calc(100svh - 78px);min-height:0}
+.stage canvas {pointer-events:auto;opacity:var(--glow,1)}
+.stage .intro {opacity:var(--fade,1);translate:0 var(--rise,0)}
+.stage .controls {opacity:var(--fade,1)}
+#work,section {position:relative}
+section {grid-template-columns:1fr;gap:64px}
+section button {min-width:0}
+section .cover {height:clamp(390px,63svh,720px)}
+section button:first-child {transform-origin:center top;transform:scale(var(--zoom,1))}
+section .phone {margin:0;transition:transform .45s}
+section .c0 {background:radial-gradient(ellipse at 55% 30%,#dcefff,#8eb9ff 68%,#668df0)}
+section .c0 .phone {transform:rotate(-10deg) scale(1.12)}
+section button:hover .c0 .phone {transform:rotate(-4deg) scale(1.17)}
+@media(max-width:729px){
+ .stage .hero {height:calc(100svh - 64px);min-height:605px}
+ section .c0 .phone {transform:rotate(-8deg) scale(.94)}
+}
+.stage:has([data-paused="true"]) {height:auto;margin-bottom:0}
+.stage:has([data-paused="true"]) .hero {position:relative}
+@media(max-height:650px){
+ .stage {height:auto;margin-bottom:0}
+ .stage .hero {position:relative;min-height:550px}
+}
+.stage[data-hidden] :is(.intro,.controls) {visibility:hidden}
