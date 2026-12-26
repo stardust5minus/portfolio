@@ -113,11 +113,16 @@ const finishes=[
  ["Apricot","#ffcdad","#ad563c"],
  ["Graphite","#696974","#191922"]
 ]
-function Device({id}){
+function Device({id,interactive=false}){
  const [,light,dark]=finishes[id]
+ const back=<div className="rear"><div className="camera"><div/><div/></div><div className="logo">◒</div></div>
+ const front=<div className="screen"><div className="island"/></div>
  return <div aria-hidden="true" className="device" style={{'--light':light,'--dark':dark}}>
-  <div className="rear"><div className="camera"><div/><div/></div><div className="logo">◒</div></div>
-  <div className="screen"><div className="island"/></div>
+  {interactive ? ['left','right'].map(side=>
+   <div className={'handset '+side} key={side}>
+    <div className="rotor">{back}{front}<div className="rim"/></div>
+   </div>
+  ) : <>{back}{front}</>}
  </div>
 }
 function Store({close}){
@@ -172,7 +177,7 @@ function App(){
     <div className={'cover c'+n}>
      {n?<div className="phone"><small>9:41　　　　 ● ▰</small><strong>Focus</strong><div className="timer">25:00</div><span>Start session</span></div>:
      <div className="poster"><div><div className="stamp">◒　CONCEPT STORE</div><div className="brand">Luma One</div><div className="openShop">Try the store ↗</div></div>
-     <Device id={0}/></div>}
+     <Device id={0} interactive/></div>}
     </div>    <h2>{name} ↗</h2>{type} · Concept {n+1}
    </button>)}</section>
   <dialog className="shopDialog" aria-label="Luma demo store" ref={store}><Store close={()=>store.current.close()}/></dialog><dialog ref={dialog}><button autoFocus onClick={()=>dialog.current.close()}>Close ×</button><p>Concept / {p[0]}</p><h2>{p[2]}</h2>{p[3]}</dialog>
