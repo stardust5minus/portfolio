@@ -59,7 +59,7 @@ function Orbit(){
  return <div className="hero">
   <canvas ref={canvas} aria-hidden="true"/>
   <div className="intro"><div className="label">PORTFOLIO　/　01</div>
-  <h1>UI/UX<br/><em>Designer</em><i>.</i></h1>
+  <h1 aria-label="UI/UX Designer."><em aria-hidden="true">{[..."UI/UX"].map((letter,n)=><b key={n} style={{animationDelay:(240+n*145)+"ms"}}>{letter}</b>)}</em><br/><em className="titleEnd">Designer<i>.</i></em></h1>
   <a href="#work">Explore work　↘</a></div>
   <div className="controls"><button onClick={()=>pause(!paused)}>{paused?'▷　Play':'Ⅱ　Pause'}</button>
   <div>{paused?'Motion paused':'Drag to rotate　/　Tap to pulse'}</div></div>

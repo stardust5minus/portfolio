@@ -62,11 +62,23 @@ canvas{background:radial-gradient(ellipse 64% 40% at 50% 64%,#201946,transparent
     from { opacity: 0; transform: translateY(9px); }
     to { opacity: 1; transform: translateY(0); }
   }
-  header b, header a, .label, .intro h1, .intro a, .controls {
+  header b, header a, .label, .titleEnd, .intro a, .controls {
     animation: revealText .85s cubic-bezier(.22,.61,.36,1) backwards;
   }
   header a, .label { animation-delay: .12s; }
-  .intro h1 { animation-delay: .24s; animation-duration: 1s; }
-  .intro a { animation-delay: .48s; }
-  .controls { animation-delay: .6s; }
+  .titleEnd { animation-delay: .97s; animation-duration: 1s; }
+  .intro a { animation-delay: 1.12s; }
+  .controls { animation-delay: 1.23s; }
+}
+.titleEnd {display:inline-block}
+.intro h1 b {font:inherit;position:relative}
+@media (prefers-reduced-motion:no-preference){
+  @keyframes typeLetter {from{opacity:0} to{opacity:1}}
+  .intro h1 b {animation:typeLetter 1ms step-start backwards}
+  .intro h1 b::after {
+    content:"";position:absolute;left:calc(100% + .055em);top:.2em;
+    width:.026em;height:.71em;background:#91eeff;opacity:0;
+    animation:typeLetter 145ms step-start;animation-delay:inherit;
+  }
+  .intro h1 b:last-child::after {animation-duration:300ms}
 }
