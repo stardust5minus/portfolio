@@ -108,3 +108,42 @@ section button:hover .c0 .phone {transform:rotate(-4deg) scale(1.17)}
  .stage .hero {position:relative;min-height:550px}
 }
 .stage[data-hidden] :is(.intro,.controls) {visibility:hidden}
+section .c0{background:linear-gradient(125deg,#fafcff,#d5e2f1);container-type:inline-size;color:#16181c}
+.poster{width:87%;display:flex;align-items:center;justify-content:space-between}
+.stamp,.notice{font:12px monospace;letter-spacing:.09em;color:#585f6e}
+.brand{font:bold 8cqw Arial;letter-spacing:-.08em;margin:14px 0 24px}
+.openShop,.buy{display:inline-block;border-radius:30px;padding:13px 23px;background:#0765ce;color:white;font-size:16px}
+.device{width:min(43%,460px);aspect-ratio:1;container-type:inline-size;position:relative;transition:transform .6s;flex-shrink:0}
+.poster:hover .device{transform:scale(1.045) translateY(-2%)}
+.rear,.screen{position:absolute;aspect-ratio: .49;width:46%;top:3%;border-radius:7.4cqw;box-shadow:inset 0 0 0 .48cqw #fff9,inset 0 0 0 1cqw #0003,0 1px 0 .25cqw var(--dark),1cqw 4cqw 5cqw #15233538}
+.rear{left:6%;transform:rotate(-9deg);background:linear-gradient(124deg,white -12%,var(--light) 38%,var(--dark) 160%)}
+.camera{position:absolute;left:8%;top:4%;padding:1.2cqw;border-radius:12cqw;background:linear-gradient(120deg,#fff9,#0001);box-shadow:0 .5cqw 1cqw #0003}
+.camera div{width:12cqw;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 45% 40%,#7a96b0,transparent 12%),radial-gradient(circle,#121626 24%,#263650 28%,#050509 40%,#151522 56%,#000 61%,#eee 65%,#666 70%);box-shadow:.3cqw .6cqw 1cqw #0004}
+.camera div+div{margin-top:.8cqw}
+.camera:after{content:"";position:absolute;left:111%;top:12%;width:4cqw;aspect-ratio:1;background:#fff9dd;border-radius:50%;box-shadow:0 0 .4cqw #0005}
+.logo{position:absolute;top:45%;width:100%;text-align:center;font:9cqw Arial;color:var(--dark)}
+.screen{left:46%;transform:rotate(8deg);background:radial-gradient(ellipse 110% 45% at 90% 22%,transparent 60%,#fff9 61%,var(--light) 64%,transparent 85%),radial-gradient(ellipse 114% 55% at 8% 98%,var(--dark) 15%,var(--light) 58%,white 60%,transparent 63%),linear-gradient(142deg,var(--light),var(--dark) 39%,#101428 65%,var(--light));box-shadow:inset 0 0 0 .5cqw #a0a3ac,inset 0 0 0 1.6cqw #08090d,0 3cqw 5cqw #13213d42}
+.island{width:28%;height:3.4%;margin:7% auto;border-radius:20px;background:black}
+@container(max-width:620px){.poster{flex-direction:column;text-align:center;gap:28px}.poster .device{width:min(67%,240px)}.brand{font-size:42px;margin:7px 0 12px}.openShop{padding:9px 15px}}
+body:has(.shopDialog[open]){overflow:hidden}
+.shopDialog{width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;border-radius:0;background:white;color:#19191c;overscroll-behavior:contain}
+.bar,.line{display:flex;align-items:center;border-bottom:1px solid #ddd;gap:12px}
+.bar{position:sticky;top:0;background:#fafafaeF;z-index:1;padding:16px 5%;justify-content:space-between;font-size:14px}
+.bar button:nth-child(2){font-size:21px;font-weight:bold;letter-spacing:-1px}
+.shelf{width:90%;max-width:1140px;margin:4vh auto}
+.shelf h2{font-size:clamp(36px,5vw,66px);line-height:1;letter-spacing:-.065em}
+.product{display:grid;grid-template-columns:1.6fr 1fr;gap:6%;margin:24px auto 60px}
+.studio{display:grid;place-items:center;background:#f4f5f7;border-radius:26px}
+.studio .device{width:70%;max-width:475px}
+.colors{display:flex;gap:14px}
+.colors button{border-radius:50%;width:36px;height:36px;box-shadow:inset 0 2px 4px #0003}
+.colors button[aria-pressed=true]{outline:2px solid #0765ce;outline-offset:3px}
+.option{display:flex;width:100%;justify-content:space-between;border:1px solid #aaa;border-radius:14px;padding:16px;margin-bottom:10px}
+.option[aria-pressed=true]{border-color:#0765ce;box-shadow:0 0 0 1px #0765ce}
+.buy{margin-top:12px;width:100%;text-align:center;max-width:450px}
+.buy:hover,.openShop:hover{background:#0053ae}
+.line{padding:20px 0}
+.line .device{width:75px}
+.line button{margin-left:auto;text-decoration:underline}
+.back{display:block;margin-top:22px}
+@media(max-width:740px){.product{display:block}.studio{padding:25px}.studio .device{width:min(62%,225px)}.line{font-size:14px}.bar button:nth-child(2){font-size:17px}}

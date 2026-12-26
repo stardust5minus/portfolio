@@ -108,29 +108,74 @@ function Orbit(){
 import {createRoot} from "react-dom/client"
 import "./style.css"
 
+const finishes=[
+ ["Glacier","#cee2f5","#586f94"],
+ ["Apricot","#ffcdad","#ad563c"],
+ ["Graphite","#696974","#191922"]
+]
+function Device({id}){
+ const [,light,dark]=finishes[id]
+ return <div aria-hidden="true" className="device" style={{'--light':light,'--dark':dark}}>
+  <div className="rear"><div className="camera"><div/><div/></div><div className="logo">◒</div></div>
+  <div className="screen"><div className="island"/></div>
+ </div>
+}
+function Store({close}){
+ const [cart,update]=React.useState([])
+ const [page,go]=React.useState('shop')
+ const [color,tint]=React.useState(0)
+ const [size,choose]=React.useState(0)
+ const total=cart.reduce((sum,item)=>sum+item.price,0)
+ const price=799+size*150
+ const specs=['128 GB','256 GB','512 GB']
+ function add(){
+  update([...cart,{color,size,price}]);go('cart')
+ }
+ return <div className="store">
+  <div className="bar"><button onClick={close}>← Portfolio</button><button onClick={()=>go('shop')}>◒ Luma</button><button onClick={()=>go('cart')}>Bag ({cart.length})</button></div>
+  <div className="shelf" key={page}>
+   <div className="notice">CONCEPT STORE　 /　 No real payments</div>
+   {page==='shop'?<div className="product">
+    <div className="studio"><Device id={color}/></div>
+    <div className="config">
+     <h2>Luma One</h2><p>6.3″ OLED display · 48 MP dual camera</p>
+     <h3>Finish. {finishes[color][0]}</h3>
+     <div className="colors">{finishes.map(([name,light],n)=><button key={name} aria-label={name} aria-pressed={color===n} style={{background:light}} onClick={()=>tint(n)}/>)}</div>
+     <h3>Storage.</h3>
+     {specs.map((name,n)=><button key={name} className="option" aria-pressed={size===n} onClick={()=>choose(n)}>{name}<small>${799+n*150}</small></button>)}
+     <button className="buy" onClick={add}>Add to bag　·　${price}</button>
+    </div></div>:
+    page==='done'?<><h2>Demo complete ✓</h2><p>No payment was taken. Nothing will be shipped.</p><button className="buy" onClick={close}>Back to portfolio ↗</button></>:
+    <><h2>{page==='cart'?'Your bag':'Review order'}</h2>
+    {!cart.length&&<p>Your bag is empty.</p>}
+    {cart.map((item,n)=><div className="line" key={n}><Device id={item.color}/><div>Luma One · ${item.price}<br/>{finishes[item.color][0]} / {specs[item.size]}</div>
+    {page==='cart'&&<button onClick={()=>update(cart.filter((_,i)=>i!==n))}>Remove</button>}</div>)}
+    {!!cart.length&&<><h3>Total　${total} USD</h3>
+    <button className="buy" onClick={()=>{if(page==='cart')go('review');else{update([]);go('done')}}}>{page==='cart'?'Checkout →':'Simulate purchase ✓'}</button></>}
+    <button className="back" onClick={()=>go(page==='cart'?'shop':'cart')}>← {page==='cart'?'Continue shopping':'Edit bag'}</button></>}
+  </div>
+ </div>
+}
 const projects = [
- ["Wayfind","Travel planning","Compare routes without losing your place.","Keep the map visible while a bottom sheet shows travel time and transfers. Test whether riders can compare two routes and return to their first choice."],
+ ["Luma","E-commerce website"],
  ["Tempo","Focus timer","Start a focus session in one tap.","Open directly to the last timer duration. Keep pause within reach and separate it from ending a session to prevent accidental resets."]
 ]
 function App(){
- const dialog=React.useRef(null)
+ const dialog=React.useRef(null),store=React.useRef(null)
  const [i,select]=React.useState(0)
  const p=projects[i]
  return <main>
   <header><b>✳ &nbsp; Jane Lou</b><a href="#work">Selected work ↓</a></header>
   <div className="stage"><Orbit/></div><h2 id="work">Selected work</h2>
   <section>{projects.map(([name,type],n)=>
-   <button key={name} onClick={()=>{select(n);dialog.current.showModal()}}>
+   <button key={name} onClick={()=>{if(!n){store.current.showModal();return}select(n);dialog.current.showModal()}}>
     <div className={'cover c'+n}>
-     <div className="phone">
-      <small>9:41　　　　 ● ▰</small>
-      {n ? <><strong>Focus</strong><div className="timer">25:00</div><span>Start session</span></> :
-      <><strong>Good morning.</strong><div className="map"><svg viewBox="0 0 200 150"><path d="M28 120V65H108V28H175" fill="none" stroke="#254fff" strokeWidth="6" strokeLinejoin="round"/><circle cx="28" cy="120" r="9"/><circle cx="175" cy="28" r="10" fill="#254fff"/></svg></div><span>City Center　 18 min</span></>}
-     </div>
-    </div>
-    <h2>{name} ↗</h2>{type} · Concept {n+1}
+     {n?<div className="phone"><small>9:41　　　　 ● ▰</small><strong>Focus</strong><div className="timer">25:00</div><span>Start session</span></div>:
+     <div className="poster"><div><div className="stamp">◒　CONCEPT STORE</div><div className="brand">Luma One</div><div className="openShop">Try the store ↗</div></div>
+     <Device id={0}/></div>}
+    </div>    <h2>{name} ↗</h2>{type} · Concept {n+1}
    </button>)}</section>
-  <dialog ref={dialog}><button autoFocus onClick={()=>dialog.current.close()}>Close ×</button><p>Concept / {p[0]}</p><h2>{p[2]}</h2>{p[3]}</dialog>
+  <dialog className="shopDialog" aria-label="Luma demo store" ref={store}><Store close={()=>store.current.close()}/></dialog><dialog ref={dialog}><button autoFocus onClick={()=>dialog.current.close()}>Close ×</button><p>Concept / {p[0]}</p><h2>{p[2]}</h2>{p[3]}</dialog>
  </main>
 }
 createRoot(document.getElementById('root')).render(<App/>)
