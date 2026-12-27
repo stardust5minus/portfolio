@@ -334,3 +334,23 @@ section>button:hover .cover{transform:scale(1.015)}
 .product .buy{background:#0071e3}
 .product .buy:hover{background:#0077ed}
 .product .rot-shadow{background:radial-gradient(ellipse,#000c,transparent 70%)}
+
+/* Unified Luma store palette: obsidian / graphite / carbon / steel / ash / porcelain / one blue */
+.shopDialog{background:#000;color:#f5f5f7}
+.bar{background:rgba(22,22,23,.82);backdrop-filter:blur(14px);border-bottom:1px solid #333336;color:#f5f5f7}
+.bar button{color:#f5f5f7}
+.cats button{color:#a1a1a6}
+.cats button:hover{background:#1d1d1f;color:#f5f5f7}
+.cats button[aria-pressed=true]{background:#f5f5f7;color:#000}
+.notice{color:#86868b}
+.banner,.b-SmartPhone,.b-SmartWatch,.b-Earphones,.b-Headphones,.b-Accessories{background:radial-gradient(90% 140% at 78% 20%,#23262e 0%,#000 58%);color:#f5f5f7;border:1px solid #28282c}
+.banner p{color:#a1a1a6}
+.banner-cat{color:#86868b}
+.card{background:#1d1d1f;border:1px solid #333336;color:#f5f5f7;border-radius:28px}
+.card p{color:#a1a1a6}
+.card-art,.banner-glyph,.line-glyph{background:radial-gradient(80% 100% at 50% 30%,#2a2e38,#0a0a0c 75%);border:1px solid #333336;color:#f5f5f7}
+.buy,.buy.small{background:#0071e3;color:#fff}
+.buy:hover,.buy.small:hover{background:#0077ed}
+.line{border-bottom:1px solid #333336;color:#f5f5f7}
+.line button{color:#2997ff}
+.shelf h2{color:#f5f5f7}
