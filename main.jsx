@@ -1,3 +1,5 @@
+import {useSpin} from './useSpin.jsx'
+import {Gear,ProductArt} from './Gear.jsx'
 import React from "react"
 
 function Orbit(){
@@ -99,7 +101,7 @@ function Orbit(){
     </em>
    )}
   </h1>
-  <p className="intro-line">Jane Lou — Cognitive Science at UC Davis. I design research tools and interfaces grounded in how people think, speak, and remember.</p>
+  <p className="intro-line">I study how people think.<br/>I design how they interact.</p>
   <a href="#work">Explore work　↘</a></div>
   <div className="controls"><button onClick={()=>pause(!paused)}>{paused?'▷　Play':'Ⅱ　Pause'}</button>
   <div>{paused?'Motion paused':'Drag to rotate　/　Tap to pulse'}</div></div>
@@ -107,21 +109,33 @@ function Orbit(){
 }
 
 import {createRoot} from "react-dom/client"
-import "./style.css"
+
 
 const finishes=[
  ["Glacier","#cee2f5","#586f94"],
  ["Apricot","#ffcdad","#ad563c"],
  ["Graphite","#696974","#191922"]
 ]
-function Device({id,interactive=false}){
+function Camera({model=0,studio=false}){
+ const triple=model===1||model===3
+ return <div aria-hidden="true" className={'opticsPack'+(triple?' triple':'')}>
+  {Array.from({length:triple?3:2},(_,i)=><div key={i} className="barrel">
+   {studio&&<><div className="opticPart sensor"/><div className="opticPart iris"/><div className="opticPart convex"/><div className="opticPart coated"/></>}
+   <div className="glass"/>
+   {studio&&<><div className="opticPart bezel"/><div className="opticPart shield"/></>}
+  </div>)}
+  <div className="led"/><div className="micPort"/>
+ </div>
+}
+function Device({id,interactive=false,model=0,studio=false,turning=false}){
  const [,light,dark]=finishes[id]
- const back=<div className="rear"><div className="camera"><div/><div/></div><div className="logo">◒</div></div>
+ const {resetSpin,...spin}=useSpin()
+ const back=<div className="rear"><Camera model={model} studio={studio}/><div className="logo">◒</div></div>
  const front=<div className="screen"><div className="island"/></div>
- return <div aria-hidden="true" className="device" style={{'--light':light,'--dark':dark}}>
-  {interactive ? ['left','right'].map(side=>
-   <div className={'handset '+side} key={side}>
-    <div className="rotor">{back}{front}<div className="rim"/></div>
+ return <div {...(studio?{}:spin)} className={studio?"device":"device turnPhone"} style={{'--light':light,'--dark':dark}}>
+  {!studio||turning ? ['left','right'].map(side=>
+   <div className={'handset '+side+(interactive?' flipPhone':'')} key={side}>
+    <div className="rotor">{back}{front}<div className="rim rim-l"/><div className="rim rim-r"/></div>
    </div>
   ) : <>{back}{front}</>}
  </div>
@@ -131,94 +145,58 @@ const hotspots=[
  {id:'display',x:50,y:36,label:'Display',title:'A screen that outshines noon.',rows:[['6.3″ OLED','2622 × 1206 · 460 ppi'],['120 Hz','Adaptive 1–120 Hz refresh'],['2,600 nits','Peak outdoor brightness'],['1.5 mm','Bezel, all the way around']]},
  {id:'body',x:50,y:60,label:'Body & chip',title:'Light in hand. Heavy on power.',rows:[['Luma A1','3 nm · 8-core · on-device AI'],['5,400 mAh','Two-day battery, 65 W wired'],['168 g','Aerospace aluminum unibody'],['IP68','6 m for 30 minutes']]}
 ]
-function ExplodedCamera(){
- const parts=[
-  {x:38,rx:7,ry:30,fill:'#bcd8ff'},
-  {x:82,rx:10,ry:36,fill:'#8fb6e8'},
-  {x:128,rx:8,ry:32,fill:'#6f97cc'},
-  {x:172,rx:11,ry:38,fill:'#4c74ad'},
-  {x:216,rx:6,ry:30,fill:'#7fd0c9'}
- ]
- return <svg className="exploded-side" viewBox="0 0 330 128" aria-hidden="true">
-  <defs>
-   <linearGradient id="phoneSide" x1="0" x2="1"><stop offset="0" stopColor="#dbe9f8"/><stop offset="1" stopColor="#7d99bd"/></linearGradient>
-   <linearGradient id="lensSide" x1="0" x2="1"><stop offset="0" stopColor="#eaf4ff" stopOpacity=".95"/><stop offset=".55" stopColor="#7fa8d8" stopOpacity=".75"/><stop offset="1" stopColor="#22385c" stopOpacity=".95"/></linearGradient>
-  </defs>
-  <line className="axis" x1="14" y1="64" x2="306" y2="64"/>
-  {parts.map((part,n)=><g className="ex-part" key={n} style={{animationDelay:(n*0.1)+'s'}}>
-   <ellipse cx={part.x} cy="64" rx={part.rx} ry={part.ry} fill="url(#lensSide)" stroke="#cfe4ff" strokeWidth="1.4"/>
-   <ellipse cx={part.x-part.rx*0.35} cy="50" rx={part.rx*0.32} ry={part.ry*0.42} fill="#ffffff" opacity=".55"/>
-  </g>)}
-  <g className="ex-part" style={{animationDelay:'0.5s'}}>
-   <rect x="248" y="34" width="10" height="60" rx="3" fill="#2a6a72" stroke="#7fd0c9"/>
-   <rect x="262" y="26" width="14" height="76" rx="5" fill="#1b2436" stroke="#5a6c8c"/>
-  </g>
-  <g className="phone-profile">
-   <rect x="292" y="6" width="17" height="116" rx="8" fill="url(#phoneSide)"/>
-   <rect x="286" y="30" width="8" height="42" rx="4" fill="#a9c4e2"/>
-   <circle cx="290" cy="42" r="5" fill="#101a2c"/>
-   <circle cx="290" cy="60" r="5" fill="#101a2c"/>
-  </g>
- </svg>
-}
-function StudioDevice({color}){
+function StudioDevice({color,model}){
  const [active,setActive]=React.useState(null)
- const [angle,setAngle]=React.useState(162)
- const mouse=React.useRef(0)
- const hovering=React.useRef(false)
- const scrollP=React.useRef(0)
- const box=React.useRef(null)
- const spot=hotspots.find(h=>h.id===active)
- const norm=((angle%360)+360)%360
- const backFacing=norm>90&&norm<270
- React.useEffect(()=>{
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
-  let raf
-  const tick=now=>{
-   const sway=hovering.current||active?0:Math.sin(now*0.00045)*24
-   const target=180+mouse.current*100+scrollP.current*150+sway
-   setAngle(a=>a+(target-a)*0.055)
-   raf=requestAnimationFrame(tick)
-  }
-  raf=requestAnimationFrame(tick)
-  const dlg=box.current&&box.current.closest('dialog')
-  const onScroll=()=>{
-   if(!box.current)return
-   const r=box.current.getBoundingClientRect()
-   scrollP.current=Math.max(-0.5,Math.min(0.5,(innerHeight-r.top)/(innerHeight+r.height)-0.5))
-  }
-  onScroll()
-  if(dlg)dlg.addEventListener('scroll',onScroll,{passive:true})
-  return ()=>{cancelAnimationFrame(raf);if(dlg)dlg.removeEventListener('scroll',onScroll)}
- },[active])
- function track(e){
-  const r=e.currentTarget.getBoundingClientRect()
-  mouse.current=((e.clientX-r.left)/r.width-0.5)*2
-  hovering.current=true
+  const phone=phoneModels[model]
+ const triple=model===1||model===3
+ const details=model===0?hotspots:[
+  {...hotspots[0],title:triple?'Three lenses. Three perspectives.':'Two lenses. One compact body.',rows:[[triple?'50 MP':'48 MP','Main camera'],['Wide','Ultrawide camera'],...(triple?[[model===1?'5×':'Tele','Telephoto camera']]:[])]},
+  {...hotspots[1],title:phone.name,rows:[['Screen',phone.spec.split(' · ')[0]]]}
+ ]
+ const [hover,preview]=React.useState(null)
+ const [lens,pick]=React.useState(0)
+ const [turned,setTurned]=React.useState(false)
+
+ const {resetSpin,...spin}=useSpin(deg=>{preview(null);setActive(null);setTurned(deg%360!==0)})
+ function home(){
+  const el=pair.current
+  resetSpin(el)
+
  }
- const [,light,dark]=finishes[color]
- return <div className="studio" ref={box} onMouseLeave={()=>{setActive(null);hovering.current=false;mouse.current=0}}
-  onPointerMove={track}>
-  <div className="rot-phone" style={{'--light':light,'--dark':dark}} aria-label="Luma One 360 degree view">
-   <div className="rot-inner" style={{transform:'rotateY('+angle+'deg)'}}>
-    <div className="screen"><div className="island"/></div>
-    <div className="rear"><div className="camera"><div/><div/></div><div className="logo">◒</div></div>
-    <div className="rim rim-r"/><div className="rim rim-l"/>
-   </div>
-   <div className="rot-shadow"/>
+ const pair=React.useRef(null)
+ const feature=hover||active
+ const spot=details.find(h=>h.id===(hover==='camera'?active:feature))
+ function inspect(e){
+  if(e.pointerType!=='mouse'||e.buttons)return
+  const rect=e.currentTarget.getBoundingClientRect()
+  const x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height
+  pick(triple&&x>.49&&y>.2&&y<.8?2:y>.49?1:0)
+  preview('camera')
+ }
+ function toggle(id){
+  if(turned)home();const next=active===id?null:id
+  preview(null);setActive(next)
+ }
+ return <div className="studio twin" data-feature={feature} data-lens={lens} data-explode={hover==='camera'||(!hover&&active==='camera'&&matchMedia('(hover:none)').matches)}>
+  <div ref={pair} className="pair" {...spin} tabIndex={0} aria-label="Drag to rotate both phones">
+   <Device id={color} model={model} studio turning={turned}/>
+   {!turned&&details.map(h=><button key={h.id} className={'zone z-'+h.id} aria-label={h.label+' specs'} aria-pressed={active===h.id}
+    onPointerEnter={e=>{if(h.id==='camera')inspect(e);else if(e.pointerType==='mouse')preview(h.id)}} onPointerMove={h.id==='camera'?inspect:undefined} onPointerLeave={()=>preview(null)}
+    onFocus={e=>{if(e.target.matches(':focus-visible'))preview(h.id)}} onBlur={()=>preview(null)}
+    onClick={()=>toggle(h.id)}><div className="point">+</div></button>)}
   </div>
-  {hotspots.filter(h=>Math.abs(Math.cos(norm*Math.PI/180))>0.35&&(h.id==='display'?!backFacing:backFacing)).map(h=><button key={h.id} className={'hotspot'+(active===h.id?' on':'')}
-   style={{left:h.x+'%',top:h.y+'%'}} aria-label={h.label+' specs'}
-   onPointerDown={e=>e.stopPropagation()}
-   onMouseEnter={()=>setActive(h.id)} onFocus={()=>setActive(h.id)} onClick={()=>setActive(h.id)}><i/></button>)}
-  {spot&&<div className={'spec-card spec-'+spot.id} key={spot.id} onPointerDown={e=>e.stopPropagation()}>
-   <div className="spec-kicker">LUMA ONE / {spot.label.toUpperCase()}</div>
+  <div className="featureBar">{turned&&<button onClick={home}>Reset ↺</button>}
+   {details.map(h=><button key={h.id} aria-pressed={feature===h.id} onClick={()=>toggle(h.id)}>{h.label}</button>)}
+  </div>
+  {spot?<div className="featureDetail" key={spot.id}>
+   <div className="spec-kicker">{phone.name.toUpperCase()} / {spot.label.toUpperCase()}</div>
    <h3>{spot.title}</h3>
-   {spot.id==='camera'&&<ExplodedCamera/>}
-   <dl>{spot.rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-   <div className="spec-note">Concept specs — this phone does not exist (yet).</div>
-  </div>}
-  {!spot&&<div className="studio-hint">Move your cursor — it turns with you · hover the hotspots</div>}
+   <div className="detailGrid">
+
+    <dl>{spot.rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+   </div>
+   <div className="spec-note">Concept specifications · Illustration only</div>
+  </div>:<div className="twinHint">Drag 360° · Hover over a lens · Click for specs</div>}
  </div>
 }
 function LumaMark(){
@@ -236,14 +214,7 @@ const catalog={
  SmartWatch:[["Luma Watch S","AMOLED · sleep & recovery tracking",299,"◷","#ffe3c2","#e08a4c"],["Luma Watch Trail","Titanium · dual-band GPS",399,"◷","#d7e8d4","#4c7a52"]],
  Earphones:[["Luma Buds Air","Open fit · 30 h with case",129,"◍","#e3e0ff","#7a6fd0"],["Luma Buds Pro","Adaptive ANC · spatial audio",199,"◍","#ffd9e8","#c04c7a"]],
  Headphones:[["Luma Halo","Over-ear · 60 h battery",349,"◖","#d2ecff","#3c7ab0"],["Luma Halo Studio","Planar drivers · wired + wireless",449,"◖","#e8e2d4","#8a6f3c"]],
- Accessories:[["Mag Case","Snap-on · recycled shell",49,"▣","#ffe9d2","#c07a3c"],["65W GaN Charger","Two USB-C · foldable prongs",39,"⚡","#e2f2e4","#4c8a52"],["Braided Cable","USB-C · 2 m · 240 W",19,"∿","#e0e6ff","#5a6ac0"],["Watch Band","Fluoroelastomer · 5 colors",45,"⌒","#ffd9d9","#b04c4c"]]
-}
-const banners={
- SmartPhone:["Luma One.","Light, held. A camera that sees in the dark."],
- SmartWatch:["Time, tuned to you.","Health sensors that whisper, not nag."],
- Earphones:["Small buds. Big quiet.","Silence on tap, music in full."],
- Headphones:["Halo sound.","A room of your own, anywhere."],
- Accessories:["Finish the kit.","Cases, chargers, and the little things."]
+ Accessories:[["Mag Case","Snap-on · recycled shell",49,"▣","#ffe9d2","#c07a3c"],["65W GaN Charger","Two USB-C · foldable prongs",39,"⚡","#e2f2e4","#4c8a52"],["Braided Cable","USB-C · 2 m · 240 W",19,"∿","#e0e6ff","#5a6ac0"],["Watch Band","Fluoroelastomer · 4 colors",45,"⌒","#ffd9d9","#b04c4c"]]
 }
 const phoneModels=[
  {name:'Luma One',tag:'Light, held.',base:799,spec:'6.3″ OLED display · 48 MP dual camera',finish:0},
@@ -264,12 +235,11 @@ function Store({close}){
  const specs=['128 GB','256 GB','512 GB']
  const cats=['SmartPhone','SmartWatch','Earphones','Headphones','Accessories']
  function addPhone(){
-  update([...cart,{name:phone.name,detail:finishes[color][0]+' / '+specs[size],price,color}]);go('cart')
+  update([...cart,{name:phone.name,detail:finishes[color][0]+' / '+specs[size],price,color,model}]);go('cart')
  }
- function addItem([name,detail,price,glyph,light,dark]){
-  update([...cart,{name,detail,price,glyph,light,dark}]);go('cart')
- }
- return <div className="store">
+ const storeRef=React.useRef(null)
+ React.useLayoutEffect(()=>{storeRef.current.closest('dialog').scrollTop=0},[cat,page])
+ return <div className="store" ref={storeRef}>
   <div className="bar">
    <button onClick={close}>← Portfolio</button>
    <button className="logoBtn" onClick={()=>{setCat('SmartPhone');go('shop')}}><LumaMark/> Luma</button>
@@ -278,18 +248,16 @@ function Store({close}){
   </div>
   <div className="shelf" key={page+cat}>
    <div className="notice">CONCEPT STORE　 /　 No real payments</div>
-   {page==='shop'?<>
-    <div className={'banner b-'+cat}>
-     <div><div className="banner-cat">{cat}</div><h2>{cat==='SmartPhone'?phone.name+'.':banners[cat][0]}</h2><p>{cat==='SmartPhone'?phone.tag+' '+phone.spec+'.':banners[cat][1]}</p></div>
-     {cat==='SmartPhone'?<Device id={color}/>:
-      <div className="banner-glyph" style={{'--light':catalog[cat][0][4],'--dark':catalog[cat][0][5]}}>{catalog[cat][0][3]}</div>}
-    </div>
-    {cat==='SmartPhone'?<><div className="models">{phoneModels.map((m,n)=>
+   {page==='shop'?(cat==='SmartPhone'?<>
+    <div className="banner b-SmartPhone">
+     <div><div className="banner-cat">{cat}</div><h2>{phone.name}.</h2><p>{phone.tag} {phone.spec}.</p></div>
+     <Device id={color} model={model}/>
+    </div><div className="models">{phoneModels.map((m,n)=>
      <button key={m.name} className="model-card" aria-pressed={model===n} onClick={()=>{setModel(n);tint(m.finish)}}>
-      <Device id={m.finish}/><b>{m.name}</b><small>{m.tag}</small><span>From ${m.base}</span>
+      <Device id={m.finish} model={n}/><b>{m.name}</b><small>{m.tag}</small><span>From ${m.base}</span>
      </button>)}</div>
     <div className="product">
-     <StudioDevice color={color}/>
+     <StudioDevice key={model} color={color} model={model}/>
      <div className="config">
       <h2>{phone.name}</h2><p>{phone.spec}</p>
       <h3>Finish. {finishes[color][0]}</h3>
@@ -298,19 +266,12 @@ function Store({close}){
       {specs.map((name,n)=><button key={name} className="option" aria-pressed={size===n} onClick={()=>choose(n)}>{name}<small>${phone.base+n*150}</small></button>)}
       <button className="buy" onClick={addPhone}>Add to bag　·　${price}</button>
      </div></div></>:
-    <div className="grid">{catalog[cat].map(item=>
-     <div className="card" key={item[0]}>
-      <div className="card-art" style={{'--light':item[4],'--dark':item[5]}}>{item[3]}</div>
-      <h3>{item[0]}</h3><p>{item[1]}</p>
-      <div className="card-row"><b>${item[2]}</b><button className="buy small" onClick={()=>addItem(item)}>Add to bag</button></div>
-     </div>)}</div>}
-   </>:
-    page==='done'?<><h2>Demo complete ✓</h2><p>No payment was taken. Nothing will be shipped.</p><button className="buy" onClick={close}>Back to portfolio ↗</button></>:
+    <Gear category={cat} items={catalog[cat]} add={item=>{update([...cart,item]);go('cart')}}/>):    page==='done'?<><h2>Demo complete ✓</h2><p>No payment was taken. Nothing will be shipped.</p><button className="buy" onClick={close}>Back to portfolio ↗</button></>:
     <><h2>{page==='cart'?'Your bag':'Review order'}</h2>
     {!cart.length&&<p>Your bag is empty.</p>}
     {cart.map((item,n)=><div className="line" key={n}>
-     {item.color!==undefined?<Device id={item.color}/>:
-      <div className="line-glyph" style={{'--light':item.light,'--dark':item.dark}}>{item.glyph}</div>}
+     {item.color!==undefined?<Device id={item.color} model={item.model}/>:
+      <ProductArt {...item}/>}
      <div>{item.name} · ${item.price}<br/>{item.detail}</div>
      {page==='cart'&&<button onClick={()=>update(cart.filter((_,i)=>i!==n))}>Remove</button>}</div>)}
     {!!cart.length&&<><h3>Total　${total} USD</h3>
@@ -335,26 +296,61 @@ function SpeechCover(){
   <div className="speech-foot">Human review · editable boundaries · bilingual workspace</div>
  </div>
 }
-function LumaNotes(){
- return <article className="case">
-  <div className="case-head"><span>Case notes / Luma</span><h3>Buying a phone you can't hold.</h3></div>
-  <div className="case-grid">
-   <div><h4>The problem</h4><p>Online phone stores ask people to commit to an object they have never touched, using spec tables and static photos. Finish, storage, and price live in separate corners of the page, so every choice means re-checking the others — and checkout is where that uncertainty turns into hesitation.</p></div>
-   <div><h4>Key decisions</h4>
-    <p><b>Show, don't spec.</b> The device is the interface: it flips between front and back on hover and changes finish in place, so the product answers questions a spec sheet can't.</p>
-    <p><b>One decision at a time.</b> Finish first, then storage, with the price updating live on the button itself — no mental arithmetic, no surprises in the bag.</p>
-    <p><b>An honest demo boundary.</b> "Concept store / No real payments" stays visible, and checkout ends at "Simulate purchase," so exploring never feels like committing.</p>
+function LumaStudy(){
+ const store=React.useRef(null)
+ const [color,tint]=React.useState(0)
+ const [size,choose]=React.useState(0)
+ const open=()=>store.current.showModal()
+ React.useEffect(()=>{document.title="Luma — Case Study · Jane Lou"},[])
+ return <main className="study">
+  <header><b>✳ &nbsp; Jane Lou</b><a href="./#work">← Selected work</a></header>
+  <article>
+   <div className="storyHero">
+    <div><div className="label">LUMA　 /　 CONCEPT STORE</div>
+    <h1>Buying a phone<br/>you can’t hold<i>.</i></h1>
+    <p>How can someone check the finish, compare storage options and know the price without losing sight of the phone?</p>
+    <button className="demoLink" onClick={open}>Try the store ↗</button></div>
+    <Device id={0} interactive/>
    </div>
-   <div><h4>What I'd test next</h4><p>Give five people one task — "buy the Glacier model with 256 GB" — and watch where they pause: does the flip read as decoration or as information? Does live pricing reduce backtracking? On mobile, where hover doesn't exist, I'd test tap-to-flip against a front/back toggle.</p></div>
-  </div>
- </article>
+   <div className="chapter"><div className="label">01　 /　 THE PROBLEM</div><div>
+    <h2>Three choices, one decision.</h2>
+    <p>Imagine choosing a blue phone, then scrolling past the photos to compare storage. By the time you reach the price, can you still tell which finish you picked?</p>
+    <p>For Luma, I wanted shoppers to check those choices together before adding a phone to their bag.</p>
+   </div></div>
+   <div className="chapter"><div className="label">02　 /　 INTERACTION DESIGN</div><div>
+    <h2>Keep the phone in view.</h2>
+    <p>In the store, you can inspect the front and back together and explore the camera lenses. The finish updates in place, and the purchase button shows the price of your configuration.</p>
+    <p>Try changing the finish and storage in this smaller version of the configurator.</p>
+   </div></div>
+   <div className="sample">
+    <Device id={color}/>
+    <div><div className="label">INTERACTIVE PREVIEW</div><h2>Luma One</h2>
+     <p>Finish · {finishes[color][0]}</p>
+     <div className="colors">{finishes.map(([name,light],n)=><button key={name} aria-label={name} aria-pressed={color===n} style={{background:light}} onClick={()=>tint(n)}/>)}</div>
+     <p>Storage</p><div className="storage">{[128,256,512].map((gb,n)=><button key={gb} aria-pressed={size===n} onClick={()=>choose(n)}>{gb} GB</button>)}</div>
+     <div className="estimate" aria-live="polite">${799+size*150} USD</div>
+    </div>
+   </div>
+   <div className="chapter"><div className="label">03　 /　 NEXT TEST</div><div>
+    <h2>Where do people hesitate?</h2>
+    <p>I’d ask five people to choose a Glacier Luma One with 256 GB of storage. Before they open the bag, I’d ask them to name the finish and price, and note which details they go back to check.</p>
+    <p>On mobile, I’d compare tapping the phone to flip it with a labeled front/back control.</p>
+    <button className="demoLink" onClick={open}>Try the store ↗</button><p className="disclaimer">Concept store · No real payments</p>
+   </div></div>
+  </article>
+  <a className="returnLink" href="./#work">← Back to selected work</a>
+  <dialog className="shopDialog" aria-label="Luma demo store" ref={store}><Store close={()=>store.current.close()}/></dialog>
+ </main>
 }
 function App(){
  const dialog=React.useRef(null),store=React.useRef(null)
  const [i,select]=React.useState(0)
  const p=projects[i]
  React.useEffect(()=>{
-  const els=document.querySelectorAll('section>button,.case,footer')
+  if(['#work','#about'].includes(location.hash)){
+   document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'})
+  }
+  const els=document.querySelectorAll('section>.projectItem,footer')
   els.forEach((el,n)=>{el.classList.add('reveal');el.style.transitionDelay=(n%3)*0.08+'s'})
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:0.12})
   els.forEach(el=>io.observe(el))
@@ -363,24 +359,24 @@ function App(){
  return <main>
   <header><b>✳ &nbsp; Jane Lou</b><nav><a href="#work">Selected work ↓</a><a href="#about">About</a></nav></header>
   <div className="stage"><Orbit/></div><h2 id="work">Selected work</h2>
-  <section>{projects.map(([name,type],n)=>
-   <React.Fragment key={name}>
+  <section>{[0,2,1].map(n=>{const [name,type]=projects[n];return (
+   <div className="projectItem" key={name}>
    <button onClick={()=>{if(!n){store.current.showModal();return}select(n);dialog.current.showModal()}}>
     <div className={'cover c'+n}>
      {n===1?<div className="phone"><small>9:41　　　　 ● ▰</small><strong>Focus</strong><div className="timer">25:00</div><span>Start session</span></div>:
      n===2?<SpeechCover/>:
      <div className="poster"><div><div className="stamp"><LumaMark/>　CONCEPT STORE</div><div className="brand">Luma One</div><div className="openShop">Try the store ↗</div></div>
      <Device id={0} interactive/></div>}
-    </div>    <h2>{name} ↗</h2>{type} · {n===2?'Real project':'Concept '+(n+1)}
+    </div>    <h2>{name} ↗</h2>{n===0?'E-commerce · Interaction design':type} · {n===2?'Real project':'Concept'}
    </button>
-   {n===0&&<LumaNotes/>}
-   </React.Fragment>)}</section>
+   {n===0&&<a className="studyLink" href="?project=luma">View case study ↗</a>}
+   </div>)})}</section>
   <footer id="about">
    <h2>About</h2>
    <div className="about-grid">
-    <p>I'm a Cognitive Science student at UC Davis (B.S. expected 2027, Statistics minor) and a Research Assistant in the Ferreira Lab, where I run Mandarin speech-and-memory sessions with 40+ participants and validate transcripts by ear. That work — part research, part interface problem — is what pulled me toward UX: I like designing tools that respect how people actually think, speak, and remember.</p>
+    <p>I study Cognitive Science at UC Davis and minor in Statistics. At the Ferreira Lab, I’ve worked with 40+ participants on Mandarin speech and memory studies. Listening for what a transcript misses inspired Speech Review.</p>
     <div className="contact">
-     <p>Open to UX research and product roles. Based in Davis / Sacramento, happy to relocate to the Bay Area.</p>
+     <p>Open to UX research and product roles in Davis, Sacramento and the Bay Area.</p>
      <a href="https://github.com/stardust5minus" target="_blank" rel="noreferrer">GitHub ↗</a>
      <a href="https://github.com/stardust5minus/speech-review" target="_blank" rel="noreferrer">Speech Review repo ↗</a>
     </div>
@@ -390,6 +386,6 @@ function App(){
   <dialog className="shopDialog" aria-label="Luma demo store" ref={store}><Store close={()=>store.current.close()}/></dialog><dialog ref={dialog}><button autoFocus onClick={()=>dialog.current.close()}>Close ×</button><p>{p[6]} / {p[0]}</p><h2>{p[2]}</h2><p>{p[3]}</p>{p[4]&&<a className="dialog-link" href={p[4]} target="_blank" rel="noreferrer">{p[5]}</a>}</dialog>
  </main>
 }
-createRoot(document.getElementById('root')).render(<App/>)
+createRoot(document.getElementById('root')).render(new URLSearchParams(location.search).get("project")==="luma"?<LumaStudy/>:<App/>)
 
 

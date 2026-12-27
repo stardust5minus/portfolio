@@ -1,0 +1,80 @@
+.store .bar{z-index:10}
+.store .bar .cats button{font:400 14px Arial;letter-spacing:0}
+.gear{margin:18px 0 64px}
+.showroom{display:grid;grid-template-columns:43% 57%;align-items:center;background:radial-gradient(ellipse 43% 75% at 74% 40%,color-mix(in srgb,var(--glowTone) 42%,#141519),transparent),linear-gradient(132deg,#101014,#060608);border:1px solid #28282e;border-radius:28px;overflow:hidden;scroll-margin-top:105px}
+.gearInfo{padding:44px 0 44px 12%;z-index:1}
+.gearID{font:12px monospace;letter-spacing:.15em;text-transform:uppercase;color:#b3b4c0}
+.gearInfo h2{font-size:clamp(42px,5vw,72px);line-height:1.02;margin:20px 0 12px;text-wrap:balance}
+.gearInfo p,.toneName,.picker small,.lineup small{color:#bec0c9}
+.gearInfo .colors{margin:34px 0 12px}
+.gearInfo .colors button{width:30px;height:30px;border:1px solid #ffffff50}
+.gearInfo .colors button[aria-pressed=true]{outline-color:#fff}
+.toneName{font-size:13px;margin-bottom:16px}
+.gearInfo .buy{width:auto;padding:14px 28px}
+.gallery{min-width:0;padding:12px 0 30px;text-align:center}
+.exhibit{display:block;width:100%;touch-action:pan-y;cursor:grab;perspective:940px;text-align:center;outline-offset:-6px}
+.exhibit:active{cursor:grabbing}
+.gearZoom{display:inline-block;width:min(84%,470px);transform:rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg)) scale(var(--zoomIn,1));transition:transform .4s cubic-bezier(.23,.7,.3,1);pointer-events:none;animation:gearIn .56s ease-out}
+.gearArt{display:block;width:100%;overflow:visible}
+.gearZoom .gearArt{filter:drop-shadow(0 18px 12px #0008)}
+.gearArt :is(.earPiece,.cushion,.extraMotion){transition:transform .82s cubic-bezier(.25,.8,.22,1)}
+.gearArt.isOpen .earPiece{transform:translate(17px,-75px) rotate(16deg)}
+.gearArt.isOpen .cushion{transform:translateX(-41px)}
+.gearArt.isOpen .extraMotion{transform:rotate(68deg) scale(1.06)}
+.dial{animation:gearIn .48s ease-out}
+@keyframes gearIn{from{opacity:0;translate:20px 8px}to{opacity:1;translate:0}}
+.picker{position:relative;display:flex;align-items:center;justify-content:center;gap:18px;font-size:14px}
+.picker small,.lineup small{margin-top:4px;font-size:12px}
+.picker button{border-radius:50%;background:#ffffff15;width:42px;height:42px;font-size:21px;text-align:center}
+.picker button:hover{background:#ffffff30}
+.lineup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(218px,100%),1fr));gap:14px;margin-top:20px}
+.lineup button{display:flex;align-items:center;justify-content:center;gap:8px;background:#131316;border-radius:21px;padding:15px 8px;border:1px solid #303036}
+.lineup button[aria-pressed=true]{border-color:#e2e6f0;background:#212127}
+.lineup .gearArt{width:34%;max-width:112px;transition:transform .38s}
+.lineup button:hover .gearArt{transform:translateY(-5px) rotate(-6deg)}
+.lineup small{text-align:left}
+.line .gearArt{width:75px;flex-shrink:0}
+@media(max-width:780px){
+.showroom{display:flex;flex-direction:column-reverse;scroll-margin-top:154px}
+.gallery{width:100%;padding-bottom:10px}
+.gearZoom{width:min(77%,310px)}
+.gearInfo{padding:14px 16px 26px;text-align:center}
+.gearInfo h2{font-size:36px;margin-top:10px}
+.gearInfo p{margin:6px auto;font-size:14px}
+.gearInfo .colors{justify-content:center;margin:20px 0 9px}
+.picker{gap:8px}.picker small{font-size:11px;max-width:180px}
+.toneName{margin-bottom:4px}
+.store .cats{flex-wrap:nowrap;overflow:auto;justify-content:flex-start;max-width:100%}
+.store .bar .cats button{padding:8px;font-size:12px}
+.lineup{grid-template-columns:repeat(2,1fr);gap:8px}
+.lineup button{flex-direction:column;font-size:14px;text-align:center}
+.lineup small{text-align:center}.lineup .gearArt{width:68%}
+}
+@media(prefers-reduced-motion:reduce){
+.gear *{transition:none!important;animation:none!important}
+.gearZoom{transform:none}
+}
+.turnView,.turnPhone,.twin .pair{position:relative;cursor:grab;touch-action:pan-y;user-select:none}
+.turnView{width:100%;aspect-ratio:1;perspective:800px;flex-shrink:0}
+.turnView canvas{display:block;width:100%;height:100%;position:relative;pointer-events:none;background:none;transform:none;left:auto}
+.turnView>.gearArt{position:absolute;inset:0;pointer-events:none;transform:rotateY(var(--spin,0deg))}
+.turnView[data-ready=true]>.gearArt{display:none}
+.gearZoom{pointer-events:auto;filter:drop-shadow(0 15px 16px #0006)}
+.lineup .turnView{width:34%;max-width:115px}
+.line .turnView{width:75px}
+.lineup .turnView .gearArt,.line .turnView .gearArt{width:100%;max-width:none}
+.picker button.mode{width:auto;height:auto;background:none;font-size:14px;border-radius:8px}
+.picker .mode:hover{color:#90d8ff}
+[data-turning=true]{cursor:grabbing}
+.turnPhone .rotor{transform:rotateY(calc(var(--angle) + var(--spin,0deg)))}
+.turnPhone[data-turning=true] .rotor,.turnPhone[data-angle] .rotor{transition:none;transform:rotateY(calc(var(--angle) + var(--spin,0deg)))}
+@media(max-width:780px){.lineup .turnView{width:68%}}
+.pair .handset.left{left:1%;transform:rotate(-3deg)}
+.pair .handset.right{left:53%;transform:rotate(3deg)}
+.pair .rotor{transform:rotateY(calc(var(--angle) + var(--spin,0deg)));transition:none}
+.pair .rotor .rear{transform:rotateY(180deg) translateZ(1.85cqw);transform-origin:center;transition:none}
+.pair .rotor .screen{transform:translateZ(1.85cqw);transition:none}
+.pair .device{pointer-events:none}
+.turnPhone .handset{pointer-events:auto}
+.turnPhone .rotor{pointer-events:none}
+.store .gear .picker .mode{letter-spacing:0}
