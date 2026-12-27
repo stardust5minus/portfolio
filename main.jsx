@@ -126,6 +126,17 @@ function Device({id,interactive=false}){
   ) : <>{back}{front}</>}
  </div>
 }
+function LumaMark(){
+ const id=React.useId().replace(/:/g,'')
+ return <svg className="luma-mark" viewBox="0 0 40 40" aria-hidden="true">
+  <defs><clipPath id={id}><circle cx="20" cy="20" r="16.5"/></clipPath></defs>
+  <circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" strokeWidth="2.6"/>
+  <g clipPath={'url(#'+id+')'}>
+   <path className="water w2" d="M-24 23 Q-14 19 -4 23 T16 23 T36 23 T56 23 T76 23 V44 H-24 Z"/>
+   <path className="water w1" d="M-24 21 Q-14 17 -4 21 T16 21 T36 21 T56 21 T76 21 V44 H-24 Z"/>
+  </g>
+ </svg>
+}
 const catalog={
  SmartWatch:[["Luma Watch S","AMOLED · sleep & recovery tracking",299,"◷","#ffe3c2","#e08a4c"],["Luma Watch Trail","Titanium · dual-band GPS",399,"◷","#d7e8d4","#4c7a52"]],
  Earphones:[["Luma Buds Air","Open fit · 30 h with case",129,"◍","#e3e0ff","#7a6fd0"],["Luma Buds Pro","Adaptive ANC · spatial audio",199,"◍","#ffd9e8","#c04c7a"]],
@@ -158,7 +169,7 @@ function Store({close}){
  return <div className="store">
   <div className="bar">
    <button onClick={close}>← Portfolio</button>
-   <button className="logoBtn" onClick={()=>{setCat('SmartPhone');go('shop')}}>◒ Luma</button>
+   <button className="logoBtn" onClick={()=>{setCat('SmartPhone');go('shop')}}><LumaMark/> Luma</button>
    <nav className="cats">{cats.map(c=><button key={c} aria-pressed={cat===c&&page==='shop'} onClick={()=>{setCat(c);go('shop')}}>{c}</button>)}</nav>
    <button onClick={()=>go('cart')}>Bag ({cart.length})</button>
   </div>
@@ -251,7 +262,7 @@ function App(){
     <div className={'cover c'+n}>
      {n===1?<div className="phone"><small>9:41　　　　 ● ▰</small><strong>Focus</strong><div className="timer">25:00</div><span>Start session</span></div>:
      n===2?<SpeechCover/>:
-     <div className="poster"><div><div className="stamp">◒　CONCEPT STORE</div><div className="brand">Luma One</div><div className="openShop">Try the store ↗</div></div>
+     <div className="poster"><div><div className="stamp"><LumaMark/>　CONCEPT STORE</div><div className="brand">Luma One</div><div className="openShop">Try the store ↗</div></div>
      <Device id={0} interactive/></div>}
     </div>    <h2>{name} ↗</h2>{type} · {n===2?'Real project':'Concept '+(n+1)}
    </button>
