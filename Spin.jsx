@@ -2,6 +2,7 @@ import React from 'react'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
+import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js'
 
 import {useSpin} from './useSpin.jsx'
 let renderer,environment,failed=false
@@ -9,6 +10,10 @@ function setup(){
  if(renderer||failed)return
  try{
   renderer=new T.WebGLRenderer({alpha:true,antialias:true})
+  renderer.outputColorSpace=T.SRGBColorSpace
+  renderer.toneMapping=T.ACESFilmicToneMapping
+  renderer.toneMappingExposure=1.12
+  RectAreaLightUniformsLib.init()
   const gen=new T.PMREMGenerator(renderer),room=new RoomEnvironment()
   environment=gen.fromScene(room,.04).texture
   room.dispose();gen.dispose()
@@ -17,7 +22,7 @@ function setup(){
 function model(category,index,light,dark){
  const root=new T.Group(),parts=[]
  function group(parent=root){const g=new T.Group();parent.add(g);return g}
- const mat=(color,m=.15,r=.32)=>new T.MeshStandardMaterial({color,metalness:m,roughness:r})
+ const mat=(color,m=.15,r=.32)=>new T.MeshPhysicalMaterial({color,metalness:m,roughness:r,clearcoat:.55,clearcoatRoughness:.28,envMapIntensity:1.15})
  const shell=mat(light,.32,.27),rubber=mat(dark,.04,.62),metal=mat('#bec5cf',.91,.22),ink=mat('#16171c',.32,.4),glass=mat('#06080e',.22,.13)
  function put(parent,geometry,material,x,y,z){
   const obj=new T.Mesh(geometry,material);obj.position.set(x,y,z);parent.add(obj);return obj
@@ -49,7 +54,7 @@ function model(category,index,light,dark){
    const dial=group(body)
    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=576
    const ctx=canvas.getContext('2d'),texture=new T.CanvasTexture(canvas)
-   texture.colorSpace=T.SRGBColorSpace
+   texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=8
    put(dial,new T.PlaneGeometry(1.85,2.08),new T.MeshBasicMaterial({map:texture,transparent:true}),0,0,.346)
    let previous=-1
    parts.paint=t=>{
@@ -154,6 +159,14 @@ export function Viewer({category,index,light,dark,open=false,children,tap}){
   scene.environment=environment;scene.environmentIntensity=.63
   const key=new T.DirectionalLight(0xffffff,1.05);key.position.set(3,6,5);scene.add(key)
   const rim=new T.DirectionalLight(0xcceaff,1.3);rim.position.set(-4,1,-3);scene.add(rim)
+  const softbox=new T.RectAreaLight(0xffffff,3.2,5,7);softbox.position.set(-3.4,2.6,4.6);softbox.lookAt(0,0,0);scene.add(softbox)
+  const strip=new T.RectAreaLight(0xbfe0ff,2.1,1.1,7);strip.position.set(3.8,.6,3.4);strip.lookAt(0,0,0);scene.add(strip)
+  const sc=document.createElement('canvas');sc.width=sc.height=256
+  const sg=sc.getContext('2d'),grad=sg.createRadialGradient(128,128,8,128,128,126)
+  grad.addColorStop(0,'rgba(0,0,0,.52)');grad.addColorStop(.55,'rgba(0,0,0,.28)');grad.addColorStop(1,'rgba(0,0,0,0)')
+  sg.fillStyle=grad;sg.fillRect(0,0,256,256)
+  const shadow=new T.Mesh(new T.PlaneGeometry(4.6,1.7),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false}))
+  shadow.position.set(0,-2.28,-.4);scene.add(shadow)
   const product=model(category,index,light,dark),pivot=new T.Group()
   scene.add(pivot);pivot.add(product.root)
   const draw=()=>{
