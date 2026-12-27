@@ -78,3 +78,9 @@
 .turnPhone .handset{pointer-events:auto}
 .turnPhone .rotor{pointer-events:none}
 .store .gear .picker .mode{letter-spacing:0}
+.shopDialog .credits{width:90%;max-width:1140px;margin:30px auto;padding-top:18px;border-top:1px solid #ffffff25;color:#a4a5b1;font-size:12px;line-height:1.7}
+.shopDialog .cats{scrollbar-width:none}
+.shopDialog .cats::-webkit-scrollbar{display:none}
+.gear .gearZoom .turnView canvas{width:100%;height:100%;display:block;position:relative;inset:auto;transform:none;background:none}
+.gear .gearZoom .turnView[data-ready=true]>.gearArt{display:none}
+@media(max-width:780px){.showroom{background:radial-gradient(ellipse 80% 43% at 50% 22%,color-mix(in srgb,var(--glowTone) 44%,#111217),transparent),#0c0c10}}

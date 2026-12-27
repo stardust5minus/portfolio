@@ -6,6 +6,16 @@ import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniform
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
 import {useSpin} from './useSpin.jsx'
+import budsUrl from './wireless-earbuds.glb?url'
+import haloUrl from './over-ear-headphones.glb?url'
+const sources=new Map()
+function loadAsset(url){
+ if(!sources.has(url)){
+  const request=new GLTFLoader().loadAsync(url).catch(err=>{sources.delete(url);throw err})
+  sources.set(url,request)
+ }
+ return sources.get(url)
+}
 let renderer,environment,failed=false
 function setup(){
  if(renderer||failed)return
@@ -37,17 +47,41 @@ function model(category,index,light,dark){
  function tube(g,m,pts,r){return put(g,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(a=>new T.Vector3(...a))),72,r,16),m,0,0,0)}
  const sides=[-1,1]
  const animate=(obj,axis,to)=>parts.push([obj,axis,obj.position[axis],to])
- const glb=(file,target,recolor,onReady)=>{
-  new GLTFLoader().load('https://vinish-models.pages.dev/audio/'+file,g=>{
-   const obj=g.scene,box3=new T.Box3().setFromObject(obj),size=box3.getSize(new T.Vector3()),center=box3.getCenter(new T.Vector3())
+ const glb=(url,target,recolor,onReady)=>{
+  parts.loading=true
+  loadAsset(url).then(g=>{
+   if(parts.cancelled)return
+   const obj=g.scene.clone(true)
+   const bounds=new T.Box3().setFromObject(obj)
+   const size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3())
    const k=target/Math.max(size.x,size.y,size.z)
-   obj.scale.setScalar(k);obj.position.set(-center.x*k,-center.y*k,-center.z*k)
-   obj.traverse(o=>{if(o.isMesh){const m=o.material.clone();o.material=m
-    if(recolor[m.name]){m.color.set(recolor[m.name]);m.map=null}
-    if(m.name==='Bronze'){m.color.set('#c8ccd4');m.metalness=.9;m.roughness=.25}
-    m.envMapIntensity=1.1}})
-   root.add(obj);onReady?.(obj,k);parts.ready?.()
-  },undefined,()=>{})
+   obj.scale.setScalar(k);obj.position.copy(center).multiplyScalar(-k)
+   obj.traverse(o=>{
+    if(!o.isMesh)return
+    o.userData.sharedGeometry=true
+    const m=o.material=o.material.clone()
+        if(recolor[m.name]){
+     m.color.set(recolor[m.name]);if(m.name==='Sand')m.color.multiplyScalar(.71)
+     if(m.map){
+      // Use the original dark albedo as a fine grain mask over the selected finish.
+      m.onBeforeCompile=shader=>{
+       shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+         vec3 grain = texture2D(map,vMapUv).rgb;
+         float detail = dot(grain, vec3(.2126,.7152,.0722));
+         diffuseColor.rgb *= clamp(.64 + 2.0 * sqrt(detail), .64, 1.18);
+       `)
+      }
+      m.customProgramCacheKey=()=>'luma-tinted-grain'
+     }
+    }
+    if(m.name==='Bronze'){m.color.set(index?'#e0ba86':'#c5ccda');m.metalness=.9;m.roughness=.24}
+    if(m.name==='Leather'||m.name==='Foam'){m.roughness=.76;m.metalness=0}
+    if(m.name==='Sand'||m.name==='Black'){m.roughness=index?.26:.38;m.metalness=index?.38:.13}
+    m.envMapIntensity=.92
+   })
+   root.add(obj);onReady(obj)
+   parts.loading=false;parts.ready?.()
+  }).catch(err=>{if(!parts.cancelled)console.warn('Keeping static product preview',err)})
  }
  const band=category==='Accessories'&&index===3
  if(category==='SmartWatch'||band){
@@ -96,13 +130,27 @@ function model(category,index,light,dark){
    box(body,metal,0,.42,.1,.12,.65,.08,.03)
   }
  }else if(category==='Earphones'){
-  glb('wireless-earbuds.glb',3.7,{Sand:light,Case_In:dark},(obj,k)=>{
-   for(const n of ['Bud_Left','Bud_Right']){const b=obj.getObjectByName(n);if(b){animate(b,'y',b.position.y+.028);animate(b,'x',b.position.x+(n.endsWith('Left')?-.012:.012))}}
+  glb(budsUrl,3.72,{Sand:light,Case_In:dark,Slate:dark},obj=>{
+   const lid=obj.getObjectByName('Lid')
+   const buds=['Bud_Left','Bud_Right'].map(n=>obj.getObjectByName(n))
+   const smooth=x=>{const u=T.MathUtils.clamp(x,0,1);return u*u*(3-2*u)}
+   parts.pose=t=>{
+    lid.rotation.x=-1.97*smooth(t/.5)
+    buds.forEach((bud,i)=>{
+     const u=smooth((t-.3-i*.065)/.635),side=i?-1:1
+     bud.position.set(side*(.0152+.011*u),.0223+.026*u,.003*u)
+     bud.rotation.set(.22*u,side*(.14+.46*u),-side*.28*u)
+    })
+    obj.position.y=-.015*3.72/.067-1.02*t
+   }
   })
  }else if(category==='Headphones'){
-  glb('over-ear-headphones.glb',4.3,{Black:light,Leather:dark,Black_Soft:dark},obj=>{
-   parts.cups=['Cup_Left','Cup_Right'].map(n=>obj.getObjectByName(n)).filter(Boolean)
-   parts.cups.forEach(c=>c.userData.y0=c.rotation.y)
+  glb(haloUrl,3.92,{Black:light,Leather:dark,Black_Soft:dark},obj=>{
+   const cups=['Cup_Left','Cup_Right'].map(n=>obj.getObjectByName(n))
+   parts.pose=t=>cups.forEach((cup,i)=>{
+    cup.rotation.y=(i?-1:1)*t*.91
+    cup.rotation.z=(i?-1:1)*t*.12
+   })
   })
  }else if(index===0){
   const c=group();c.rotation.z=-.22
@@ -137,12 +185,12 @@ function model(category,index,light,dark){
    box(tip,ink,.35,.8,0,.19,.025,.088,.01)
   }
  }
- return {root,set onReady(fn){parts.ready=fn},animate(t){
+ return {root,get loading(){return parts.loading},cancel(){parts.cancelled=true},set onReady(fn){parts.ready=fn},animate(t){
   parts.forEach(([obj,k,a,b])=>obj.position[k]=a+(b-a)*t)
   parts.paint?.(t)
-  parts.cups?.forEach((c,i)=>c.rotation.y=c.userData.y0+(i?-1:1)*t*.55)
-  root.rotation.x=.14
-  root.rotation.y=(category==='Accessories'?t*1.12:category==='Headphones'?-t*.63:0)-.22
+  parts.pose?.(t)
+  root.rotation.x=category==='Earphones'?.39-.15*t:.14
+  root.rotation.y=(category==='Accessories'?t*1.12:category==='Headphones'?-.36+.46*t:0)-.22
  }}
 }
 export function Viewer({category,index,light,dark,open=false,children,tap}){
@@ -168,7 +216,7 @@ export function Viewer({category,index,light,dark,open=false,children,tap}){
   product.onReady=()=>paint.current?.()
   scene.add(pivot);pivot.add(product.root)
   const draw=()=>{
-   if(!c.clientWidth)return
+   if(!c.clientWidth||product.loading)return
    const w=Math.min(940,Math.ceil(c.clientWidth*Math.max(1.6,devicePixelRatio)))
    if(c.width!==w||c.height!==w)c.width=c.height=w
    if(renderer.domElement.width<w)renderer.setSize(w,w,false)
@@ -179,9 +227,10 @@ export function Viewer({category,index,light,dark,open=false,children,tap}){
    ctx.clearRect(0,0,w,w);ctx.drawImage(renderer.domElement,0,renderer.domElement.height-w,w,w,0,0,w,w)
    c.parentElement.dataset.ready='true'
   }
+  if(product.loading)delete c.parentElement.dataset.ready
   paint.current=draw
   const ro=new ResizeObserver(draw);ro.observe(c);draw()
-  return ()=>{ro.disconnect();paint.current=null;scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}})}
+  return ()=>{product.cancel();ro.disconnect();paint.current=null;scene.traverse(o=>{if(o.isMesh){if(!o.userData.sharedGeometry){o.geometry.dispose();o.material.map?.dispose()}o.material.dispose()}})}
  },[category,index,light,dark])
  React.useEffect(()=>{
   let frame,start=performance.now(),from=progress.current,to=open?1:0

@@ -5,8 +5,8 @@ import React from 'react'
 const variants=[['Ice','#d5ebfa','#426185'],['Graphite','#9095a1','#343641'],['Coral','#ffb492','#b34038']]
 const features={
  SmartWatch:['Tap to switch the dial','Activity rings','Analog dial'],
- Earphones:['Tap to lift the earbuds','Docked','Ready to listen'],
- Headphones:['Tap to inspect the drivers','Assembled','Driver view'],
+ Earphones:['Tap to open the case','Case closed','Case open'],
+ Headphones:['Tap to swivel the cups','Assembled','Swivel view'],
  Accessories:['Tap to rotate the product','Front view','Detail view']
 }
 
@@ -119,7 +119,8 @@ export function Gear({category,items,add}){
  const [name,detail,price,,a,b]=items[index]
  const options=[['Original',a,b],...variants]
  const [tone,light,dark]=options[finish]
- const [hint,idle,action]=features[category]
+ const [baseHint,idle,action]=features[category]
+ const hint=open&&category==='Earphones'?'Tap to close the case':baseHint
  function show(n){select((n+items.length)%items.length);toggle(false)}
  React.useLayoutEffect(()=>{
   const node=panel.current,dlg=node.closest('dialog')

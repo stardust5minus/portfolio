@@ -247,7 +247,7 @@ function Store({close}){
    <button onClick={()=>go('cart')}>Bag ({cart.length})</button>
   </div>
   <div className="shelf" key={page+cat}>
-   <div className="notice">CONCEPT STORE　 /　 No real payments　 /　 Earbud & headphone 3D models by vinish.dev, CC BY 4.0, recoloured</div>
+   <div className="notice">CONCEPT STORE　 /　 No real payments</div>
    {page==='shop'?(cat==='SmartPhone'?<>
     <div className="banner b-SmartPhone">
      <div><div className="banner-cat">{cat}</div><h2>{phone.name}.</h2><p>{phone.tag} {phone.spec}.</p></div>
@@ -278,6 +278,7 @@ function Store({close}){
     <button className="buy" onClick={()=>{if(page==='cart')go('review');else{update([]);go('done')}}}>{page==='cart'?'Checkout →':'Simulate purchase ✓'}</button></>}
     <button className="back" onClick={()=>go(page==='cart'?'shop':'cart')}>← {page==='cart'?'Continue shopping':'Edit bag'}</button></>}
   </div>
+ <div className="credits">“Wireless Earbuds” and “Over-Ear Headphones” by <a href="https://vinish.dev/free-3d-models/" target="_blank" rel="noreferrer">vinish.dev</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · Recolored and animated for Luma.</div>
  </div>
 }
 const projects = [
