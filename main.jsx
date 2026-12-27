@@ -196,6 +196,13 @@ function App(){
  const dialog=React.useRef(null),store=React.useRef(null)
  const [i,select]=React.useState(0)
  const p=projects[i]
+ React.useEffect(()=>{
+  const els=document.querySelectorAll('section>button,.case,footer')
+  els.forEach((el,n)=>{el.classList.add('reveal');el.style.transitionDelay=(n%3)*0.08+'s'})
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:0.12})
+  els.forEach(el=>io.observe(el))
+  return ()=>io.disconnect()
+ },[])
  return <main>
   <header><b>✳ &nbsp; Jane Lou</b><nav><a href="#work">Selected work ↓</a><a href="#about">About</a></nav></header>
   <div className="stage"><Orbit/></div><h2 id="work">Selected work</h2>
