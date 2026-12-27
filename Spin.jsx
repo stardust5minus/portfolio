@@ -6,8 +6,8 @@ import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniform
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
 import {useSpin} from './useSpin.jsx'
-import budsUrl from './wireless-earbuds.glb?url'
-import haloUrl from './over-ear-headphones.glb?url'
+import budsUrl from './buds-model.jsx'
+import haloUrl from './halo-model.jsx'
 const sources=new Map()
 function loadAsset(url){
  if(!sources.has(url)){
