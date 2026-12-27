@@ -126,6 +126,35 @@ function Device({id,interactive=false}){
   ) : <>{back}{front}</>}
  </div>
 }
+const hotspots=[
+ {id:'camera',x:24,y:22,label:'Camera',title:'Dual camera. Sees in the dark.',rows:[['48 MP','Main · ƒ/1.6 · 1/1.28″ sensor'],['12 MP','Ultrawide · 120° field of view'],['OIS','Sensor-shift · 5,000 micro-adjustments/s'],['0.3 lux','Night Sight still finds the scene']]},
+ {id:'display',x:70,y:36,label:'Display',title:'A screen that outshines noon.',rows:[['6.3″ OLED','2622 × 1206 · 460 ppi'],['120 Hz','Adaptive 1–120 Hz refresh'],['2,600 nits','Peak outdoor brightness'],['1.5 mm','Bezel, all the way around']]},
+ {id:'body',x:41,y:60,label:'Body & chip',title:'Light in hand. Heavy on power.',rows:[['Luma A1','3 nm · 8-core · on-device AI'],['5,400 mAh','Two-day battery, 65 W wired'],['168 g','Aerospace aluminum unibody'],['IP68','6 m for 30 minutes']]}
+]
+function ExplodedCamera(){
+ return <div className="exploded" aria-hidden="true">
+  {[['Sapphire lens','lens'],['7P optics','optics'],['OIS actuator','ois'],['48 MP sensor','sensor']].map(([name,cls],n)=>
+   <div className={'ex-layer '+cls} key={cls} style={{animationDelay:(n*0.09)+'s'}}><i/><span>{name}</span></div>)}
+ </div>
+}
+function StudioDevice({color}){
+ const [active,setActive]=React.useState(null)
+ const spot=hotspots.find(h=>h.id===active)
+ return <div className="studio" onMouseLeave={()=>setActive(null)}>
+  <Device id={color}/>
+  {hotspots.map(h=><button key={h.id} className={'hotspot'+(active===h.id?' on':'')}
+   style={{left:h.x+'%',top:h.y+'%'}} aria-label={h.label+' specs'}
+   onMouseEnter={()=>setActive(h.id)} onFocus={()=>setActive(h.id)} onClick={()=>setActive(h.id)}><i/></button>)}
+  {spot&&<div className={'spec-card spec-'+spot.id} key={spot.id}>
+   <div className="spec-kicker">LUMA ONE / {spot.label.toUpperCase()}</div>
+   <h3>{spot.title}</h3>
+   {spot.id==='camera'&&<ExplodedCamera/>}
+   <dl>{spot.rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+   <div className="spec-note">Concept specs — this phone does not exist (yet).</div>
+  </div>}
+  {!spot&&<div className="studio-hint">Hover the camera, screen, or body</div>}
+ </div>
+}
 function LumaMark(){
  const id=React.useId().replace(/:/g,'')
  return <svg className="luma-mark" viewBox="0 0 40 40" aria-hidden="true">
@@ -182,7 +211,7 @@ function Store({close}){
       <div className="banner-glyph" style={{'--light':catalog[cat][0][4],'--dark':catalog[cat][0][5]}}>{catalog[cat][0][3]}</div>}
     </div>
     {cat==='SmartPhone'?<div className="product">
-     <div className="studio"><Device id={color}/></div>
+     <StudioDevice color={color}/>
      <div className="config">
       <h2>Luma One</h2><p>6.3″ OLED display · 48 MP dual camera</p>
       <h3>Finish. {finishes[color][0]}</h3>
