@@ -245,18 +245,26 @@ const banners={
  Headphones:["Halo sound.","A room of your own, anywhere."],
  Accessories:["Finish the kit.","Cases, chargers, and the little things."]
 }
+const phoneModels=[
+ {name:'Luma One',tag:'Light, held.',base:799,spec:'6.3″ OLED display · 48 MP dual camera',finish:0},
+ {name:'Luma One Pro',tag:'The camera, unleashed.',base:1099,spec:'6.7″ OLED · 50 MP triple camera · 5× telephoto',finish:2},
+ {name:'Luma One Mini',tag:'Small hand. Big day.',base:649,spec:'5.8″ OLED · 48 MP dual camera · 148 g',finish:1},
+ {name:'Luma One Fold',tag:'Opens like a book.',base:1499,spec:'7.6″ folding OLED · 50 MP triple camera',finish:0}
+]
 function Store({close}){
  const [cart,update]=React.useState([])
  const [page,go]=React.useState('shop')
  const [cat,setCat]=React.useState('SmartPhone')
  const [color,tint]=React.useState(0)
  const [size,choose]=React.useState(0)
+ const [model,setModel]=React.useState(0)
+ const phone=phoneModels[model]
  const total=cart.reduce((sum,item)=>sum+item.price,0)
- const price=799+size*150
+ const price=phone.base+size*150
  const specs=['128 GB','256 GB','512 GB']
  const cats=['SmartPhone','SmartWatch','Earphones','Headphones','Accessories']
  function addPhone(){
-  update([...cart,{name:'Luma One',detail:finishes[color][0]+' / '+specs[size],price,color}]);go('cart')
+  update([...cart,{name:phone.name,detail:finishes[color][0]+' / '+specs[size],price,color}]);go('cart')
  }
  function addItem([name,detail,price,glyph,light,dark]){
   update([...cart,{name,detail,price,glyph,light,dark}]);go('cart')
@@ -272,20 +280,24 @@ function Store({close}){
    <div className="notice">CONCEPT STORE　 /　 No real payments</div>
    {page==='shop'?<>
     <div className={'banner b-'+cat}>
-     <div><div className="banner-cat">{cat}</div><h2>{banners[cat][0]}</h2><p>{banners[cat][1]}</p></div>
+     <div><div className="banner-cat">{cat}</div><h2>{cat==='SmartPhone'?phone.name+'.':banners[cat][0]}</h2><p>{cat==='SmartPhone'?phone.tag+' '+phone.spec+'.':banners[cat][1]}</p></div>
      {cat==='SmartPhone'?<Device id={color}/>:
       <div className="banner-glyph" style={{'--light':catalog[cat][0][4],'--dark':catalog[cat][0][5]}}>{catalog[cat][0][3]}</div>}
     </div>
-    {cat==='SmartPhone'?<div className="product">
+    {cat==='SmartPhone'?<><div className="models">{phoneModels.map((m,n)=>
+     <button key={m.name} className="model-card" aria-pressed={model===n} onClick={()=>{setModel(n);tint(m.finish)}}>
+      <Device id={m.finish}/><b>{m.name}</b><small>{m.tag}</small><span>From ${m.base}</span>
+     </button>)}</div>
+    <div className="product">
      <StudioDevice color={color}/>
      <div className="config">
-      <h2>Luma One</h2><p>6.3″ OLED display · 48 MP dual camera</p>
+      <h2>{phone.name}</h2><p>{phone.spec}</p>
       <h3>Finish. {finishes[color][0]}</h3>
       <div className="colors">{finishes.map(([name,light],n)=><button key={name} aria-label={name} aria-pressed={color===n} style={{background:light}} onClick={()=>tint(n)}/>)}</div>
       <h3>Storage.</h3>
-      {specs.map((name,n)=><button key={name} className="option" aria-pressed={size===n} onClick={()=>choose(n)}>{name}<small>${799+n*150}</small></button>)}
+      {specs.map((name,n)=><button key={name} className="option" aria-pressed={size===n} onClick={()=>choose(n)}>{name}<small>${phone.base+n*150}</small></button>)}
       <button className="buy" onClick={addPhone}>Add to bag　·　${price}</button>
-     </div></div>:
+     </div></div></>:
     <div className="grid">{catalog[cat].map(item=>
      <div className="card" key={item[0]}>
       <div className="card-art" style={{'--light':item[4],'--dark':item[5]}}>{item[3]}</div>
