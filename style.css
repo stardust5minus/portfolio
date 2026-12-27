@@ -318,3 +318,19 @@ section>button:hover .cover{transform:scale(1.015)}
 @media(max-width:740px){.rot-phone{width:min(56%,220px)}}
 .studio{cursor:default}
 .studio:active{cursor:default}
+
+/* SmartPhone dark museum stage (GradientDeck Apple reference) */
+.b-SmartPhone{background:radial-gradient(90% 140% at 78% 20%,#23262e 0%,#000 58%);color:#f5f5f7}
+.b-SmartPhone p{color:#a1a1a6}
+.b-SmartPhone .banner-cat{color:#86868b}
+.product{background:#000;border-radius:28px;padding:28px;color:#f5f5f7}
+.product .studio{background:radial-gradient(70% 90% at 50% 38%,#2a2e38 0%,#0a0a0c 62%,#000 100%);border-radius:28px}
+.product .studio-hint{background:#1d1d1fcc;color:#a1a1a6;border:1px solid #333336}
+.product .config p{color:#a1a1a6}
+.product .option{border-color:#424245;color:#f5f5f7;background:transparent}
+.product .option small{color:#a1a1a6}
+.product .option[aria-pressed=true]{border-color:#f5f5f7;box-shadow:0 0 0 1px #f5f5f7}
+.product .colors button[aria-pressed=true]{outline-color:#f5f5f7}
+.product .buy{background:#0071e3}
+.product .buy:hover{background:#0077ed}
+.product .rot-shadow{background:radial-gradient(ellipse,#000c,transparent 70%)}
