@@ -178,6 +178,20 @@ function SpeechCover(){
   <div className="speech-foot">Human review · editable boundaries · bilingual workspace</div>
  </div>
 }
+function LumaNotes(){
+ return <article className="case">
+  <div className="case-head"><span>Case notes / Luma</span><h3>Buying a phone you can't hold.</h3></div>
+  <div className="case-grid">
+   <div><h4>The problem</h4><p>Online phone stores ask people to commit to an object they have never touched, using spec tables and static photos. Finish, storage, and price live in separate corners of the page, so every choice means re-checking the others — and checkout is where that uncertainty turns into hesitation.</p></div>
+   <div><h4>Key decisions</h4>
+    <p><b>Show, don't spec.</b> The device is the interface: it flips between front and back on hover and changes finish in place, so the product answers questions a spec sheet can't.</p>
+    <p><b>One decision at a time.</b> Finish first, then storage, with the price updating live on the button itself — no mental arithmetic, no surprises in the bag.</p>
+    <p><b>An honest demo boundary.</b> "Concept store / No real payments" stays visible, and checkout ends at "Simulate purchase," so exploring never feels like committing.</p>
+   </div>
+   <div><h4>What I'd test next</h4><p>Give five people one task — "buy the Glacier model with 256 GB" — and watch where they pause: does the flip read as decoration or as information? Does live pricing reduce backtracking? On mobile, where hover doesn't exist, I'd test tap-to-flip against a front/back toggle.</p></div>
+  </div>
+ </article>
+}
 function App(){
  const dialog=React.useRef(null),store=React.useRef(null)
  const [i,select]=React.useState(0)
@@ -186,14 +200,17 @@ function App(){
   <header><b>✳ &nbsp; Jane Lou</b><nav><a href="#work">Selected work ↓</a><a href="#about">About</a></nav></header>
   <div className="stage"><Orbit/></div><h2 id="work">Selected work</h2>
   <section>{projects.map(([name,type],n)=>
-   <button key={name} onClick={()=>{if(!n){store.current.showModal();return}select(n);dialog.current.showModal()}}>
+   <React.Fragment key={name}>
+   <button onClick={()=>{if(!n){store.current.showModal();return}select(n);dialog.current.showModal()}}>
     <div className={'cover c'+n}>
      {n===1?<div className="phone"><small>9:41　　　　 ● ▰</small><strong>Focus</strong><div className="timer">25:00</div><span>Start session</span></div>:
      n===2?<SpeechCover/>:
      <div className="poster"><div><div className="stamp">◒　CONCEPT STORE</div><div className="brand">Luma One</div><div className="openShop">Try the store ↗</div></div>
      <Device id={0} interactive/></div>}
     </div>    <h2>{name} ↗</h2>{type} · {n===2?'Real project':'Concept '+(n+1)}
-   </button>)}</section>
+   </button>
+   {n===0&&<LumaNotes/>}
+   </React.Fragment>)}</section>
   <footer id="about">
    <h2>About</h2>
    <div className="about-grid">

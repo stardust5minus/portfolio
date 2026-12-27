@@ -199,3 +199,14 @@ dialog{max-width:min(88vw,520px)}
   .intro-line{font-size:15px;max-width:88vw}
 }
 .speech-bar span,.foot-line span{background:none;padding:0;margin:0;text-align:left;border-radius:0}
+
+/* Luma case notes */
+.case{border-top:1px solid #ffffff24;padding-top:36px;margin-top:-28px}
+.case-head span{font:12px monospace;letter-spacing:.14em;color:#91eeff;text-transform:uppercase}
+.case-head h3{font-size:clamp(30px,4vw,54px);letter-spacing:-.05em;font-weight:400;margin:14px 0 34px}
+.case-grid{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:44px;font-size:16px;line-height:1.65;color:#c9cbe0}
+.case-grid h4{font:12px monospace;letter-spacing:.14em;color:#8b8fb3;text-transform:uppercase;margin:0 0 16px;font-weight:400}
+.case-grid p{margin:0 0 16px}
+.case-grid b{color:#f6f6ff;font-weight:600}
+@media(max-width:900px){.case-grid{grid-template-columns:1fr;gap:28px}}
+.case-head span{background:none;padding:0;margin:0;text-align:left;border-radius:0}
