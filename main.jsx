@@ -247,7 +247,7 @@ function Store({close}){
    <button onClick={()=>go('cart')}>Bag ({cart.length})</button>
   </div>
   <div className="shelf" key={page+cat}>
-   <div className="notice">CONCEPT STORE　 /　 No real payments</div>
+   <div className="notice">CONCEPT STORE　 /　 No real payments　 /　 Earbud & headphone 3D models by vinish.dev, CC BY 4.0, recoloured</div>
    {page==='shop'?(cat==='SmartPhone'?<>
     <div className="banner b-SmartPhone">
      <div><div className="banner-cat">{cat}</div><h2>{phone.name}.</h2><p>{phone.tag} {phone.spec}.</p></div>

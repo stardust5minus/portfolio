@@ -3,6 +3,7 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
 import {useSpin} from './useSpin.jsx'
 let renderer,environment,failed=false
@@ -36,6 +37,18 @@ function model(category,index,light,dark){
  function tube(g,m,pts,r){return put(g,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(a=>new T.Vector3(...a))),72,r,16),m,0,0,0)}
  const sides=[-1,1]
  const animate=(obj,axis,to)=>parts.push([obj,axis,obj.position[axis],to])
+ const glb=(file,target,recolor,onReady)=>{
+  new GLTFLoader().load('https://vinish-models.pages.dev/audio/'+file,g=>{
+   const obj=g.scene,box3=new T.Box3().setFromObject(obj),size=box3.getSize(new T.Vector3()),center=box3.getCenter(new T.Vector3())
+   const k=target/Math.max(size.x,size.y,size.z)
+   obj.scale.setScalar(k);obj.position.set(-center.x*k,-center.y*k,-center.z*k)
+   obj.traverse(o=>{if(o.isMesh){const m=o.material.clone();o.material=m
+    if(recolor[m.name]){m.color.set(recolor[m.name]);m.map=null}
+    if(m.name==='Bronze'){m.color.set('#c8ccd4');m.metalness=.9;m.roughness=.25}
+    m.envMapIntensity=1.1}})
+   root.add(obj);onReady?.(obj,k);parts.ready?.()
+  },undefined,()=>{})
+ }
  const band=category==='Accessories'&&index===3
  if(category==='SmartWatch'||band){
   const body=group();body.rotation.z=-.18
@@ -83,42 +96,14 @@ function model(category,index,light,dark){
    box(body,metal,0,.42,.1,.12,.65,.08,.03)
   }
  }else if(category==='Earphones'){
-  const g=group();g.rotation.z=.12;g.rotation.x=.19
-  box(g,shell,0,-.81,0,2.66,1.43,1.36,.58)
-  box(g,mat(light,.12,.48),0,-.22,0,2.47,.28,1.18,.14)
-  box(g,metal,0,-.59,-.68,.98,.18,.03,.015)
-  box(g,ink,0,-1.51,0,.38,.05,.13,.02)
-  ball(g,new T.MeshBasicMaterial({color:'#77ffad'}),0,-.66,.689,.045,.045,.019)
-  box(g,mat('#9aa0ab',.3,.5),0,-.36,.672,2.3,.022,.012,.006)
-  box(g,metal,0,-.3,-.66,1.1,.16,.05,.02)
-  ring(g,mat('#b9bec9',.6,.35),0,-1.05,.685,.14,.018)
-  for(const d of sides){
-   ball(g,rubber,d*.62,-.09,0,.45,.08,.43)
-   const b=group(g);b.position.set(.63*d,.27,0);b.rotation.z=.23*d
-   animate(b,'y',1.36);animate(b,'x',.95*d)
-   const prof=[[.001,-1.18],[.15,-1.18],[.175,-1.05],[.175,-.45],[.2,-.28],[.34,-.12],[.47,.08],[.5,.28],[.44,.46],[.3,.58],[.12,.64],[.001,.65]].map(q=>new T.Vector2(q[0],q[1]))
-   const body3=put(b,new T.LatheGeometry(prof,48),shell,.08*d,0,0);body3.scale.z=.88
-   ball(b,mat('#3a3f47',.4,.5),.08*d,.3,.42,.05,.11,.03)
-   ball(b,mat('#3a3f47',.4,.5),.52*d,.22,0,.035,.09,.14)
-   if(index){ball(b,rubber,-.42*d,.18,.05,.2,.23,.24);ball(b,mat('#26292f',.2,.7),-.55*d,.18,.05,.09,.12,.12)}
-   ball(b,mat('#2c3038',.3,.6),-.34*d,.22,.3,.09,.15,.06)
-   for(let j=0;j<7;j++)ball(b,metal,-.34*d+(j%3-1)*.045,.22+(Math.floor(j/3)-1)*.06,.355,.013,.013,.008)
-   const cap=disc(b,metal,.08*d,-1.17,0,.15,.045)
-  }
+  glb('wireless-earbuds.glb',3.7,{Sand:light,Case_In:dark},(obj,k)=>{
+   for(const n of ['Bud_Left','Bud_Right']){const b=obj.getObjectByName(n);if(b){animate(b,'y',b.position.y+.028);animate(b,'x',b.position.x+(n.endsWith('Left')?-.012:.012))}}
+  })
  }else if(category==='Headphones'){
-  tube(root,metal,[[-1.25,-.35,0],[-1.31,.75,0],[0,1.69,0],[1.31,.75,0],[1.25,-.35,0]],.079)
-  tube(root,rubber,[[-1.3,.78,0],[-.85,1.45,0],[0,1.71,0],[.85,1.45,0],[1.3,.78,0]],.185)
-  for(const d of sides){
-   const cup=group();cup.position.set(1.13*d,-.75,0);cup.rotation.z=-.17*d;cup.rotation.y=-.28*d
-   ball(cup,shell,.11*d,0,0,.39,.89,.727)
-   box(cup,metal,.23*d,.73,0,.19,.34,.23,.08)
-   tube(cup,metal,[[.3*d,.85,0],[.48*d,.45,0],[.48*d,-.45,0],[.3*d,-.8,0]],.045)
-   const driver=group(cup);driver.rotation.y=-d*Math.PI/2
-   disc(driver,ink,0,0,.21,.604,.11)
-   for(let j=1;j<=5;j++)ring(driver,metal,0,0,.27,j*.085,.012)
-   const pad=ring(driver,rubber,0,0,.35,.516,.165);pad.scale.y=1.22;animate(pad,'z',.67)
-   for(let j=0;j<28;j++){const a=j/28*6.283;ball(driver,mat('#e8e2d4',.1,.6),.52*Math.cos(a),.64*Math.sin(a),.5,.014,.03,.012)}
-  }
+  glb('over-ear-headphones.glb',4.3,{Black:light,Leather:dark,Black_Soft:dark},obj=>{
+   parts.cups=['Cup_Left','Cup_Right'].map(n=>obj.getObjectByName(n)).filter(Boolean)
+   parts.cups.forEach(c=>c.userData.y0=c.rotation.y)
+  })
  }else if(index===0){
   const c=group();c.rotation.z=-.22
   const shape=new T.Shape()
@@ -152,9 +137,10 @@ function model(category,index,light,dark){
    box(tip,ink,.35,.8,0,.19,.025,.088,.01)
   }
  }
- return {root,animate(t){
+ return {root,set onReady(fn){parts.ready=fn},animate(t){
   parts.forEach(([obj,k,a,b])=>obj.position[k]=a+(b-a)*t)
   parts.paint?.(t)
+  parts.cups?.forEach((c,i)=>c.rotation.y=c.userData.y0+(i?-1:1)*t*.55)
   root.rotation.x=.14
   root.rotation.y=(category==='Accessories'?t*1.12:category==='Headphones'?-t*.63:0)-.22
  }}
@@ -179,6 +165,7 @@ export function Viewer({category,index,light,dark,open=false,children,tap}){
   const shadow=new T.Mesh(new T.PlaneGeometry(4.6,1.7),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false}))
   shadow.position.set(0,-2.28,-.4);scene.add(shadow)
   const product=model(category,index,light,dark),pivot=new T.Group()
+  product.onReady=()=>paint.current?.()
   scene.add(pivot);pivot.add(product.root)
   const draw=()=>{
    if(!c.clientWidth)return
