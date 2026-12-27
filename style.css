@@ -316,3 +316,5 @@ section>button:hover .cover{transform:scale(1.015)}
 .rot-inner .rim-l{transform:rotateY(-90deg) translateZ(50cqw)}
 .rot-shadow{position:absolute;left:8%;right:8%;bottom:-34px;height:26px;border-radius:50%;background:radial-gradient(ellipse,#15233538,transparent 70%)}
 @media(max-width:740px){.rot-phone{width:min(56%,220px)}}
+.studio{cursor:default}
+.studio:active{cursor:default}

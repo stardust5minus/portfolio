@@ -164,35 +164,42 @@ function ExplodedCamera(){
 function StudioDevice({color}){
  const [active,setActive]=React.useState(null)
  const [angle,setAngle]=React.useState(162)
- const drag=React.useRef(null)
- const touched=React.useRef(false)
+ const mouse=React.useRef(0)
+ const hovering=React.useRef(false)
+ const scrollP=React.useRef(0)
+ const box=React.useRef(null)
  const spot=hotspots.find(h=>h.id===active)
  const norm=((angle%360)+360)%360
  const backFacing=norm>90&&norm<270
  React.useEffect(()=>{
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
-  let raf,last=performance.now()
+  let raf
   const tick=now=>{
-   if(!drag.current&&!touched.current&&!active)setAngle(a=>a+(now-last)*0.012)
-   last=now;raf=requestAnimationFrame(tick)
+   const sway=hovering.current||active?0:Math.sin(now*0.00045)*24
+   const target=180+mouse.current*100+scrollP.current*150+sway
+   setAngle(a=>a+(target-a)*0.055)
+   raf=requestAnimationFrame(tick)
   }
   raf=requestAnimationFrame(tick)
-  return ()=>cancelAnimationFrame(raf)
+  const dlg=box.current&&box.current.closest('dialog')
+  const onScroll=()=>{
+   if(!box.current)return
+   const r=box.current.getBoundingClientRect()
+   scrollP.current=Math.max(-0.5,Math.min(0.5,(innerHeight-r.top)/(innerHeight+r.height)-0.5))
+  }
+  onScroll()
+  if(dlg)dlg.addEventListener('scroll',onScroll,{passive:true})
+  return ()=>{cancelAnimationFrame(raf);if(dlg)dlg.removeEventListener('scroll',onScroll)}
  },[active])
- function down(e){
-  touched.current=true
-  drag.current={x:e.clientX,angle}
-  e.currentTarget.setPointerCapture(e.pointerId)
+ function track(e){
+  const r=e.currentTarget.getBoundingClientRect()
+  mouse.current=((e.clientX-r.left)/r.width-0.5)*2
+  hovering.current=true
  }
- function move(e){
-  if(!drag.current)return
-  setAngle(drag.current.angle+(e.clientX-drag.current.x)*0.55)
- }
- function up(){drag.current=null}
  const [,light,dark]=finishes[color]
- return <div className="studio" onMouseLeave={()=>setActive(null)}
-  onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-  <div className="rot-phone" style={{'--light':light,'--dark':dark}} aria-label="Luma One, drag to rotate 360 degrees">
+ return <div className="studio" ref={box} onMouseLeave={()=>{setActive(null);hovering.current=false;mouse.current=0}}
+  onPointerMove={track}>
+  <div className="rot-phone" style={{'--light':light,'--dark':dark}} aria-label="Luma One 360 degree view">
    <div className="rot-inner" style={{transform:'rotateY('+angle+'deg)'}}>
     <div className="screen"><div className="island"/></div>
     <div className="rear"><div className="camera"><div/><div/></div><div className="logo">◒</div></div>
@@ -211,7 +218,7 @@ function StudioDevice({color}){
    <dl>{spot.rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
    <div className="spec-note">Concept specs — this phone does not exist (yet).</div>
   </div>}
-  {!spot&&<div className="studio-hint">Drag to rotate 360° · hover the hotspots</div>}
+  {!spot&&<div className="studio-hint">Move your cursor — it turns with you · hover the hotspots</div>}
  </div>
 }
 function LumaMark(){
