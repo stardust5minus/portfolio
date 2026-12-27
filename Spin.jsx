@@ -3,6 +3,10 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js'
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js'
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js'
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js'
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js'
 
 import {useSpin} from './useSpin.jsx'
 let renderer,environment,failed=false
@@ -46,6 +50,7 @@ function model(category,index,light,dark){
    box(body,metal,0,0,0,2.08,2.35,.54,index?.16:.265)
    box(body,glass,0,0,.21,1.98,2.25,.26,.129)
    const crown=disc(body,metal,1.07,.47,0,.206,.16);crown.rotation.set(0,0,Math.PI/2)
+   for(let j=0;j<16;j++){const a=j/16*6.283;box(body,ink,1.07,.47+.2*Math.cos(a),.2*Math.sin(a),.17,.035,.035,.012)}
    box(body,ink,1.04,-.37,0,.084,.62,.14,.04)
    disc(body,ink,0,0,-.29,.78,.1)
    ring(body,metal,0,0,-.355,.69,.018)
@@ -98,6 +103,7 @@ function model(category,index,light,dark){
    ball(b,ink,.46*d,0,0,.08,.127,.2)
    if(index)ball(b,rubber,-.408*d,-.08,.07,.21,.24,.25)
    ball(b,ink,-.37*d,.03,.295,.11,.19,.083)
+   for(let j=0;j<7;j++)ball(b,metal,-.37*d+(j%3-1)*.055,.03+(Math.floor(j/3)-1)*.075,.375,.016,.016,.01)
    box(b,metal,.16*d,-1.025,0,.3,.054,.27,.02)
   }
  }else if(category==='Headphones'){
@@ -111,6 +117,7 @@ function model(category,index,light,dark){
    disc(driver,ink,0,0,.21,.604,.11)
    for(let j=1;j<=5;j++)ring(driver,metal,0,0,.27,j*.085,.012)
    const pad=ring(driver,rubber,0,0,.35,.516,.165);pad.scale.y=1.22;animate(pad,'z',.67)
+   for(let j=0;j<28;j++){const a=j/28*6.283;ball(driver,mat('#e8e2d4',.1,.6),.52*Math.cos(a),.64*Math.sin(a),.5,.014,.03,.012)}
   }
  }else if(index===0){
   const c=group();c.rotation.z=-.22
@@ -131,6 +138,10 @@ function model(category,index,light,dark){
    box(root,ink,d*.44,-.51,.848,.59,.22,.068,.03)
    box(root,metal,d*.44,-.51,.89,.396,.035,.018,.008)
   }
+   const lc=document.createElement('canvas');lc.width=256;lc.height=128
+  const lx=lc.getContext('2d');lx.fillStyle='rgba(20,22,28,.72)';lx.font='600 54px Arial';lx.textAlign='center';lx.fillText('65W',128,58);lx.font='24px Arial';lx.fillText('LUMA GaN',128,96)
+  const lt=new T.CanvasTexture(lc);lt.colorSpace=T.SRGBColorSpace;lt.anisotropy=8
+  put(root,new T.PlaneGeometry(1.15,.58),new T.MeshBasicMaterial({map:lt,transparent:true}),0,.28,.846)
  }else{
   for(let n=0;n<3;n++)ring(root,shell,0,0,0,.91+n*.253,.122)
   for(const d of sides){
@@ -168,16 +179,20 @@ export function Viewer({category,index,light,dark,open=false,children,tap}){
   const shadow=new T.Mesh(new T.PlaneGeometry(4.6,1.7),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false}))
   shadow.position.set(0,-2.28,-.4);scene.add(shadow)
   const product=model(category,index,light,dark),pivot=new T.Group()
+  const composer=new EffectComposer(renderer)
+  composer.addPass(new RenderPass(scene,cam))
+  const bloom=new UnrealBloomPass(new T.Vector2(512,512),.32,.55,.86)
+  composer.addPass(bloom);composer.addPass(new OutputPass())
   scene.add(pivot);pivot.add(product.root)
   const draw=()=>{
    if(!c.clientWidth)return
    const w=Math.min(940,Math.ceil(c.clientWidth*Math.max(1.6,devicePixelRatio)))
    if(c.width!==w||c.height!==w)c.width=c.height=w
    if(renderer.domElement.width<w)renderer.setSize(w,w,false)
-   renderer.setViewport(0,0,w,w)
+   renderer.setViewport(0,0,w,w);composer.setSize(w,w)
    pivot.rotation.y=angle.current*Math.PI/180
    product.animate(progress.current)
-   renderer.render(scene,cam)
+   composer.render()
    ctx.clearRect(0,0,w,w);ctx.drawImage(renderer.domElement,0,renderer.domElement.height-w,w,w,0,0,w,w)
    c.parentElement.dataset.ready='true'
   }
