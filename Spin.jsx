@@ -3,10 +3,6 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js'
-import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js'
-import {RenderPass} from 'three/addons/postprocessing/RenderPass.js'
-import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js'
-import {OutputPass} from 'three/addons/postprocessing/OutputPass.js'
 
 import {useSpin} from './useSpin.jsx'
 let renderer,environment,failed=false
@@ -16,7 +12,7 @@ function setup(){
   renderer=new T.WebGLRenderer({alpha:true,antialias:true})
   renderer.outputColorSpace=T.SRGBColorSpace
   renderer.toneMapping=T.ACESFilmicToneMapping
-  renderer.toneMappingExposure=1.12
+  renderer.toneMappingExposure=1.0
   RectAreaLightUniformsLib.init()
   const gen=new T.PMREMGenerator(renderer),room=new RoomEnvironment()
   environment=gen.fromScene(room,.04).texture
@@ -179,20 +175,16 @@ export function Viewer({category,index,light,dark,open=false,children,tap}){
   const shadow=new T.Mesh(new T.PlaneGeometry(4.6,1.7),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false}))
   shadow.position.set(0,-2.28,-.4);scene.add(shadow)
   const product=model(category,index,light,dark),pivot=new T.Group()
-  const composer=new EffectComposer(renderer)
-  composer.addPass(new RenderPass(scene,cam))
-  const bloom=new UnrealBloomPass(new T.Vector2(512,512),.32,.55,.86)
-  composer.addPass(bloom);composer.addPass(new OutputPass())
   scene.add(pivot);pivot.add(product.root)
   const draw=()=>{
    if(!c.clientWidth)return
    const w=Math.min(940,Math.ceil(c.clientWidth*Math.max(1.6,devicePixelRatio)))
    if(c.width!==w||c.height!==w)c.width=c.height=w
    if(renderer.domElement.width<w)renderer.setSize(w,w,false)
-   renderer.setViewport(0,0,w,w);composer.setSize(w,w)
+   renderer.setViewport(0,0,w,w)
    pivot.rotation.y=angle.current*Math.PI/180
    product.animate(progress.current)
-   composer.render()
+   renderer.render(scene,cam)
    ctx.clearRect(0,0,w,w);ctx.drawImage(renderer.domElement,0,renderer.domElement.height-w,w,w,0,0,w,w)
    c.parentElement.dataset.ready='true'
   }
