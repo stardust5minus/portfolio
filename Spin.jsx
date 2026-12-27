@@ -89,18 +89,21 @@ function model(category,index,light,dark){
   box(g,metal,0,-.59,-.68,.98,.18,.03,.015)
   box(g,ink,0,-1.51,0,.38,.05,.13,.02)
   ball(g,new T.MeshBasicMaterial({color:'#77ffad'}),0,-.66,.689,.045,.045,.019)
+  box(g,mat('#9aa0ab',.3,.5),0,-.36,.672,2.3,.022,.012,.006)
+  box(g,metal,0,-.3,-.66,1.1,.16,.05,.02)
+  ring(g,mat('#b9bec9',.6,.35),0,-1.05,.685,.14,.018)
   for(const d of sides){
    ball(g,rubber,d*.62,-.09,0,.45,.08,.43)
    const b=group(g);b.position.set(.63*d,.27,0);b.rotation.z=.23*d
    animate(b,'y',1.36);animate(b,'x',.95*d)
-   box(b,shell,.16*d,-.52,0,.35,index?1.12:1.37,.35,.17)
-   ball(b,shell,0,0,0,.514,.456,.5)
-   ball(b,ink,.16*d,.08,.464,.072,.18,.047)
-   ball(b,ink,.46*d,0,0,.08,.127,.2)
-   if(index)ball(b,rubber,-.408*d,-.08,.07,.21,.24,.25)
-   ball(b,ink,-.37*d,.03,.295,.11,.19,.083)
-   for(let j=0;j<7;j++)ball(b,metal,-.37*d+(j%3-1)*.055,.03+(Math.floor(j/3)-1)*.075,.375,.016,.016,.01)
-   box(b,metal,.16*d,-1.025,0,.3,.054,.27,.02)
+   const prof=[[.001,-1.18],[.15,-1.18],[.175,-1.05],[.175,-.45],[.2,-.28],[.34,-.12],[.47,.08],[.5,.28],[.44,.46],[.3,.58],[.12,.64],[.001,.65]].map(q=>new T.Vector2(q[0],q[1]))
+   const body3=put(b,new T.LatheGeometry(prof,48),shell,.08*d,0,0);body3.scale.z=.88
+   ball(b,mat('#3a3f47',.4,.5),.08*d,.3,.42,.05,.11,.03)
+   ball(b,mat('#3a3f47',.4,.5),.52*d,.22,0,.035,.09,.14)
+   if(index){ball(b,rubber,-.42*d,.18,.05,.2,.23,.24);ball(b,mat('#26292f',.2,.7),-.55*d,.18,.05,.09,.12,.12)}
+   ball(b,mat('#2c3038',.3,.6),-.34*d,.22,.3,.09,.15,.06)
+   for(let j=0;j<7;j++)ball(b,metal,-.34*d+(j%3-1)*.045,.22+(Math.floor(j/3)-1)*.06,.355,.013,.013,.008)
+   const cap=disc(b,metal,.08*d,-1.17,0,.15,.045)
   }
  }else if(category==='Headphones'){
   tube(root,metal,[[-1.25,-.35,0],[-1.31,.75,0],[0,1.69,0],[1.31,.75,0],[1.25,-.35,0]],.079)
@@ -109,6 +112,7 @@ function model(category,index,light,dark){
    const cup=group();cup.position.set(1.13*d,-.75,0);cup.rotation.z=-.17*d;cup.rotation.y=-.28*d
    ball(cup,shell,.11*d,0,0,.39,.89,.727)
    box(cup,metal,.23*d,.73,0,.19,.34,.23,.08)
+   tube(cup,metal,[[.3*d,.85,0],[.48*d,.45,0],[.48*d,-.45,0],[.3*d,-.8,0]],.045)
    const driver=group(cup);driver.rotation.y=-d*Math.PI/2
    disc(driver,ink,0,0,.21,.604,.11)
    for(let j=1;j<=5;j++)ring(driver,metal,0,0,.27,j*.085,.012)
