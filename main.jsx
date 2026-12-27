@@ -99,6 +99,7 @@ function Orbit(){
     </em>
    )}
   </h1>
+  <p className="intro-line">Jane Lou — Cognitive Science at UC Davis. I design research tools and interfaces grounded in how people think, speak, and remember.</p>
   <a href="#work">Explore work　↘</a></div>
   <div className="controls"><button onClick={()=>pause(!paused)}>{paused?'▷　Play':'Ⅱ　Pause'}</button>
   <div>{paused?'Motion paused':'Drag to rotate　/　Tap to pulse'}</div></div>
@@ -163,24 +164,49 @@ function Store({close}){
 }
 const projects = [
  ["Luma","E-commerce website"],
- ["Tempo","Focus timer","Start a focus session in one tap.","Open directly to the last timer duration. Keep pause within reach and separate it from ending a session to prevent accidental resets."]
+ ["Tempo","Focus timer","Start a focus session in one tap.","Open directly to the last timer duration. Keep pause within reach and separate it from ending a session to prevent accidental resets.",null,null,"Concept"],
+ ["Speech Review","Research tool","Machine transcripts still need a human ear.","In the Ferreira Lab, Mandarin speech recordings are transcribed with Whisper, then checked by hand against the audio. Speech Review brings that whole loop into one workspace: review and correct the transcript, run MFA alignment, and adjust TextGrid boundaries directly — instead of bouncing between disconnected tools. Built from my own annotation work with 40+ study participants.","https://github.com/stardust5minus/speech-review","View on GitHub ↗","Real project"]
 ]
+function SpeechCover(){
+ return <div className="speech" aria-hidden="true">
+  <div className="speech-bar"><span>◉ Speech Review</span><span>Whisper → Review → MFA → TextGrid</span></div>
+  <div className="wave">{[34,58,42,76,52,88,64,40,72,96,58,80,46,68,90,54,38,74,62,84,48,70,56,92,44,66,78,50,60,86,42,72].map((h,n)=><i key={n} style={{height:h+'%'}} className={n>11&&n<20?'hot':''}/>)}</div>
+  <div className="tiers">
+   <div><b>words</b><span>我</span><span className="sel">记得</span><span>那天</span><span>的</span><span>声音</span></div>
+   <div><b>phones</b><span>wo</span><span className="sel">ji</span><span>de</span><span>na</span><span>tian</span></div>
+  </div>
+  <div className="speech-foot">Human review · editable boundaries · bilingual workspace</div>
+ </div>
+}
 function App(){
  const dialog=React.useRef(null),store=React.useRef(null)
  const [i,select]=React.useState(0)
  const p=projects[i]
  return <main>
-  <header><b>✳ &nbsp; Jane Lou</b><a href="#work">Selected work ↓</a></header>
+  <header><b>✳ &nbsp; Jane Lou</b><nav><a href="#work">Selected work ↓</a><a href="#about">About</a></nav></header>
   <div className="stage"><Orbit/></div><h2 id="work">Selected work</h2>
   <section>{projects.map(([name,type],n)=>
    <button key={name} onClick={()=>{if(!n){store.current.showModal();return}select(n);dialog.current.showModal()}}>
     <div className={'cover c'+n}>
-     {n?<div className="phone"><small>9:41　　　　 ● ▰</small><strong>Focus</strong><div className="timer">25:00</div><span>Start session</span></div>:
+     {n===1?<div className="phone"><small>9:41　　　　 ● ▰</small><strong>Focus</strong><div className="timer">25:00</div><span>Start session</span></div>:
+     n===2?<SpeechCover/>:
      <div className="poster"><div><div className="stamp">◒　CONCEPT STORE</div><div className="brand">Luma One</div><div className="openShop">Try the store ↗</div></div>
      <Device id={0} interactive/></div>}
-    </div>    <h2>{name} ↗</h2>{type} · Concept {n+1}
+    </div>    <h2>{name} ↗</h2>{type} · {n===2?'Real project':'Concept '+(n+1)}
    </button>)}</section>
-  <dialog className="shopDialog" aria-label="Luma demo store" ref={store}><Store close={()=>store.current.close()}/></dialog><dialog ref={dialog}><button autoFocus onClick={()=>dialog.current.close()}>Close ×</button><p>Concept / {p[0]}</p><h2>{p[2]}</h2>{p[3]}</dialog>
+  <footer id="about">
+   <h2>About</h2>
+   <div className="about-grid">
+    <p>I'm a Cognitive Science student at UC Davis (B.S. expected 2027, Statistics minor) and a Research Assistant in the Ferreira Lab, where I run Mandarin speech-and-memory sessions with 40+ participants and validate transcripts by ear. That work — part research, part interface problem — is what pulled me toward UX: I like designing tools that respect how people actually think, speak, and remember.</p>
+    <div className="contact">
+     <p>Open to UX research and product roles. Based in Davis / Sacramento, happy to relocate to the Bay Area.</p>
+     <a href="https://github.com/stardust5minus" target="_blank" rel="noreferrer">GitHub ↗</a>
+     <a href="https://github.com/stardust5minus/speech-review" target="_blank" rel="noreferrer">Speech Review repo ↗</a>
+    </div>
+   </div>
+   <div className="foot-line"><span>✳ Jane Lou</span><span>UI/UX · UX Research · Language technology</span></div>
+  </footer>
+  <dialog className="shopDialog" aria-label="Luma demo store" ref={store}><Store close={()=>store.current.close()}/></dialog><dialog ref={dialog}><button autoFocus onClick={()=>dialog.current.close()}>Close ×</button><p>{p[6]} / {p[0]}</p><h2>{p[2]}</h2><p>{p[3]}</p>{p[4]&&<a className="dialog-link" href={p[4]} target="_blank" rel="noreferrer">{p[5]}</a>}</dialog>
  </main>
 }
 createRoot(document.getElementById('root')).render(<App/>)
