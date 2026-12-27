@@ -126,36 +126,75 @@ function Device({id,interactive=false}){
   ) : <>{back}{front}</>}
  </div>
 }
+const catalog={
+ SmartWatch:[["Luma Watch S","AMOLED · sleep & recovery tracking",299,"◷","#ffe3c2","#e08a4c"],["Luma Watch Trail","Titanium · dual-band GPS",399,"◷","#d7e8d4","#4c7a52"]],
+ Earphones:[["Luma Buds Air","Open fit · 30 h with case",129,"◍","#e3e0ff","#7a6fd0"],["Luma Buds Pro","Adaptive ANC · spatial audio",199,"◍","#ffd9e8","#c04c7a"]],
+ Headphones:[["Luma Halo","Over-ear · 60 h battery",349,"◖","#d2ecff","#3c7ab0"],["Luma Halo Studio","Planar drivers · wired + wireless",449,"◖","#e8e2d4","#8a6f3c"]],
+ Accessories:[["Mag Case","Snap-on · recycled shell",49,"▣","#ffe9d2","#c07a3c"],["65W GaN Charger","Two USB-C · foldable prongs",39,"⚡","#e2f2e4","#4c8a52"],["Braided Cable","USB-C · 2 m · 240 W",19,"∿","#e0e6ff","#5a6ac0"],["Watch Band","Fluoroelastomer · 5 colors",45,"⌒","#ffd9d9","#b04c4c"]]
+}
+const banners={
+ SmartPhone:["Luma One.","Light, held. A camera that sees in the dark."],
+ SmartWatch:["Time, tuned to you.","Health sensors that whisper, not nag."],
+ Earphones:["Small buds. Big quiet.","Silence on tap, music in full."],
+ Headphones:["Halo sound.","A room of your own, anywhere."],
+ Accessories:["Finish the kit.","Cases, chargers, and the little things."]
+}
 function Store({close}){
  const [cart,update]=React.useState([])
  const [page,go]=React.useState('shop')
+ const [cat,setCat]=React.useState('SmartPhone')
  const [color,tint]=React.useState(0)
  const [size,choose]=React.useState(0)
  const total=cart.reduce((sum,item)=>sum+item.price,0)
  const price=799+size*150
  const specs=['128 GB','256 GB','512 GB']
- function add(){
-  update([...cart,{color,size,price}]);go('cart')
+ const cats=['SmartPhone','SmartWatch','Earphones','Headphones','Accessories']
+ function addPhone(){
+  update([...cart,{name:'Luma One',detail:finishes[color][0]+' / '+specs[size],price,color}]);go('cart')
+ }
+ function addItem([name,detail,price,glyph,light,dark]){
+  update([...cart,{name,detail,price,glyph,light,dark}]);go('cart')
  }
  return <div className="store">
-  <div className="bar"><button onClick={close}>← Portfolio</button><button onClick={()=>go('shop')}>◒ Luma</button><button onClick={()=>go('cart')}>Bag ({cart.length})</button></div>
-  <div className="shelf" key={page}>
+  <div className="bar">
+   <button onClick={close}>← Portfolio</button>
+   <button className="logoBtn" onClick={()=>{setCat('SmartPhone');go('shop')}}>◒ Luma</button>
+   <nav className="cats">{cats.map(c=><button key={c} aria-pressed={cat===c&&page==='shop'} onClick={()=>{setCat(c);go('shop')}}>{c}</button>)}</nav>
+   <button onClick={()=>go('cart')}>Bag ({cart.length})</button>
+  </div>
+  <div className="shelf" key={page+cat}>
    <div className="notice">CONCEPT STORE　 /　 No real payments</div>
-   {page==='shop'?<div className="product">
-    <div className="studio"><Device id={color}/></div>
-    <div className="config">
-     <h2>Luma One</h2><p>6.3″ OLED display · 48 MP dual camera</p>
-     <h3>Finish. {finishes[color][0]}</h3>
-     <div className="colors">{finishes.map(([name,light],n)=><button key={name} aria-label={name} aria-pressed={color===n} style={{background:light}} onClick={()=>tint(n)}/>)}</div>
-     <h3>Storage.</h3>
-     {specs.map((name,n)=><button key={name} className="option" aria-pressed={size===n} onClick={()=>choose(n)}>{name}<small>${799+n*150}</small></button>)}
-     <button className="buy" onClick={add}>Add to bag　·　${price}</button>
-    </div></div>:
+   {page==='shop'?<>
+    <div className={'banner b-'+cat}>
+     <div><div className="banner-cat">{cat}</div><h2>{banners[cat][0]}</h2><p>{banners[cat][1]}</p></div>
+     {cat==='SmartPhone'?<Device id={color}/>:
+      <div className="banner-glyph" style={{'--light':catalog[cat][0][4],'--dark':catalog[cat][0][5]}}>{catalog[cat][0][3]}</div>}
+    </div>
+    {cat==='SmartPhone'?<div className="product">
+     <div className="studio"><Device id={color}/></div>
+     <div className="config">
+      <h2>Luma One</h2><p>6.3″ OLED display · 48 MP dual camera</p>
+      <h3>Finish. {finishes[color][0]}</h3>
+      <div className="colors">{finishes.map(([name,light],n)=><button key={name} aria-label={name} aria-pressed={color===n} style={{background:light}} onClick={()=>tint(n)}/>)}</div>
+      <h3>Storage.</h3>
+      {specs.map((name,n)=><button key={name} className="option" aria-pressed={size===n} onClick={()=>choose(n)}>{name}<small>${799+n*150}</small></button>)}
+      <button className="buy" onClick={addPhone}>Add to bag　·　${price}</button>
+     </div></div>:
+    <div className="grid">{catalog[cat].map(item=>
+     <div className="card" key={item[0]}>
+      <div className="card-art" style={{'--light':item[4],'--dark':item[5]}}>{item[3]}</div>
+      <h3>{item[0]}</h3><p>{item[1]}</p>
+      <div className="card-row"><b>${item[2]}</b><button className="buy small" onClick={()=>addItem(item)}>Add to bag</button></div>
+     </div>)}</div>}
+   </>:
     page==='done'?<><h2>Demo complete ✓</h2><p>No payment was taken. Nothing will be shipped.</p><button className="buy" onClick={close}>Back to portfolio ↗</button></>:
     <><h2>{page==='cart'?'Your bag':'Review order'}</h2>
     {!cart.length&&<p>Your bag is empty.</p>}
-    {cart.map((item,n)=><div className="line" key={n}><Device id={item.color}/><div>Luma One · ${item.price}<br/>{finishes[item.color][0]} / {specs[item.size]}</div>
-    {page==='cart'&&<button onClick={()=>update(cart.filter((_,i)=>i!==n))}>Remove</button>}</div>)}
+    {cart.map((item,n)=><div className="line" key={n}>
+     {item.color!==undefined?<Device id={item.color}/>:
+      <div className="line-glyph" style={{'--light':item.light,'--dark':item.dark}}>{item.glyph}</div>}
+     <div>{item.name} · ${item.price}<br/>{item.detail}</div>
+     {page==='cart'&&<button onClick={()=>update(cart.filter((_,i)=>i!==n))}>Remove</button>}</div>)}
     {!!cart.length&&<><h3>Total　${total} USD</h3>
     <button className="buy" onClick={()=>{if(page==='cart')go('review');else{update([]);go('done')}}}>{page==='cart'?'Checkout →':'Simulate purchase ✓'}</button></>}
     <button className="back" onClick={()=>go(page==='cart'?'shop':'cart')}>← {page==='cart'?'Continue shopping':'Edit bag'}</button></>}
