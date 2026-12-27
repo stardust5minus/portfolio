@@ -1,5 +1,6 @@
 import {useSpin} from './useSpin.jsx'
 import {Gear,ProductArt} from './Gear.jsx'
+import {Compare,SizeGuide,Pairing,TradeIn,Quiz,Financing,stockFor,UnboxingTracking} from './ShopExtras.jsx'
 import React from "react"
 
 function Orbit(){
@@ -229,14 +230,20 @@ function Store({close}){
  const [color,tint]=React.useState(0)
  const [size,choose]=React.useState(0)
  const [model,setModel]=React.useState(0)
+ const [credit,setCredit]=React.useState(0)
+ const [wish,setWish]=React.useState([])
+ const [recent,setRecent]=React.useState([])
+ const [order,setOrder]=React.useState([])
  const phone=phoneModels[model]
- const total=cart.reduce((sum,item)=>sum+item.price,0)
+ const total=Math.max(0,cart.reduce((sum,item)=>sum+item.price,0)-credit)
  const price=phone.base+size*150
  const specs=['128 GB','256 GB','512 GB']
  const cats=['SmartPhone','SmartWatch','Earphones','Headphones','Accessories']
  function addPhone(){
   update([...cart,{name:phone.name,detail:finishes[color][0]+' / '+specs[size],price,color,model}]);go('cart')
  }
+ function pickModel(n){setModel(n);tint(phoneModels[n].finish);setRecent(r=>[n,...r.filter(x=>x!==n)].slice(0,3))}
+ const [stockLabel,stockKind]=stockFor(model,color,size)
  const storeRef=React.useRef(null)
  React.useLayoutEffect(()=>{storeRef.current.closest('dialog').scrollTop=0},[cat,page])
  return <div className="store" ref={storeRef}>
@@ -244,7 +251,7 @@ function Store({close}){
    <button onClick={close}>← Portfolio</button>
    <button className="logoBtn" onClick={()=>{setCat('SmartPhone');go('shop')}}><LumaMark/> Luma</button>
    <nav className="cats">{cats.map(c=><button key={c} aria-pressed={cat===c&&page==='shop'} onClick={()=>{setCat(c);go('shop')}}>{c}</button>)}</nav>
-   <button onClick={()=>go('cart')}>Bag ({cart.length})</button>
+   <button onClick={()=>go('cart')}>Bag ({cart.length}){wish.length?' · ♥ '+wish.length:''}</button>
   </div>
   <div className="shelf" key={page+cat}>
    <div className="notice">CONCEPT STORE　 /　 No real payments</div>
@@ -253,9 +260,11 @@ function Store({close}){
      <div><div className="banner-cat">{cat}</div><h2>{phone.name}.</h2><p>{phone.tag} {phone.spec}.</p></div>
      <Device id={color} model={model}/>
     </div><div className="models">{phoneModels.map((m,n)=>
-     <button key={m.name} className="model-card" aria-pressed={model===n} onClick={()=>{setModel(n);tint(m.finish)}}>
+     <div key={m.name} className="model-card" aria-pressed={model===n} onClick={()=>pickModel(n)}>
+      <button className="wishBtn" aria-label={'Save '+m.name} aria-pressed={wish.includes(n)} onClick={e=>{e.stopPropagation();setWish(w=>w.includes(n)?w.filter(x=>x!==n):[...w,n])}}>{wish.includes(n)?'♥':'♡'}</button>
       <Device id={m.finish} model={n}/><b>{m.name}</b><small>{m.tag}</small><span>From ${m.base}</span>
-     </button>)}</div>
+     </div>)}</div>
+    {!!recent.length&&<div className="sxRecent">Recently viewed {recent.map(n=><button key={n} onClick={()=>pickModel(n)}>{phoneModels[n].name}</button>)}</div>}
     <div className="product">
      <StudioDevice key={model} color={color} model={model}/>
      <div className="config">
@@ -264,9 +273,17 @@ function Store({close}){
       <div className="colors">{finishes.map(([name,light],n)=><button key={name} aria-label={name} aria-pressed={color===n} style={{background:light}} onClick={()=>tint(n)}/>)}</div>
       <h3>Storage.</h3>
       {specs.map((name,n)=><button key={name} className="option" aria-pressed={size===n} onClick={()=>choose(n)}>{name}<small>${phone.base+n*150}</small></button>)}
-      <button className="buy" onClick={addPhone}>Add to bag　·　${price}</button>
-     </div></div></>:
-    <Gear category={cat} items={catalog[cat]} add={item=>{update([...cart,item]);go('cart')}}/>):    page==='done'?<><h2>Demo complete ✓</h2><p>No payment was taken. Nothing will be shipped.</p><button className="buy" onClick={close}>Back to portfolio ↗</button></>:
+      <p className={'sxStock '+stockKind}><i/>{stockLabel}</p>
+      <button className="buy" disabled={stockKind==='out'} onClick={addPhone}>{stockKind==='out'?'Sold out':'Add to bag　·　$'+price}</button>
+      <Financing amount={price}/>
+      <TradeIn credit={credit} setCredit={setCredit}/>
+      <Pairing finishName={finishes[color][0]} light={finishes[color][1]} add={item=>update(c=>[...c,item])}/>
+     </div></div>
+    <Quiz models={phoneModels} pick={pickModel}/>
+    <Compare models={phoneModels} current={model} pick={pickModel}/>
+    <SizeGuide model={model} name={phone.name}/>
+    </>:
+    <Gear category={cat} items={catalog[cat]} add={item=>{update([...cart,item]);go('cart')}}/>):    page==='done'?<UnboxingTracking items={order} close={close}/>:
     <><h2>{page==='cart'?'Your bag':'Review order'}</h2>
     {!cart.length&&<p>Your bag is empty.</p>}
     {cart.map((item,n)=><div className="line" key={n}>
@@ -274,8 +291,9 @@ function Store({close}){
       <ProductArt {...item}/>}
      <div>{item.name} · ${item.price}<br/>{item.detail}</div>
      {page==='cart'&&<button onClick={()=>update(cart.filter((_,i)=>i!==n))}>Remove</button>}</div>)}
-    {!!cart.length&&<><h3>Total　${total} USD</h3>
-    <button className="buy" onClick={()=>{if(page==='cart')go('review');else{update([]);go('done')}}}>{page==='cart'?'Checkout →':'Simulate purchase ✓'}</button></>}
+    {!!cart.length&&<>{credit>0&&<p className="sxCredit">Trade-in credit −${credit}</p>}<h3>Total　${total} USD</h3>
+    <Financing amount={total}/>
+    <button className="buy" onClick={()=>{if(page==='cart')go('review');else{setOrder(cart);update([]);go('done')}}}>{page==='cart'?'Checkout →':'Simulate purchase ✓'}</button></>}
     <button className="back" onClick={()=>go(page==='cart'?'shop':'cart')}>← {page==='cart'?'Continue shopping':'Edit bag'}</button></>}
   </div>
  <div className="credits">“Wireless Earbuds” and “Over-Ear Headphones” by <a href="https://vinish.dev/free-3d-models/" target="_blank" rel="noreferrer">vinish.dev</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · Recolored and animated for Luma.</div>

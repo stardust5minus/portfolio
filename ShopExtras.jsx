@@ -1,0 +1,122 @@
+import React from 'react'
+
+export const phoneSpecs=[
+ {display:'6.3″ OLED · 120 Hz',camera:'48 MP dual',battery:'5,400 mAh · 2 days',weight:'168 g',chip:'Luma A1',mm:[147.6,71.6]},
+ {display:'6.7″ OLED · 120 Hz',camera:'50 MP triple · 5× tele',battery:'5,800 mAh · 2 days',weight:'199 g',chip:'Luma A1 Pro',mm:[159.9,76.7]},
+ {display:'5.8″ OLED · 120 Hz',camera:'48 MP dual',battery:'4,200 mAh · 1.5 days',weight:'148 g',chip:'Luma A1',mm:[137.9,66.4]},
+ {display:'7.6″ folding OLED',camera:'50 MP triple',battery:'6,100 mAh · 2 days',weight:'239 g',chip:'Luma A1 Pro',mm:[155.1,130.1]}
+]
+const rows=[['From','base',v=>'$'+v],['Display','display'],['Camera','camera'],['Battery','battery'],['Weight','weight'],['Chip','chip']]
+
+export function Compare({models,current,pick}){
+ const [sel,setSel]=React.useState([0,1])
+ const toggle=n=>setSel(s=>s.includes(n)?s.filter(x=>x!==n):[...s.slice(-2),n])
+ return <section className="sx sxCompare">
+  <h3>Compare. <span>Pick up to three.</span></h3>
+  <div className="sxChips">{models.map((m,n)=><button key={m.name} aria-pressed={sel.includes(n)} onClick={()=>toggle(n)}>{m.name}</button>)}</div>
+  {sel.length>1&&<div className="sxTable" style={{'--cols':sel.length}}>
+   <div className="sxRow sxHead"><span/>{sel.map(n=><b key={n}>{models[n].name}</b>)}</div>
+   {rows.map(([label,key,fmt])=>{
+    const vals=sel.map(n=>key==='base'?models[n].base:phoneSpecs[n][key])
+    const diff=new Set(vals).size>1
+    return <div className={'sxRow'+(diff?' sxDiff':'')} key={key}><span>{label}</span>
+     {vals.map((v,i)=><span key={i}>{fmt?fmt(v):v}</span>)}</div>
+   })}
+   <div className="sxRow"><span/>{sel.map(n=><button key={n} className="sxPick" onClick={()=>pick(n)}>{n===current?'Viewing':'View '+models[n].name}</button>)}</div>
+  </div>}
+ </section>
+}
+
+export function SizeGuide({model,name}){
+ const [card,setCard]=React.useState(true)
+ const [h,w]=phoneSpecs[model].mm
+ return <section className="sx sxSize">
+  <h3>See it in your hand. <span>True size, roughly — screens vary.</span></h3>
+  <div className="sxSizeStage">
+   <div className="sxOutline" style={{width:w+'mm',height:h+'mm'}}><small>{name}<br/>{h} × {w} mm</small></div>
+   {card&&<div className="sxCard"><small>Credit card<br/>85.6 × 54 mm</small></div>}
+  </div>
+  <button className="sxToggle" aria-pressed={card} onClick={()=>setCard(!card)}>{card?'Hide':'Show'} credit card for scale</button>
+ </section>
+}
+
+export function Pairing({finishName,light,add}){
+ const items=[['Mag Case','Snap-on · matches your finish',49],['65W GaN Charger','Two USB-C · foldable prongs',39],['Luma Buds Air','Open fit · 30 h with case',129]]
+ const [added,setAdded]=React.useState([])
+ return <div className="sx sxPair">
+  <h3>Pairs well with {finishName}.</h3>
+  {items.map(([name,detail,price])=><div className="sxPairRow" key={name}>
+   <i style={{background:light}}/><div><b>{name}</b><small>{detail}</small></div><span>${price}</span>
+   <button disabled={added.includes(name)} onClick={()=>{setAdded([...added,name]);add({name,detail:detail+' · '+finishName,price})}}>{added.includes(name)?'Added ✓':'Add'}</button>
+  </div>)}
+ </div>
+}
+
+const tradeModels=[['Luma Zero (2024)',260],['Luma Zero Mini',180],['Other phone',90],['No trade-in',0]]
+const conditions=[['Like new',1],['Good',.7],['Cracked screen',.35]]
+export function TradeIn({credit,setCredit}){
+ const [m,setM]=React.useState(3),[c,setC]=React.useState(0)
+ const value=Math.round(tradeModels[m][1]*conditions[c][1])
+ React.useEffect(()=>{setCredit(value)},[value])
+ return <div className="sx sxTrade">
+  <h3>Trade in. <span>Save up to $260.</span></h3>
+  <div className="sxChips">{tradeModels.map(([n],i)=><button key={n} aria-pressed={m===i} onClick={()=>setM(i)}>{n}</button>)}</div>
+  {m<3&&<div className="sxChips">{conditions.map(([n],i)=><button key={n} aria-pressed={c===i} onClick={()=>setC(i)}>{n}</button>)}</div>}
+  {value>0&&<p className="sxCredit">Estimated credit <b>−${value}</b> applied in your bag.</p>}
+ </div>
+}
+
+const quiz=[
+ ['What do you reach for most?',[['Camera',1],['One-hand use',2],['Reading & video',3],['A bit of everything',0]]],
+ ['Your current phone feels…',[['Too big',2],['Too slow',1],['Too small',3],['Fine, just old',0]]],
+ ['Pick a superpower.',[['5× zoom',1],['Feather weight',2],['A tablet in your pocket',3],['Two-day battery',0]]]
+]
+export function Quiz({models,pick}){
+ const [step,setStep]=React.useState(-1),[votes,setVotes]=React.useState([])
+ if(step===-1)return <section className="sx sxQuiz"><h3>Not sure? <span>Three questions.</span></h3>
+  <button className="sxPick" onClick={()=>setStep(0)}>Find my Luma →</button></section>
+ if(step<quiz.length)return <section className="sx sxQuiz">
+  <small className="sxStep">Question {step+1} / {quiz.length}</small><h3>{quiz[step][0]}</h3>
+  <div className="sxChips">{quiz[step][1].map(([label,n])=><button key={label} onClick={()=>{setVotes([...votes,n]);setStep(step+1)}}>{label}</button>)}</div>
+ </section>
+ const winner=[0,1,2,3].sort((a,b)=>votes.filter(v=>v===b).length-votes.filter(v=>v===a).length)[0]
+ return <section className="sx sxQuiz"><small className="sxStep">Your match</small>
+  <h3>{models[winner].name}. <span>{models[winner].tag}</span></h3>
+  <div className="sxChips"><button className="sxPick" onClick={()=>pick(winner)}>View {models[winner].name}</button>
+  <button onClick={()=>{setVotes([]);setStep(-1)}}>Retake</button></div></section>
+}
+
+export function Financing({amount}){
+ const [term,setTerm]=React.useState(24)
+ return <div className="sx sxFinance">
+  <span>or <b>${(amount/term).toFixed(2)}/mo.</b> for {term} mo. · 0% APR</span>
+  <div className="sxChips">{[12,24].map(t=><button key={t} aria-pressed={term===t} onClick={()=>setTerm(t)}>{t} mo.</button>)}</div>
+ </div>
+}
+
+export function stockFor(model,color,size){
+ if(model===1&&size===2&&color===0)return['Sold out in this finish','out']
+ const n=(model*7+color*3+size*5)%4
+ return n===0?['Low stock · ships in 2–3 days','low']:n===1?['In stock · pickup today at Luma Davis','in']:['In stock · free delivery tomorrow','in']
+}
+
+export function UnboxingTracking({items,close}){
+ const [step,setStep]=React.useState(0)
+ React.useEffect(()=>{
+  const timers=[900,2200,3600].map((ms,i)=>setTimeout(()=>setStep(i+1),ms))
+  return ()=>timers.forEach(clearTimeout)
+ },[])
+ const day=n=>new Date(Date.now()+n*864e5).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})
+ const stages=[['Order placed','Today'],['Preparing','Ships '+day(1)],['On its way','Arrives '+day(3)],['Delivered','Enjoy your Luma']]
+ return <div className="sx sxDone">
+  <div className={'sxBox'+(step>0?' open':'')} aria-hidden="true">
+   <div className="sxLid"/><div className="sxPhone"/><div className="sxBase"/>
+  </div>
+  <h2>{step>0?'It\'s yours.':'Demo complete ✓'}</h2>
+  <p>No payment was taken. Nothing will be shipped — but if it were, here is the journey:</p>
+  {!!items.length&&<p className="sxOrder">{items.map(i=>i.name).join(' · ')}</p>}
+  <ol className="sxTrack">{stages.map(([label,when],i)=>
+   <li key={label} className={i<=step?'done':''}><i/>{label}<small>{when}</small></li>)}</ol>
+  <button className="buy" onClick={close}>Back to portfolio ↗</button>
+ </div>
+}
