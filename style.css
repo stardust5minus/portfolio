@@ -295,3 +295,24 @@ section>button:hover .cover{transform:scale(1.015)}
 .exploded .ex-layer.sensor>i{width:54px;height:38px}
 .exploded .ex-layer span{background:none;padding:0;margin:0;border-radius:0;text-align:left}
 .hotspot>i{position:static;inset:auto}
+
+/* Exploded camera: side-profile promo shot */
+.exploded-side{width:100%;height:auto;display:block;margin:2px 0 14px}
+.exploded-side .axis{stroke:#91eeff66;stroke-width:1;stroke-dasharray:4 5}
+.exploded-side .ex-part{animation:exSlide .7s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes exSlide{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.exploded-side .ex-part{animation:none}}
+
+/* Luma One 360 drag rotation */
+.studio{cursor:grab;touch-action:pan-y;user-select:none}
+.studio:active{cursor:grabbing}
+.rot-phone{position:relative;width:min(44%,248px);aspect-ratio:.49;perspective:1150px;container-type:inline-size;margin:26px 0 54px}
+.rot-inner{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.rot-inner .rear,.rot-inner .screen{inset:0;width:100%;top:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.rot-inner .screen{transform:translateZ(9px)}
+.rot-inner .rear{transform:rotateY(180deg) translateZ(9px)}
+.rot-inner .rim{position:absolute;top:2%;height:96%;width:18px;left:calc(50% - 9px);border-radius:9px;background:linear-gradient(90deg,var(--dark),#eef6ff,var(--light),var(--dark))}
+.rot-inner .rim-r{transform:rotateY(90deg) translateZ(50cqw)}
+.rot-inner .rim-l{transform:rotateY(-90deg) translateZ(50cqw)}
+.rot-shadow{position:absolute;left:8%;right:8%;bottom:-34px;height:26px;border-radius:50%;background:radial-gradient(ellipse,#15233538,transparent 70%)}
+@media(max-width:740px){.rot-phone{width:min(56%,220px)}}

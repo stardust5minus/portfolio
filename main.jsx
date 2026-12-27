@@ -127,32 +127,91 @@ function Device({id,interactive=false}){
  </div>
 }
 const hotspots=[
- {id:'camera',x:24,y:22,label:'Camera',title:'Dual camera. Sees in the dark.',rows:[['48 MP','Main · ƒ/1.6 · 1/1.28″ sensor'],['12 MP','Ultrawide · 120° field of view'],['OIS','Sensor-shift · 5,000 micro-adjustments/s'],['0.3 lux','Night Sight still finds the scene']]},
- {id:'display',x:70,y:36,label:'Display',title:'A screen that outshines noon.',rows:[['6.3″ OLED','2622 × 1206 · 460 ppi'],['120 Hz','Adaptive 1–120 Hz refresh'],['2,600 nits','Peak outdoor brightness'],['1.5 mm','Bezel, all the way around']]},
- {id:'body',x:41,y:60,label:'Body & chip',title:'Light in hand. Heavy on power.',rows:[['Luma A1','3 nm · 8-core · on-device AI'],['5,400 mAh','Two-day battery, 65 W wired'],['168 g','Aerospace aluminum unibody'],['IP68','6 m for 30 minutes']]}
+ {id:'camera',x:39,y:22,label:'Camera',title:'Dual camera. Sees in the dark.',rows:[['48 MP','Main · ƒ/1.6 · 1/1.28″ sensor'],['12 MP','Ultrawide · 120° field of view'],['OIS','Sensor-shift · 5,000 micro-adjustments/s'],['0.3 lux','Night Sight still finds the scene']]},
+ {id:'display',x:50,y:36,label:'Display',title:'A screen that outshines noon.',rows:[['6.3″ OLED','2622 × 1206 · 460 ppi'],['120 Hz','Adaptive 1–120 Hz refresh'],['2,600 nits','Peak outdoor brightness'],['1.5 mm','Bezel, all the way around']]},
+ {id:'body',x:50,y:60,label:'Body & chip',title:'Light in hand. Heavy on power.',rows:[['Luma A1','3 nm · 8-core · on-device AI'],['5,400 mAh','Two-day battery, 65 W wired'],['168 g','Aerospace aluminum unibody'],['IP68','6 m for 30 minutes']]}
 ]
 function ExplodedCamera(){
- return <div className="exploded" aria-hidden="true">
-  {[['Sapphire lens','lens'],['7P optics','optics'],['OIS actuator','ois'],['48 MP sensor','sensor']].map(([name,cls],n)=>
-   <div className={'ex-layer '+cls} key={cls} style={{animationDelay:(n*0.09)+'s'}}><i/><span>{name}</span></div>)}
- </div>
+ const parts=[
+  {x:38,rx:7,ry:30,fill:'#bcd8ff'},
+  {x:82,rx:10,ry:36,fill:'#8fb6e8'},
+  {x:128,rx:8,ry:32,fill:'#6f97cc'},
+  {x:172,rx:11,ry:38,fill:'#4c74ad'},
+  {x:216,rx:6,ry:30,fill:'#7fd0c9'}
+ ]
+ return <svg className="exploded-side" viewBox="0 0 330 128" aria-hidden="true">
+  <defs>
+   <linearGradient id="phoneSide" x1="0" x2="1"><stop offset="0" stopColor="#dbe9f8"/><stop offset="1" stopColor="#7d99bd"/></linearGradient>
+   <linearGradient id="lensSide" x1="0" x2="1"><stop offset="0" stopColor="#eaf4ff" stopOpacity=".95"/><stop offset=".55" stopColor="#7fa8d8" stopOpacity=".75"/><stop offset="1" stopColor="#22385c" stopOpacity=".95"/></linearGradient>
+  </defs>
+  <line className="axis" x1="14" y1="64" x2="306" y2="64"/>
+  {parts.map((part,n)=><g className="ex-part" key={n} style={{animationDelay:(n*0.1)+'s'}}>
+   <ellipse cx={part.x} cy="64" rx={part.rx} ry={part.ry} fill="url(#lensSide)" stroke="#cfe4ff" strokeWidth="1.4"/>
+   <ellipse cx={part.x-part.rx*0.35} cy="50" rx={part.rx*0.32} ry={part.ry*0.42} fill="#ffffff" opacity=".55"/>
+  </g>)}
+  <g className="ex-part" style={{animationDelay:'0.5s'}}>
+   <rect x="248" y="34" width="10" height="60" rx="3" fill="#2a6a72" stroke="#7fd0c9"/>
+   <rect x="262" y="26" width="14" height="76" rx="5" fill="#1b2436" stroke="#5a6c8c"/>
+  </g>
+  <g className="phone-profile">
+   <rect x="292" y="6" width="17" height="116" rx="8" fill="url(#phoneSide)"/>
+   <rect x="286" y="30" width="8" height="42" rx="4" fill="#a9c4e2"/>
+   <circle cx="290" cy="42" r="5" fill="#101a2c"/>
+   <circle cx="290" cy="60" r="5" fill="#101a2c"/>
+  </g>
+ </svg>
 }
 function StudioDevice({color}){
  const [active,setActive]=React.useState(null)
+ const [angle,setAngle]=React.useState(162)
+ const drag=React.useRef(null)
+ const touched=React.useRef(false)
  const spot=hotspots.find(h=>h.id===active)
- return <div className="studio" onMouseLeave={()=>setActive(null)}>
-  <Device id={color}/>
-  {hotspots.map(h=><button key={h.id} className={'hotspot'+(active===h.id?' on':'')}
+ const norm=((angle%360)+360)%360
+ const backFacing=norm>90&&norm<270
+ React.useEffect(()=>{
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  let raf,last=performance.now()
+  const tick=now=>{
+   if(!drag.current&&!touched.current&&!active)setAngle(a=>a+(now-last)*0.012)
+   last=now;raf=requestAnimationFrame(tick)
+  }
+  raf=requestAnimationFrame(tick)
+  return ()=>cancelAnimationFrame(raf)
+ },[active])
+ function down(e){
+  touched.current=true
+  drag.current={x:e.clientX,angle}
+  e.currentTarget.setPointerCapture(e.pointerId)
+ }
+ function move(e){
+  if(!drag.current)return
+  setAngle(drag.current.angle+(e.clientX-drag.current.x)*0.55)
+ }
+ function up(){drag.current=null}
+ const [,light,dark]=finishes[color]
+ return <div className="studio" onMouseLeave={()=>setActive(null)}
+  onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+  <div className="rot-phone" style={{'--light':light,'--dark':dark}} aria-label="Luma One, drag to rotate 360 degrees">
+   <div className="rot-inner" style={{transform:'rotateY('+angle+'deg)'}}>
+    <div className="screen"><div className="island"/></div>
+    <div className="rear"><div className="camera"><div/><div/></div><div className="logo">◒</div></div>
+    <div className="rim rim-r"/><div className="rim rim-l"/>
+   </div>
+   <div className="rot-shadow"/>
+  </div>
+  {hotspots.filter(h=>Math.abs(Math.cos(norm*Math.PI/180))>0.35&&(h.id==='display'?!backFacing:backFacing)).map(h=><button key={h.id} className={'hotspot'+(active===h.id?' on':'')}
    style={{left:h.x+'%',top:h.y+'%'}} aria-label={h.label+' specs'}
+   onPointerDown={e=>e.stopPropagation()}
    onMouseEnter={()=>setActive(h.id)} onFocus={()=>setActive(h.id)} onClick={()=>setActive(h.id)}><i/></button>)}
-  {spot&&<div className={'spec-card spec-'+spot.id} key={spot.id}>
+  {spot&&<div className={'spec-card spec-'+spot.id} key={spot.id} onPointerDown={e=>e.stopPropagation()}>
    <div className="spec-kicker">LUMA ONE / {spot.label.toUpperCase()}</div>
    <h3>{spot.title}</h3>
    {spot.id==='camera'&&<ExplodedCamera/>}
    <dl>{spot.rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
    <div className="spec-note">Concept specs — this phone does not exist (yet).</div>
   </div>}
-  {!spot&&<div className="studio-hint">Hover the camera, screen, or body</div>}
+  {!spot&&<div className="studio-hint">Drag to rotate 360° · hover the hotspots</div>}
  </div>
 }
 function LumaMark(){
