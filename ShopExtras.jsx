@@ -120,3 +120,15 @@ export function UnboxingTracking({items,close}){
   <button className="buy" onClick={close}>Back to portfolio ↗</button>
  </div>
 }
+
+export function ShopTabs({models,current,pick,model,name}){
+ const [tab,setTab]=React.useState('compare')
+ const tabs=[['quiz','Find yours'],['compare','Compare'],['size','True size']]
+ return <section className="sx sxTabs">
+  <div className="sxTabBar" role="tablist">{tabs.map(([id,label])=>
+   <button key={id} role="tab" aria-selected={tab===id} onClick={()=>setTab(id)}>{label}</button>)}</div>
+  {tab==='quiz'&&<Quiz models={models} pick={pick}/>}
+  {tab==='compare'&&<Compare models={models} current={current} pick={pick}/>}
+  {tab==='size'&&<SizeGuide model={model} name={name}/>}
+ </section>
+}

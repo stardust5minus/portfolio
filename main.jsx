@@ -1,6 +1,6 @@
 import {useSpin} from './useSpin.jsx'
 import {Gear,ProductArt} from './Gear.jsx'
-import {Compare,SizeGuide,Pairing,TradeIn,Quiz,Financing,stockFor,UnboxingTracking} from './ShopExtras.jsx'
+import {ShopTabs,Pairing,TradeIn,Quiz,Financing,stockFor,UnboxingTracking} from './ShopExtras.jsx'
 import React from "react"
 
 function Orbit(){
@@ -279,9 +279,7 @@ function Store({close}){
       <TradeIn credit={credit} setCredit={setCredit}/>
       <Pairing finishName={finishes[color][0]} light={finishes[color][1]} add={item=>update(c=>[...c,item])}/>
      </div></div>
-    <Quiz models={phoneModels} pick={pickModel}/>
-    <Compare models={phoneModels} current={model} pick={pickModel}/>
-    <SizeGuide model={model} name={phone.name}/>
+    <ShopTabs models={phoneModels} current={model} pick={pickModel} model={model} name={phone.name}/>
     </>:
     <Gear category={cat} items={catalog[cat]} add={item=>{update([...cart,item]);go('cart')}}/>):    page==='done'?<UnboxingTracking items={order} close={close}/>:
     <><h2>{page==='cart'?'Your bag':'Review order'}</h2>
