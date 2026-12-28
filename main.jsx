@@ -239,6 +239,7 @@ function Store({close}){
  const total=Math.max(0,cart.reduce((sum,item)=>sum+item.price,0)-appliedCredit)
  const price=phone.base+size*150
  const specs=['128 GB','256 GB','512 GB']
+ const storageGuide=[['For everyday essentials.','Social media, streaming and casual photography.'],['Room for more.','More photos, videos, apps and games.'],['Made for creators.','Large files, 4K videos and offline content.']]
  const cats=['SmartPhone','SmartWatch','Earphones','Headphones','Accessories']
  function addPhone(){
   update([...cart,{name:phone.name,detail:finishes[color][0]+' / '+specs[size],price,color,model}]);go('cart')
@@ -266,14 +267,14 @@ function Store({close}){
       <Device id={m.finish} model={n}/><b>{m.name}</b><small>{m.tag}</small><span>From ${m.base}</span>
      </div>)}</div>
     {!!recent.length&&<div className="sxRecent">Recently viewed {recent.map(n=><button key={n} onClick={()=>pickModel(n)}>{phoneModels[n].name}</button>)}</div>}
-    <div className="product">
+    <div className="product" style={{'--ambience':finishes[color][1],'--ambience-dark':finishes[color][2]}}>
      <StudioDevice key={model} color={color} model={model}/>
      <div className="config">
       <h2>{phone.name}</h2><p>{phone.spec}</p>
       <h3>Finish. {finishes[color][0]}</h3>
       <div className="colors">{finishes.map(([name,light],n)=><button key={name} aria-label={name} aria-pressed={color===n} style={{background:light}} onClick={()=>tint(n)}/>)}</div>
-      <h3>Storage.</h3>
-      {specs.map((name,n)=><button key={name} className="option" aria-pressed={size===n} onClick={()=>choose(n)}>{name}<small>${phone.base+n*150}</small></button>)}
+      <h3>Storage. <span className="cfgHint">How much space do you need?</span></h3>
+      {specs.map((name,n)=><button key={name} className="option storageOption" aria-pressed={size===n} onClick={()=>choose(n)}><span className="storageMain"><b>{name}</b><small className="storageGuide">{storageGuide[n][0]} {storageGuide[n][1]}</small></span><small>${phone.base+n*150}</small></button>)}
       <p className={'sxStock '+stockKind}><i/>{stockLabel}{stockKind==='out'?' — try another finish or storage.':''}</p>
       <button className="buy" disabled={stockKind==='out'} onClick={addPhone}>{stockKind==='out'?'Sold out':'Add to bag　·　$'+price}</button>
       <Financing amount={price}/>
@@ -281,6 +282,9 @@ function Store({close}){
       <Pairing finishName={finishes[color][0]} light={finishes[color][1]} dark={finishes[color][2]} bag={cart} add={item=>update(c=>[...c,item])}/>
      </div></div>
     <ShopTabs models={phoneModels} current={model} pick={pickModel} model={model} name={phone.name}/>
+    <div className="buyBar"><div><b>{phone.name}</b><small>{finishes[color][0]} · {specs[size]}</small></div>
+     <span className="buyBarPrice">${price}</span>
+     <button className="buy" disabled={stockKind==='out'} onClick={addPhone}>{stockKind==='out'?'Sold out':'Add to bag'}</button></div>
     </>:
     <Gear category={cat} items={catalog[cat]} add={item=>{update([...cart,item]);go('cart')}}/>):    page==='done'?<UnboxingTracking items={order} close={close}/>:
     <><h2>{page==='cart'?'Your bag':'Review order'}</h2>
