@@ -434,13 +434,13 @@ function ReviewSample(){
   <div className="jlTiming"><output>记得　0.00 – {(cut/50).toFixed(2)} s</output><output>那天　{(cut/50).toFixed(2)} – 2.00 s</output></div>
  </div>
 }
-function FilmPreview({src=productFilm,label='Whereabouts product film',poster=filmPoster,className=''}){
+function FilmPreview({src=productFilm,label='Whereabouts product film',poster=filmPoster,className='',active=true}){
  const ref=React.useRef(null)
  React.useEffect(()=>{
   const video=ref.current
-  let visible=false, resume=!matchMedia('(prefers-reduced-motion: reduce)').matches
+  let visible=false, resume=active&&!matchMedia('(prefers-reduced-motion: reduce)').matches
   function sync(){
-   if(!visible||document.hidden){
+   if(!active||!visible||document.hidden){
     if(!video.paused){resume=true;video.pause()}
    }else if(resume){
     resume=false
@@ -458,8 +458,19 @@ function FilmPreview({src=productFilm,label='Whereabouts product film',poster=fi
    document.removeEventListener('visibilitychange',sync)
    video.pause()
   }
- },[])
+ },[active])
  return <video ref={ref} className={'jlMovie '+className} muted controls playsInline preload="metadata" aria-label={label} poster={poster} src={src} onEnded={()=>{resume=false}}/>
+}
+function LumaFlipBook({finish,setFinish}){
+ const ref=React.useRef(null)
+ const [opened,setOpened]=React.useState(false),[productSide,setProductSide]=React.useState(false)
+ React.useEffect(()=>{const node=ref.current;if(!node)return;const io=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){setOpened(true);io.disconnect()}},{threshold:.22});io.observe(node);return()=>io.disconnect()},[])
+ return <div ref={ref} className={'lumaFlipBook'+(opened?' isOpened':'')} data-side={productSide?'product':'film'}>
+  <div className="lumaBookSpine" aria-hidden="true"/>
+  <div className="lumaBookSheet lumaBookFilm"><FilmPreview src={lumaFilm} poster={undefined} label="Luma One product film" className="lumaPromo" active={!productSide}/></div>
+  <div className="lumaBookSheet lumaBookProduct"><div className="lumaBookProductInner"><span className="lumaBookLabel">LUMA ONE / PRODUCT VIEW</span><Device id={finish} interactive/><div className="lumaBookFinishes" role="group" aria-label="Phone finish">{finishes.map(([name,light],i)=><button key={name} aria-label={name} aria-pressed={finish===i} style={{'--finish':light}} onClick={()=>setFinish(i)}/>)}</div><b>{finishes[finish][0]}</b><small>Drag to turn the phone</small></div></div>
+  <button className="lumaBookTurn" onClick={()=>setProductSide(v=>!v)}>{productSide?'Back to film':'Turn to product'} <span aria-hidden="true">{productSide?'↶':'↗'}</span></button>
+ </div>
 }
 function Skills(){
  const skills=[
@@ -540,7 +551,7 @@ function App(){
     <div className={'cover c'+n} data-finish={n===0?finish:undefined}>
      {n===1?<FilmPreview/>:
      n===2?<ReviewSample/>:
-     n===0?<FilmPreview src={lumaFilm} poster={undefined} label="Luma One product film" className="lumaPromo"/>:
+     n===0?<LumaFlipBook finish={finish} setFinish={setFinish}/>:
      <div className="poster"><div><div className="stamp"><LumaMark/>　CONCEPT STORE</div><div className="brand">Luma One</div>
       <div className="jlFinishes" role="group" aria-label="Preview finish">{finishes.map(([name,light],i)=><button key={name} aria-label={name} aria-pressed={finish===i} onClick={()=>setFinish(i)} style={{'--chip':light}}/>)}<output>{finishes[finish][0]}</output></div></div>
      <Device key={finish} id={finish} interactive/></div>}
