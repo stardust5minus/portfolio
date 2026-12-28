@@ -8,6 +8,7 @@ import React from "react"
 
 import filmPoster from './film-poster.jsx'
 import productFilm from './whereabouts-film-edit.mp4?url'
+import lumaFilm from './luma-one-film.mp4?url'
 import './motion.css'
 import './type.css'
 import Front from './Front.jsx'
@@ -376,7 +377,7 @@ function LumaStudy(){
     <button className="demoLink" onClick={open}>Try the store ↗</button><a className="jlSkip" href="#interaction-preview">Jump to preview ↓</a></div>
     <Device id={0} interactive/>
    </div>
-   <div className="chapter"><div className="label">01　 /　 THE PROBLEM</div><div>
+   <section className="lumaFilmSection" aria-labelledby="luma-film-heading"><div><span className="label">LUMA ONE / PRODUCT FILM</span><h2 id="luma-film-heading">A closer look at Luma One.</h2></div><video className="lumaFilm" controls playsInline preload="metadata" aria-label="Luma One product film" src={lumaFilm}/></section>`r`n   <div className="chapter"><div className="label">01　 /　 THE PROBLEM</div><div>
     <h2>What did I just pick?</h2>
     <p>You pick a blue phone. You scroll down to compare storage. By the time you see the price, the phone is out of sight.</p>
     <p>I wanted the last glance before checkout to tell you everything you chose.</p>
