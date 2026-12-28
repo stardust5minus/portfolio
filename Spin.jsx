@@ -81,7 +81,7 @@ function model(category,index,light,dark){
    })
    root.add(obj);onReady(obj)
    parts.loading=false;parts.ready?.()
-  }).catch(err=>{if(!parts.cancelled)console.warn('Keeping static product preview',err)})
+  }).catch(err=>{if(!parts.cancelled){console.warn('3D product model failed to load',err);parts.loading=false;parts.failed=true;parts.ready?.(err)}})
  }
  const band=category==='Accessories'&&index===3
  if(category==='SmartWatch'||band){
@@ -193,12 +193,14 @@ function model(category,index,light,dark){
   root.rotation.y=(category==='Accessories'?t*1.12:category==='Headphones'?-.36+.46*t:0)-.22
  }}
 }
-export function Viewer({category,index,light,dark,open=false,children,tap}){
+export function Viewer({category,index,light,dark,open=false,children,fallback,tap}){
  const canvas=React.useRef(null),paint=React.useRef(null),angle=React.useRef(0),progress=React.useRef(0)
+ const [modelError,setModelError]=React.useState(false)
  const {resetSpin,...spin}=useSpin(deg=>{angle.current=deg;paint.current?.()})
  React.useLayoutEffect(()=>{
+  setModelError(false)
   setup()
-  if(!renderer)return
+  if(!renderer){setModelError(true);return}
   const c=canvas.current,ctx=c.getContext('2d'),scene=new T.Scene(),cam=new T.PerspectiveCamera(29,1,.1,50)
   cam.position.z=9.55
   scene.environment=environment;scene.environmentIntensity=.63
@@ -213,10 +215,10 @@ export function Viewer({category,index,light,dark,open=false,children,tap}){
   const shadow=new T.Mesh(new T.PlaneGeometry(4.6,1.7),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false}))
   shadow.position.set(0,-2.28,-.4);scene.add(shadow)
   const product=model(category,index,light,dark),pivot=new T.Group()
-  product.onReady=()=>paint.current?.()
+  product.onReady=error=>{setModelError(!!error);if(!error)paint.current?.()}
   scene.add(pivot);pivot.add(product.root)
   const draw=()=>{
-   if(!c.clientWidth||product.loading)return
+   if(!c.clientWidth||product.loading||product.failed)return
    const w=Math.min(940,Math.ceil(c.clientWidth*Math.max(1.6,devicePixelRatio)))
    if(c.width!==w||c.height!==w)c.width=c.height=w
    if(renderer.domElement.width<w)renderer.setSize(w,w,false)
@@ -243,6 +245,6 @@ export function Viewer({category,index,light,dark,open=false,children,tap}){
   frame=requestAnimationFrame(tick);return ()=>cancelAnimationFrame(frame)
  },[open])
  return <div className="turnView" {...spin} tabIndex={0} aria-label="Drag to rotate 360 degrees" onClick={tap}>
-  <canvas ref={canvas} aria-hidden="true"/>{children}
+  <canvas ref={canvas} aria-hidden="true"/>{modelError?fallback:children}
  </div>
 }

@@ -711,3 +711,170 @@ button.sxPick{width:auto}
 .layerPlate{box-shadow:0 22px 30px #000c,inset 0 1px 0 #ffffff88,inset 0 -10px 18px #0008,0 -1px 0 #ffffff2e}
 .explodeCtl span{background:none!important;padding:0}
 .cellMark{white-space:nowrap;font-size:9px}
+.sample[data-light="Daylight"]{background:linear-gradient(124deg,#f5f7fb,#d6deeb)}
+.sample[data-light="Daylight"]>.device{filter:brightness(1.08) saturate(1.05)}
+.sample[data-light="Warm"]{background:linear-gradient(124deg,#f5e6d2,#d9b994)}
+.sample[data-light="Warm"]>.device{filter:sepia(.22) saturate(1.08) brightness(1.02)}
+.sample[data-light="Night"]{background:linear-gradient(124deg,#31394b,#171c29);color:#f5f5f7}
+.sample[data-light="Night"] .label,.sample[data-light="Night"] p{color:#c6ccd8}
+.sample[data-light="Night"]>.device{filter:brightness(.78) saturate(.9)}
+.sample>.device{transition:filter .8s ease}
+@media(prefers-reduced-motion:reduce){.sample>.device{transition:none}}
+
+/* Detail mode: a soft optical push-in with a staggered spec reveal */
+.studio[data-mode="Detail"] .pair{
+ transform-origin:50% 48%;
+ animation:detailStageIn 1.05s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes detailStageIn{
+ 0%{opacity:.56;filter:blur(7px);transform:scale(.91) translateY(14px)}
+ 58%{opacity:1;filter:blur(0);transform:scale(1.58) translate(9%,13%)}
+ 78%{transform:scale(1.53) translate(9%,13%)}
+ 100%{opacity:1;filter:blur(0);transform:scale(1.55) translate(9%,13%)}
+}
+.studio[data-mode="Detail"] .modeCaption,
+.studio[data-mode="Detail"] .featureBar,
+.studio[data-mode="Detail"] .featureDetail{
+ animation:detailCopyIn .62s cubic-bezier(.22,1,.36,1) both;
+}
+.studio[data-mode="Detail"] .featureBar{animation-delay:100ms}
+.studio[data-mode="Detail"] .modeCaption{animation-delay:170ms}
+.studio[data-mode="Detail"] .featureDetail{animation-delay:230ms}
+@keyframes detailCopyIn{
+ from{opacity:0;transform:translateY(10px);filter:blur(3px)}
+ to{opacity:1;transform:translateY(0);filter:blur(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ .studio[data-mode="Detail"] .pair,
+ .studio[data-mode="Detail"] .modeCaption,
+ .studio[data-mode="Detail"] .featureBar,
+ .studio[data-mode="Detail"] .featureDetail{animation:none;filter:none;opacity:1}
+}
+
+/* Inside mode: assemble the exploded view in a calm, sequential reveal */
+.studio[data-mode="Inside"] .insideView{
+ animation:insideStageIn .7s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes insideStageIn{
+ from{opacity:0;filter:blur(5px);transform:translateY(12px) scale(.985)}
+ to{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}
+}
+.studio[data-mode="Inside"] .layer{
+ animation:insideLayerIn .78s cubic-bezier(.16,1,.3,1) both;
+ animation-delay:calc(110ms + var(--i)*85ms);
+ transform-origin:30% 50%;
+ transition:margin-top .72s cubic-bezier(.22,1,.36,1),opacity .35s ease,filter .35s ease;
+}
+@keyframes insideLayerIn{
+ 0%{opacity:0;transform:translateY(18px) translateZ(-30px) rotateX(18deg) scale(.96)}
+ 68%{opacity:1;transform:translateY(-2px) translateZ(8px) rotateX(-3deg) scale(1.015)}
+ 100%{opacity:1;transform:translateY(0) translateZ(0) rotateX(0) scale(1)}
+}
+.studio[data-mode="Inside"] .layerLabel{
+ animation:insideLabelIn .52s cubic-bezier(.22,1,.36,1) both;
+ animation-delay:calc(230ms + var(--i)*85ms);
+}
+@keyframes insideLabelIn{
+ from{opacity:0;transform:translateX(-8px)}
+ to{opacity:calc(.15 + var(--explode,1)*.85);transform:translateX(0)}
+}
+.studio[data-mode="Inside"] .layer-glass .glint{
+ animation:glassSweep 1.05s cubic-bezier(.2,.7,.2,1) both;
+ animation-delay:360ms;
+}
+@keyframes glassSweep{
+ from{transform:translateX(-130%);opacity:0}
+ 22%{opacity:.8}
+ to{transform:translateX(130%);opacity:0}
+}
+.studio[data-mode="Inside"] .explodeCtl{
+ animation:detailCopyIn .55s cubic-bezier(.22,1,.36,1) both;
+ animation-delay:460ms;
+}
+@media(prefers-reduced-motion:reduce){
+ .studio[data-mode="Inside"] .insideView,
+ .studio[data-mode="Inside"] .layer,
+ .studio[data-mode="Inside"] .layerLabel,
+ .studio[data-mode="Inside"] .layer-glass .glint,
+ .studio[data-mode="Inside"] .explodeCtl{animation:none;filter:none}
+ .studio[data-mode="Inside"] .layer{opacity:1;transform:none;transition:none}
+ .studio[data-mode="Inside"] .layerLabel{opacity:1;transform:none}
+}
+
+/* Inside and pairing layouts: keep labels readable at narrow widths */
+.product.studio.twin[data-mode="Inside"]{max-height:none;overflow:visible;min-height:0}
+.studio[data-mode="Inside"] .insideView{
+ width:min(94%,520px);flex:0 0 auto;gap:4px;perspective:none;filter:none;
+}
+.studio[data-mode="Inside"] .layer{
+ display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr);align-items:center;
+ width:100%;min-height:72px;flex:none;gap:18px;margin:0;padding:6px 0;overflow:visible;
+}
+.studio[data-mode="Inside"] .layerPlate{
+ width:100%;box-sizing:border-box;transform:translateY(var(--stack-offset,0px)) rotateX(52deg) skewX(-18deg);
+ transition:transform .72s cubic-bezier(.22,1,.36,1),box-shadow .5s ease;
+}
+.studio[data-mode="Inside"] .layerLabel{min-width:0;overflow-wrap:anywhere}
+.studio[data-mode="Inside"] .layerLabel b{line-height:1.2}
+.studio[data-mode="Inside"] .layerLabel small{line-height:1.35}
+.studio[data-mode="Inside"] .explodeCtl{width:min(94%,520px)}
+@media(max-width:520px){
+ .studio[data-mode="Inside"] .layer{grid-template-columns:minmax(100px,38%) minmax(0,1fr);gap:14px;min-height:70px}
+ .studio[data-mode="Inside"] .layer-optics .layerPlate{width:100%}
+ .studio[data-mode="Inside"] .layer-battery .layerPlate{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ .studio[data-mode="Inside"] .layerPlate{transition:none}
+}
+@media(max-width:520px){
+ .sxPairRow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;grid-template-areas:"icon info price" "icon info action";align-items:center;gap:5px 12px;padding:14px 0}
+ .sxPairRow>i{grid-area:icon}
+ .sxPairRow>div{grid-area:info;min-width:0;align-self:center}
+ .sxPairRow>div b{line-height:1.25}
+ .sxPairRow>div small{line-height:1.35;text-align:left;overflow-wrap:anywhere}
+ .sxPairRow>span{grid-area:price;justify-self:end;white-space:nowrap}
+ .sxPairRow>button{grid-area:action;justify-self:end;min-width:62px;padding:8px 14px}
+}
+
+/* Keep exploded-view labels in a stable grid throughout the animation */
+.studio[data-mode="Inside"] .insideView{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(74px,auto);
+ gap:4px;align-items:stretch;overflow:visible;
+}
+.studio[data-mode="Inside"] .layer{
+ display:grid;grid-template-columns:minmax(104px,190px) minmax(0,1fr);
+ min-height:74px;height:auto;margin:0;padding:5px 0;transform:none;
+}
+.studio[data-mode="Inside"] .layerLabel{
+ display:flex;position:relative;min-width:0;align-self:center;transform:none;
+}
+.studio[data-mode="Inside"] .layerPlate{align-self:center}
+.studio[data-mode="Inside"] .layerLabel b,
+.studio[data-mode="Inside"] .layerLabel small{display:block;max-width:100%;white-space:normal}
+.studio[data-mode="Inside"] .layerLabel small{overflow-wrap:anywhere}
+.studio[data-mode="Inside"] .layer{
+ animation:insideRowFade .5s ease both;
+ animation-delay:calc(70ms + var(--i)*65ms);
+}
+@keyframes insideRowFade{from{opacity:0}to{opacity:1}}
+.studio[data-mode="Inside"] .layerLabel{
+ animation:insideLabelFade .38s ease both;
+ animation-delay:calc(170ms + var(--i)*65ms);
+}
+@keyframes insideLabelFade{from{opacity:0}to{opacity:calc(.15 + var(--explode,1)*.85)}}
+@media(max-width:520px){
+ .studio[data-mode="Inside"] .insideView{grid-auto-rows:minmax(72px,auto)}
+ .studio[data-mode="Inside"] .layer{grid-template-columns:minmax(94px,36%) minmax(0,1fr);min-height:72px;gap:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .studio[data-mode="Inside"] .layer,.studio[data-mode="Inside"] .layerLabel{animation:none;opacity:1}
+}
+
+/* Pair well accessories get distinct, product-shaped thumbnails */
+.sxPairRow i{
+ width:44px;height:44px;border-radius:13px;
+ background:linear-gradient(145deg,color-mix(in srgb,var(--light) 88%,white),color-mix(in srgb,var(--light) 66%,var(--dark)));
+ box-shadow:inset 0 1px 0 #ffffffa6,0 4px 12px #0002;
+}
+.sxPairRow i svg{width:34px;height:34px;overflow:visible}
+@media(max-width:520px){.sxPairRow{grid-template-columns:44px minmax(0,1fr) auto}}

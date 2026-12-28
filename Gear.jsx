@@ -11,7 +11,14 @@ const features={
 }
 
 export function ProductArt(props){
- return <React.Suspense fallback={<div className="turnView"><Illustration {...props}/></div>}><Viewer {...props}><Illustration {...props}/></Viewer></React.Suspense>
+ return <React.Suspense fallback={<div className="turnView"><ModelPlaceholder category={props.category}/></div>}>
+  <Viewer {...props} fallback={<ModelPlaceholder category={props.category} error/>}><ModelPlaceholder category={props.category}/></Viewer>
+ </React.Suspense>
+}
+function ModelPlaceholder({category,error=false}){
+ return <div className={'modelPlaceholder'+(error?' isError':'')} role="status" aria-live="polite">
+  <i aria-hidden="true"/><span>{error?'3D preview unavailable':`Loading ${category==='Earphones'?'earbud':category==='SmartWatch'?'watch':category==='Headphones'?'headphone':'accessory'} model`}</span>
+ </div>
 }
 function Illustration({category,index,light,dark,open=false}){
  const uid=React.useId().replace(/:/g,'')

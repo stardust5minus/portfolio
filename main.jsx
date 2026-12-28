@@ -161,7 +161,7 @@ function InsideView({color,model,part,setPart,explode}){
  return <div className="insideView" style={{'--light':light,'--dark':dark,'--explode':explode}}>
   {layers.map(([name,note,kind],i)=>
    <button key={kind} className={'layer layer-'+kind+(part&&part!==kind?' dim':'')+(part===kind?' focus':'')}
-    style={{'--i':i}} aria-pressed={part===kind} onClick={()=>setPart(part===kind?null:kind)}>
+   style={{'--i':i,'--stack-offset':((i-(layers.length-1)/2)*(1-explode)*15)+'px'}} aria-pressed={part===kind} onClick={()=>setPart(part===kind?null:kind)}>
     <span className="layerPlate">{kind==='optics'&&<>{Array.from({length:lensCount}).map((_,n)=><i key={n} className="layerLens"/>)}<i className="ribbon"/></>}
      {kind==='board'&&<><i className="chip"/><i className="chip small"/><i className="cap"/><i className="cap c2"/><i className="connector"/><i className="trace"/><i className="screw s1"/><i className="screw s2"/></>}
      {kind==='display'&&<i className="notch"/>}
@@ -206,6 +206,22 @@ function StudioDevice({color,model}){
 
  }
  const pair=React.useRef(null)
+ React.useEffect(()=>{
+  const el=pair.current,stage=el?.closest('.studio.twin'),product=stage?.closest('.product'),dialog=product?.closest('dialog')
+  if(!el||!stage||!product||!dialog)return
+  let frame=0
+  const update=()=>{
+   cancelAnimationFrame(frame)
+   frame=requestAnimationFrame(()=>{
+    const start=product.getBoundingClientRect().top-dialog.getBoundingClientRect().top+dialog.scrollTop
+    const distance=Math.max(1,product.offsetHeight-stage.offsetHeight)
+    const progress=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.max(0,Math.min(1,(dialog.scrollTop-start)/distance))
+    stage.style.setProperty('--scroll-spin',(progress*180)+'deg')
+   })
+  }
+  dialog.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);update()
+  return ()=>{cancelAnimationFrame(frame);dialog.removeEventListener('scroll',update);window.removeEventListener('resize',update);stage.style.removeProperty('--scroll-spin')}
+ },[model])
  const feature=hover||active
  const spot=details.find(h=>h.id===(hover==='camera'?active:feature))
  function inspect(e){
@@ -224,7 +240,7 @@ function StudioDevice({color,model}){
    <button key={name} role="tab" aria-selected={mode===name} onClick={()=>{setMode(name);setPart(null);if(name!=='Explore')home()}}><small>0{i+1}</small>{name}</button>)}</div>
   {mode==='Inside'?<InsideView color={color} model={model} part={part} setPart={setPart} explode={explode}/>:
    mode==='Scale'?<ScaleView model={model} name={phone.name}/>:
-  <div ref={pair} className="pair" {...spin} tabIndex={0} aria-label="Drag to rotate both phones">
+  <div ref={pair} className="pair" {...spin} tabIndex={0} aria-label="Scroll or drag to rotate both phones">
    <Device id={color} model={model} studio turning={turned}/>
    {!turned&&details.map(h=><button key={h.id} className={'zone z-'+h.id} aria-label={h.label+' specs'} aria-pressed={active===h.id}
     onPointerEnter={e=>{if(h.id==='camera')inspect(e);else if(e.pointerType==='mouse')preview(h.id)}} onPointerMove={h.id==='camera'?inspect:undefined} onPointerLeave={()=>preview(null)}
@@ -301,7 +317,25 @@ function Store({close}){
  }
  function pickModel(n){setModel(n);tint(phoneModels[n].finish);setRecent(r=>[n,...r.filter(x=>x!==n)].slice(0,3))}
  const [stockLabel,stockKind]=stockFor(model,color,size)
- const storeRef=React.useRef(null)
+ const storeRef=React.useRef(null),modelsRef=React.useRef(null),selectedModel=React.useRef(model),wheelState=React.useRef({delta:0,until:0})
+ selectedModel.current=model
+ React.useEffect(()=>{
+  const strip=modelsRef.current
+  if(!strip||cat!=='SmartPhone'||page!=='shop')return
+  const onWheel=e=>{
+   if(Math.abs(e.deltaY)<Math.abs(e.deltaX))return
+   e.preventDefault()
+   const state=wheelState.current,now=performance.now()
+   if(now<state.until)return
+   state.delta+=e.deltaY
+   if(Math.abs(state.delta)<52)return
+   const next=Math.max(0,Math.min(phoneModels.length-1,selectedModel.current+(state.delta>0?1:-1)))
+   state.delta=0;state.until=now+420
+   if(next!==selectedModel.current)pickModel(next)
+  }
+  strip.addEventListener('wheel',onWheel,{passive:false})
+  return ()=>strip.removeEventListener('wheel',onWheel)
+ },[cat,page])
  React.useLayoutEffect(()=>{storeRef.current.closest('dialog').scrollTop=0},[cat,page])
  return <div className="store" ref={storeRef}>
   <div className="bar">
@@ -316,11 +350,11 @@ function Store({close}){
     <div className="banner b-SmartPhone">
      <div><div className="banner-cat">{cat}</div><h2>{phone.name}.</h2><p>{phone.tag} {phone.spec}.</p></div>
      <Device id={color} model={model}/>
-    </div><div className="models">{phoneModels.map((m,n)=>
+    </div><div className="models" ref={modelsRef} role="group" aria-label="Scroll to switch phone models">{phoneModels.map((m,n)=>
      <div key={m.name} className="model-card" aria-pressed={model===n} onClick={()=>pickModel(n)}>
       <button className="wishBtn" aria-label={(wish.includes(n)?'Remove ':'Save ')+m.name+(wish.includes(n)?' from':' to')+' wishlist'} title={wish.includes(n)?'Saved':'Save for later'} aria-pressed={wish.includes(n)} onClick={e=>{e.stopPropagation();setWish(w=>w.includes(n)?w.filter(x=>x!==n):[...w,n])}}>{wish.includes(n)?'♥':'♡'}</button>
       <Device id={m.finish} model={n}/><b>{m.name}</b><small>{m.tag}</small><span>From ${m.base}</span>
-     </div>)}</div>
+     </div>)}</div><div className="modelScrollHint"><span aria-hidden="true">↕</span> Scroll over the models to switch phones</div>
     {!!recent.length&&<div className="sxRecent">Recently viewed {recent.map(n=><button key={n} onClick={()=>pickModel(n)}>{phoneModels[n].name}</button>)}</div>}
     <div className="product" style={{'--ambience':finishes[color][1],'--ambience-dark':finishes[color][2]}} data-light={light}>
      <StudioDevice key={model} color={color} model={model}/>
@@ -339,7 +373,7 @@ function Store({close}){
       <Pairing finishName={finishes[color][0]} light={finishes[color][1]} dark={finishes[color][2]} bag={cart} add={item=>update(c=>[...c,item])}/>
      </div></div>
     <ShopTabs models={phoneModels} current={model} pick={pickModel} model={model} name={phone.name}/>
-    <div className="buyBar" data-show={!buyVisible} aria-hidden={buyVisible}><div><b>{phone.name}</b><small>{finishes[color][0]} · {specs[size]}</small></div>
+    <div className="buyBar" data-show={!buyVisible} aria-hidden={buyVisible} inert={buyVisible}><div><b>{phone.name}</b><small>{finishes[color][0]} · {specs[size]}</small></div>
      <button className="copyCfg" onClick={()=>{navigator.clipboard?.writeText(phone.name+' · '+finishes[color][0]+' · '+specs[size]+' · $'+price);setCopied(true);setTimeout(()=>setCopied(false),1800)}}>{copied?'Copied ✓':'Copy configuration'}</button>
      <span className="buyBarPrice">${price}</span>
      <button className="buy" disabled={stockKind==='out'} onClick={addPhone}>{stockKind==='out'?'Sold out':'Add to bag'}</button></div>
@@ -380,6 +414,7 @@ function LumaStudy(){
  const store=React.useRef(null)
  const [color,tint]=React.useState(0)
  const [size,choose]=React.useState(0)
+ const [light,setLight]=React.useState('Studio')
  const open=()=>store.current.showModal()
  React.useEffect(()=>{document.title="Luma — Case Study · Jane Lou"},[])
  return <main className="study">
@@ -402,7 +437,7 @@ function LumaStudy(){
     <p>In the store, you can inspect the front and back together and explore the camera lenses. The finish updates in place, and the purchase button shows the price of your configuration.</p>
     <p>Try changing the finish and storage in this smaller version of the configurator.</p>
    </div></div>
-   <div className="sample">
+   <div className="sample" data-light={light}>
     <Device id={color}/>
     <div><div className="label">INTERACTIVE PREVIEW</div><h2>Luma One</h2>
      <p>Finish · {finishes[color][0]}</p>

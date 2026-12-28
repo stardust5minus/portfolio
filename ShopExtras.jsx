@@ -48,9 +48,25 @@ export function SizeGuide({model,name}){
 
 
 const pairIcons={
- 'Mag Case':<g fill="none" strokeWidth="1.7"><rect x="-7" y="-11" width="14" height="22" rx="4"/><circle cx="0" cy="1" r="4.2"/><circle cx="-3.6" cy="-7.4" r="1.6"/></g>,
- '65W GaN Charger':<g fill="none" strokeWidth="1.7"><path d="M-4 -11v5M4 -11v5"/><rect x="-8.5" y="-6" width="17" height="15" rx="4.5"/><path d="M1.8 -2.5  -1.8 2h3L-.6 6" strokeLinejoin="round"/></g>,
- 'Luma Buds Air':<g fill="none" strokeWidth="1.7"><circle cx="-5.5" cy="-4" r="4.6"/><path d="M-3.4 -.6  -2 9.5a2.4 2.4 0 0 0 4.7-.8L1.6 1"/><circle cx="6.8" cy="-6.5" r="3.4" opacity=".55"/></g>
+ 'Mag Case':<g fill="none" strokeWidth="1.55" strokeLinejoin="round">
+  <rect x="-8" y="-12" width="16" height="24" rx="4.5" fill="#ffffff35"/>
+  <rect x="-5.7" y="-9.6" width="4.8" height="5.4" rx="1.4"/>
+  <circle cx="1.5" cy="2" r="5.4"/><circle cx="1.5" cy="2" r="2.2" opacity=".65"/>
+  <path d="M-2.7 8.5h8" opacity=".7"/>
+ </g>,
+ '65W GaN Charger':<g fill="none" strokeWidth="1.55" strokeLinejoin="round">
+  <path d="M-4 -12v5M4 -12v5" strokeWidth="2.1"/>
+  <rect x="-9" y="-7" width="18" height="18" rx="4.5" fill="#ffffff35"/>
+  <rect x="-5.2" y="-3.8" width="3.4" height="2.4" rx=".8"/><rect x="1.8" y="-3.8" width="3.4" height="2.4" rx=".8"/>
+  <path d="m1.8 1-3.1 3.5h2.6L-.4 8"/>
+ </g>,
+ 'Luma Buds Air':<g fill="none" strokeWidth="1.55" strokeLinejoin="round">
+  <path d="M-10 1v-2.5a10 10 0 0 1 20 0V1" opacity=".75"/>
+  <rect x="-10" y="0" width="20" height="11" rx="4.2" fill="#ffffff35"/>
+  <path d="M-6 3.8q6 4 12 0" opacity=".7"/>
+  <path d="M-5 -10a3.1 3.1 0 0 1 3.1 3.1v3.8a2 2 0 0 1-4 0v-3.8A3.1 3.1 0 0 1-5 -10Z" fill="#ffffff55"/>
+  <path d="M5 -10a3.1 3.1 0 0 0-3.1 3.1v3.8a2 2 0 0 0 4 0v-3.8A3.1 3.1 0 0 0 5 -10Z" fill="#ffffff55"/>
+ </g>
 }
 
 export function Pairing({finishName,light,dark,add,bag=[]}){
