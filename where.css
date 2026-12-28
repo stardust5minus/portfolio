@@ -17,7 +17,10 @@
 .whKicker{font:10px monospace;letter-spacing:.18em;color:#91eeff;margin:0 0 10px}
 .whScreen h3{font-size:34px;font-weight:450;letter-spacing:-.04em;line-height:1.05;margin:0 0 20px}
 .whSearch{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ffffff38;padding:10px 2px}
+.whSearch label{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 .whSearch input,.whInput{flex:1;background:none;border:0;outline:none;color:#f5f5f7;font:inherit;font-size:16px;min-width:0}
+.whClear{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;color:#a7a7ad;font-size:19px;line-height:1}
+.whClear:hover{background:#ffffff14;color:#f5f5f7}
 .whSearch input::placeholder,.whInput::placeholder{color:#86868b}
 .whInput{width:100%;border-bottom:1px solid #ffffff24;padding:9px 2px;margin-top:10px;box-sizing:border-box}
 .whCount{font-size:12px;color:#86868b;margin:14px 0 4px}
@@ -26,11 +29,15 @@
 .whRow:hover b{color:#91eeff}
 .whThumb{width:64px;flex:none;border-radius:12px;overflow:hidden;display:block}
 .whScene{display:block;width:100%;height:auto}
+.whPhoto{display:block;width:100%;aspect-ratio:220/190;object-fit:cover;background:#171b25;border-radius:14px;animation:whPhotoIn .32s cubic-bezier(.2,.7,.2,1) both}
+@keyframes whPhotoIn{from{opacity:.5;transform:scale(.975)}to{opacity:1;transform:scale(1)}}
 .whRowText{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
 .whRowText b{font-size:16px;font-weight:550}
 .whRowText small{font-size:12.5px;color:#a7a7ad;text-align:left}
 .whChev{font-size:22px;color:#86868b}
 .whEmpty{color:#a7a7ad;line-height:1.55;font-size:14.5px;padding:18px 0}
+.whEmpty p{margin:0 0 10px}
+.whEmpty button{color:#91eeff;font-size:13.5px;padding:4px 0}
 .whBack{color:#91eeff;font-size:14px;padding:0 0 16px}
 .whDetail .whScene{border-radius:20px}
 .whDetail h3{margin:20px 0 6px}
@@ -43,6 +50,13 @@
 .whNote{font-size:12.5px;line-height:1.55;color:#86868b;margin:16px 0 0}
 .whFinder{position:relative;border-radius:20px;overflow:hidden}
 .whFinder .whScene{width:100%}
+.whFinder .whPhoto{width:100%;height:100%;aspect-ratio:220/190;border-radius:0}
+.whFileInput{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+.whPhotoPick{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:11px 13px;border:1px solid #ffffff28;border-radius:14px;color:#f5f5f7;text-align:left;font-size:13px}
+.whPhotoPick>span:first-child{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#91eeff18;color:#91eeff;font-size:17px}
+.whPhotoPick .whPhotoArrow{margin-left:auto;color:#91eeff}
+.whPhotoPick:hover{background:#ffffff0a;border-color:#91eeff55}
+.whPhotoError{color:#ff9e9e;font-size:12px;margin:8px 0 0}
 .whFinder.flash:after{content:"";position:absolute;inset:0;background:#fff;animation:whFlash .45s ease-out both}
 @keyframes whFlash{from{opacity:.95}to{opacity:0}}
 .whCorner{position:absolute;width:22px;height:22px;border:2px solid #91eeff;z-index:2}
@@ -74,6 +88,10 @@
 .whTabs button span{font-size:18px;line-height:1}
 .whTabs button[aria-pressed=true]{color:#91eeff}
 .whPhone button:focus-visible,.whPhone input:focus-visible{outline:2px solid #91eeff;outline-offset:2px;border-radius:8px}
+.whToast{position:absolute;z-index:4;left:18px;right:18px;bottom:16px;display:flex;align-items:center;gap:9px;padding:11px 13px;border:1px solid #ffffff20;border-radius:15px;background:#20242eeb;backdrop-filter:blur(18px);box-shadow:0 12px 32px #0009;color:#f5f5f7;font-size:12.5px;animation:whToastIn .3s cubic-bezier(.2,.7,.2,1) both}
+.whToast span{display:grid!important;place-items:center!important;width:21px;height:21px;border-radius:50%;background:#91eeff;color:#0b0d13;font-size:13px;font-weight:700}
+@keyframes whToastIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.whPhone:after{content:"";position:absolute;z-index:5;bottom:7px;left:50%;transform:translateX(-50%);width:104px;height:4px;border-radius:99px;background:#f5f5f7a8;pointer-events:none}
 
 /* portfolio cover */
 .c1{background:radial-gradient(ellipse 70% 60% at 50% 42%,#26364e,#0b0d13 78%)!important}
@@ -85,3 +103,19 @@
 .whCoverPhone b{display:block;font-size:17px}
 .whCoverPhone small{display:block;text-align:left;color:#a7a7ad;font-size:12.5px;margin-top:3px}
 @media(prefers-reduced-motion:reduce){.whCoverPhone,.whBar em,.whShutter span{transition:none}.whFinder.flash:after{animation:none;opacity:0}}
+
+/* Whereabouts touch and state transitions */
+.whPhone button,.whPhone input{touch-action:manipulation}
+.whPhone button{transition:color .18s ease,background-color .18s ease,border-color .18s ease,transform .2s cubic-bezier(.2,.7,.2,1)}
+.whPhone button:active{transform:scale(.98)}
+.whScreen>div{animation:whScreenIn .24s ease both}
+@keyframes whScreenIn{from{opacity:.45;translate:0 5px}to{opacity:1;translate:0 0}}
+.whRow{transition:background-color .2s ease,padding .2s ease}
+.whRow:active{background:#ffffff08}
+.whTabs button[aria-pressed=true] span{transform:translateY(-2px);transition:transform .2s ease}
+.whTabs button span{transition:transform .2s ease}
+.whInput:focus,.whSearch:focus-within{border-color:#91eeff88}
+.whSearch input:focus-visible,.whInput:focus-visible{outline:0}
+@media(max-height:650px){.whPhone{height:min(92svh,740px);aspect-ratio:auto}.whScreen{min-height:0}}
+@media(prefers-reduced-motion:reduce){.whScreen>div{animation:none}.whPhone button,.whRow,.whTabs button span,.whToast{transition:none;animation:none}}
+@media(prefers-reduced-motion:reduce){.whPhoto{animation:none}}

@@ -15,6 +15,7 @@ const places=['Entryway bowl','Desk drawer','Bedside table','Kitchen drawer','Co
 const kinds=[['keys','Keys'],['charger','Charger'],['passport','Passport'],['umbrella','Umbrella'],['headphones','Headphones'],['glasses','Glasses'],['wallet','Wallet'],['box','Something else']]
 
 function Scene({kind,hue,label}){
+ const gradientId='whg-'+React.useId().replace(/:/g,'')
  const s={fill:'none',stroke:'#e8ecf5',strokeWidth:3,strokeLinecap:'round',strokeLinejoin:'round'}
  const art={
   keys:<><circle cx="88" cy="82" r="26" {...s}/><path d="M106 100 L150 144 M132 126 l16-4 M142 136 l14-2" {...s}/><circle cx="88" cy="82" r="7" {...s}/></>,
@@ -28,8 +29,8 @@ function Scene({kind,hue,label}){
   box:<><path d="M52 78l58-30 58 30v64l-58 30-58-30zM52 78l58 30 58-30M110 108v64" {...s}/></>
  }[kind]||null
  return <svg className="whScene" viewBox="0 0 220 190" role="img" aria-label={label||'Illustrated photo of the item in place'}>
-  <defs><linearGradient id={'whg'+kind+hue} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={hue}/><stop offset="1" stopColor="#0b0d13"/></linearGradient></defs>
-  <rect width="220" height="190" fill={'url(#whg'+kind+hue+')'}/>
+  <defs><linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={hue}/><stop offset="1" stopColor="#0b0d13"/></linearGradient></defs>
+  <rect width="220" height="190" fill={'url(#'+gradientId+')'}/>
   <circle cx="176" cy="34" r="46" fill="#ffffff" opacity=".05"/>
   <path d="M0 162h220" stroke="#ffffff" strokeOpacity=".22"/>
   <ellipse cx="110" cy="164" rx="62" ry="7" fill="#000" opacity=".35"/>
@@ -37,8 +38,29 @@ function Scene({kind,hue,label}){
  </svg>
 }
 
+function ItemVisual({item,label}){
+ return item.image?<img className="whPhoto" src={item.image} alt={label||item.name+' photo'}/>:<Scene kind={item.kind} hue={item.hue} label={label||'Illustrated photo of '+item.name}/>
+}
+
+function pulse(duration=9){try{if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')navigator.vibrate(duration)}catch{}}
+
+function compressPhoto(file){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(file),image=new Image()
+  image.onload=()=>{const scale=Math.min(1,800/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);resolve(canvas.toDataURL('image/jpeg',.76))}
+  image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Could not open this image'))}
+  image.src=url
+ })
+}
+
 function PhoneApp(){
- const [items,setItems]=React.useState(seed)
+ const [items,setItems]=React.useState(()=>{
+  try{
+   const stored=localStorage.getItem('whereabouts.items.v1')
+   const parsed=stored?JSON.parse(stored):null
+   return Array.isArray(parsed)&&parsed.every(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&typeof x.place==='string'&&typeof x.kind==='string')?parsed:seed
+  }catch{return seed}
+ })
  const [tab,setTab]=React.useState('find')
  const [query,setQuery]=React.useState('')
  const [openId,setOpenId]=React.useState(null)
@@ -48,37 +70,47 @@ function PhoneApp(){
  const [customPlace,setCustomPlace]=React.useState('')
  const [flash,setFlash]=React.useState(false)
  const [saved,setSaved]=React.useState(null)
+ const [toast,setToast]=React.useState('')
+ const [snapPhoto,setSnapPhoto]=React.useState('')
+ const [photoError,setPhotoError]=React.useState('')
+ const photoInput=React.useRef(null)
+ const touchStart=React.useRef(null)
+ React.useEffect(()=>{try{localStorage.setItem('whereabouts.items.v1',JSON.stringify(items))}catch{}},[items])
+ React.useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(''),1900);return()=>clearTimeout(timer)},[toast])
+ React.useEffect(()=>{if(!openId)return;const close=e=>{if(e.key==='Escape')setOpenId(null)};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[openId])
  const open=items.find(x=>x.id===openId)
- const results=items.filter(x=>(x.name+' '+x.place).toLowerCase().includes(query.trim().toLowerCase()))
+ const results=items.filter(x=>(x.name+' '+x.place).toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>a.days-b.days)
  const byLooked=[...items].sort((a,b)=>b.looked-a.looked).slice(0,5)
  const byMoved=[...items].sort((a,b)=>b.moved-a.moved).slice(0,5)
  const placeCounts=Object.entries(items.reduce((m,x)=>{const p=x.place.split(',')[0];m[p]=(m[p]||0)+1;return m},{})).sort((a,b)=>b[1]-a[1]).slice(0,5)
  const maxLooked=Math.max(...byLooked.map(x=>x.looked),1),maxMoved=Math.max(...byMoved.map(x=>x.moved),1),maxPlace=Math.max(...placeCounts.map(x=>x[1]),1)
 
  function look(item){
+  pulse(10)
   setItems(v=>v.map(x=>x.id===item.id?{...x,looked:x.looked+1}:x))
   setOpenId(item.id)
  }
  function snap(){
   const name=(snapName.trim()||kinds.find(k=>k[0]===snapKind)[1])
   const place=customPlace.trim()||snapPlace
-  setFlash(true);setTimeout(()=>setFlash(false),450)
+  pulse([18,28,18]);setFlash(true);setTimeout(()=>setFlash(false),450)
   setItems(v=>{
    const hit=v.find(x=>x.name.toLowerCase()===name.toLowerCase())
-   if(hit)return v.map(x=>x.id===hit.id?{...x,place,when:'Just now',days:0,moved:x.moved+1}:x)
-   return [{id:'item-'+Date.now(),name,kind:snapKind,place,when:'Just now',days:0,looked:0,moved:1,hue:'#2b3a55'},...v]
+   if(hit)return [{...hit,name,kind:snapKind,place,when:'Just now',days:0,moved:hit.moved+1,hue:'#2b3a55',image:snapPhoto||hit.image},...v.filter(x=>x.id!==hit.id)]
+   return [{id:'item-'+Date.now(),name,kind:snapKind,place,when:'Just now',days:0,looked:0,moved:1,hue:'#2b3a55',image:snapPhoto||undefined},...v]
   })
-  setSaved(name+' · '+place);setQuery('')
+  setSaved(name+' · '+place);setToast(name+' saved to this device');setQuery('');setSnapPhoto('');setPhotoError('')
  }
+ async function choosePhoto(e){const file=e.target.files?.[0];if(!file)return;setPhotoError('');try{setSnapPhoto(await compressPhoto(file));pulse(8)}catch{setPhotoError('That image could not be opened. Try another photo.')}e.target.value=''}
  function resnap(item){setSnapKind(item.kind);setSnapName(item.name);setOpenId(null);setSaved(null);setTab('snap')}
 
  return <div className="whPhone" aria-label="Whereabouts app prototype">
   <div className="whNotch" aria-hidden="true"/>
   <div className="whStatus" aria-hidden="true"><span>9:41</span><span>Whereabouts</span><span>▰</span></div>
-  <div className="whScreen">
+  <div className="whScreen" onTouchStart={e=>{touchStart.current=e.target.closest('button,input')?null:[e.touches[0].clientX,e.touches[0].clientY]}} onTouchEnd={e=>{if(!touchStart.current)return;const dx=e.changedTouches[0].clientX-touchStart.current[0],dy=e.changedTouches[0].clientY-touchStart.current[1];touchStart.current=null;if(Math.abs(dx)>72&&Math.abs(dy)<56){const order=['find','snap','timeline','stats'],index=order.indexOf(tab),next=order[Math.max(0,Math.min(order.length-1,index+(dx<0?1:-1)))];if(next!==tab){pulse(7);setTab(next);setOpenId(null)}}}}>
    {open?<div className="whDetail">
      <button className="whBack" onClick={()=>setOpenId(null)}>← All items</button>
-     <Scene kind={open.kind} hue={open.hue} label={'Illustrated photo: '+open.name+' in '+open.place}/>
+     <ItemVisual item={open} label={open.name+' in '+open.place}/>
      <h3>{open.name}</h3>
      <p className="whPlace">{open.place}</p>
      <p className="whWhen">Put there {open.when.toLowerCase()}</p>
@@ -89,30 +121,33 @@ function PhoneApp(){
    :tab==='find'?<div>
      <p className="whKicker">WHEREABOUTS · 在哪儿</p>
      <h3>Where did<br/>I put it?</h3>
-     <label className="whSearch"><span aria-hidden="true">⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Try “passport”" aria-label="Search saved items"/></label>
+     <div className="whSearch"><label htmlFor="wh-search"><span aria-hidden="true">⌕</span><input id="wh-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Try “passport”" aria-label="Search saved items"/></label>{query&&<button className="whClear" type="button" onClick={()=>setQuery('')} aria-label="Clear search">×</button>}</div>
      <p className="whCount" role="status">{query?results.length+' of '+items.length+' items match':'Recently put down'}</p>
      <div className="whList">{results.map(x=><button key={x.id} className="whRow" onClick={()=>look(x)}>
-       <span className="whThumb"><Scene kind={x.kind} hue={x.hue} label=""/></span>
+       <span className="whThumb"><ItemVisual item={x} label=""/></span>
        <span className="whRowText"><b>{x.name}</b><small>{x.place}</small><small>{x.when}</small></span>
        <span className="whChev" aria-hidden="true">›</span></button>)}
-      {!results.length&&<p className="whEmpty">Nothing saved under “{query}”. Snap it next time you put it down, and it will be here.</p>}
+      {!results.length&&<div className="whEmpty"><p>{query?<>Nothing saved under “{query}”. Snap it next time you put it down, and it will be here.</>:"Nothing saved yet. Snap an item when you put it down, and it will be here."}</p><button type="button" onClick={()=>setTab('snap')}>Go to Snap <span aria-hidden="true">↗</span></button></div>}
      </div>
     </div>
    :tab==='snap'?<div>
      <p className="whKicker">SNAP</p><h3>Putting it down?</h3>
      <div className={'whFinder'+(flash?' flash':'')}>
-       <Scene kind={snapKind} hue="#2b3a55" label="Simulated camera viewfinder"/>
+       {snapPhoto?<img className="whPhoto" src={snapPhoto} alt="Selected photo preview"/>:<Scene kind={snapKind} hue="#2b3a55" label="Illustrated camera placeholder"/>}
        <span className="whCorner tl"/><span className="whCorner tr"/><span className="whCorner bl"/><span className="whCorner br"/>
-       <span className="whFinderLabel">Simulated viewfinder</span>
+       <span className="whFinderLabel">{snapPhoto?'PHOTO READY · TAP TO RETAKE':'CAMERA PREVIEW'}</span>
      </div>
+     <input ref={photoInput} className="whFileInput" type="file" accept="image/*" capture="environment" onChange={choosePhoto} aria-label="Choose or take a photo"/>
+     <button className="whPhotoPick" type="button" onClick={()=>photoInput.current?.click()}><span aria-hidden="true">▧</span>{snapPhoto?'Retake or choose photo':'Take or choose a photo'}<span className="whPhotoArrow" aria-hidden="true">↗</span></button>
+     {photoError&&<p className="whPhotoError" role="alert">{photoError}</p>}
      <p className="whFieldLabel">What is it?</p>
-     <div className="whChips">{kinds.map(([k,label])=><button key={k} aria-pressed={snapKind===k} onClick={()=>{setSnapKind(k);setSnapName('');setSaved(null)}}>{label}</button>)}</div>
+    <div className="whChips">{kinds.map(([k,label])=><button key={k} aria-pressed={snapKind===k} onClick={()=>{pulse(7);setSnapKind(k);setSnapName('');setSaved(null)}}>{label}</button>)}</div>
      <input className="whInput" value={snapName} onChange={e=>setSnapName(e.target.value)} placeholder="Or name it yourself" aria-label="Item name"/>
      <p className="whFieldLabel">Where?</p>
-     <div className="whChips">{places.map(p=><button key={p} aria-pressed={snapPlace===p&&!customPlace} onClick={()=>{setSnapPlace(p);setCustomPlace('');setSaved(null)}}>{p}</button>)}</div>
+    <div className="whChips">{places.map(p=><button key={p} aria-pressed={snapPlace===p&&!customPlace} onClick={()=>{pulse(7);setSnapPlace(p);setCustomPlace('');setSaved(null)}}>{p}</button>)}</div>
      <input className="whInput" value={customPlace} onChange={e=>setCustomPlace(e.target.value)} placeholder="Or describe the spot" aria-label="Place description"/>
      <button className="whShutter" onClick={snap} aria-label="Take the photo and save it"><span/></button>
-     <p className="whNote" role="status">{saved?'Saved — '+saved+'. Find it under Find, or search its name.':'One tap saves the photo, the place, and the time. Re-snapping something you already saved updates its place and counts as a move.'}</p>
+     <p className="whNote">{saved?'Saved — '+saved+'. Find it under Find, or search its name.':'Choose a photo or keep the illustration, then tap once to save it with a place and time. Re-snapping an item updates its place and counts as a move.'}<br/>Saved on this device only.</p>
     </div>
    :tab==='timeline'?<div>
      <p className="whKicker">TIMELINE</p><h3>Put down,<br/>in order.</h3>
@@ -129,10 +164,11 @@ function PhoneApp(){
      {placeCounts.map(([p,n])=><div className="whBar" key={p}><span>{p}</span><i><em style={{width:(n/maxPlace*100)+'%'}}/></i><b>{n}</b></div>)}
      <p className="whNote">Counts start from the demo data above. Opening an item adds one “looked for”; snapping it again adds one “moved” — try it and watch the bars change.</p>
     </div>}
+   {toast&&<div className="whToast" role="status"><span aria-hidden="true">✓</span>{toast}</div>}
   </div>
   <nav className="whTabs" aria-label="App sections">
    {[['find','⌕','Find'],['snap','◎','Snap'],['timeline','≡','Timeline'],['stats','▦','Stats']].map(([id,icon,label])=>
-    <button key={id} aria-pressed={tab===id&&!open} onClick={()=>{setTab(id);setOpenId(null)}}><span aria-hidden="true">{icon}</span>{label}</button>)}
+    <button key={id} aria-pressed={tab===id&&!open} onClick={()=>{if(tab!==id||open)pulse(7);setTab(id);setOpenId(null)}}><span aria-hidden="true">{icon}</span>{label}</button>)}
   </nav>
  </div>
 }
@@ -157,7 +193,7 @@ export default function WhereStudy(){
     <div><div className="label">WHEREABOUTS · 在哪儿　 /　 MOBILE APP CONCEPT</div>
      <h1>Where did<br/>I put it<i>?</i></h1>
      <p>Keys, chargers, passports — the things we lose are rarely lost. They are exactly where we left them, three weeks ago, in a drawer we never open. Whereabouts is a memory for objects: one photo when you put something down, one search when you need it back.</p>
-     <p className="disclaimer">Concept prototype · Illustrated photos, simulated camera, demo data</p>
+    <p className="disclaimer">Concept prototype · Device photo picker · Demo records stay in this browser</p>
     </div>
     <div id="app"><PhoneApp/></div>
    </div>
@@ -168,7 +204,7 @@ export default function WhereStudy(){
    </div></div>
    <div className="chapter"><div className="label">02　 /　 KEY DECISIONS</div><div>
     <h2>Photo first, words second.</h2>
-    <p><b>One tap to save.</b> The shutter saves the photo, place, and time together. Naming is optional and can happen later — the picture is the memory, the label is just an index.</p>
+    <p><b>One tap to save.</b> Pick a photo or use the illustrated preview, then the shutter saves the image, place, and time together on this device. Naming is optional and can happen later — the picture is the memory, the label is just an index.</p>
     <p><b>Search like you think.</b> You do not remember “desk drawer, second layer”. You remember “passport”. So search starts from the object, and the answer is a photo of the place, not a pin on a map.</p>
     <p><b>Honest counts.</b> Stats show what you look for most and what moves most, because that is where a habit — or a hook by the door — actually helps. Opening an item is what counts as looking for it, and the app says so.</p>
     <p><b>No silent updates.</b> Snap something you already saved and its place updates in the open, counted as a move. Nothing changes behind your back.</p>
