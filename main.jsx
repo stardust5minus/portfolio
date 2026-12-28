@@ -235,7 +235,8 @@ function Store({close}){
  const [recent,setRecent]=React.useState([])
  const [order,setOrder]=React.useState([])
  const phone=phoneModels[model]
- const total=Math.max(0,cart.reduce((sum,item)=>sum+item.price,0)-credit)
+ const appliedCredit=cart.some(i=>i.model!==undefined)?credit:0
+ const total=Math.max(0,cart.reduce((sum,item)=>sum+item.price,0)-appliedCredit)
  const price=phone.base+size*150
  const specs=['128 GB','256 GB','512 GB']
  const cats=['SmartPhone','SmartWatch','Earphones','Headphones','Accessories']
@@ -261,7 +262,7 @@ function Store({close}){
      <Device id={color} model={model}/>
     </div><div className="models">{phoneModels.map((m,n)=>
      <div key={m.name} className="model-card" aria-pressed={model===n} onClick={()=>pickModel(n)}>
-      <button className="wishBtn" aria-label={'Save '+m.name} aria-pressed={wish.includes(n)} onClick={e=>{e.stopPropagation();setWish(w=>w.includes(n)?w.filter(x=>x!==n):[...w,n])}}>{wish.includes(n)?'♥':'♡'}</button>
+      <button className="wishBtn" aria-label={(wish.includes(n)?'Remove ':'Save ')+m.name+(wish.includes(n)?' from':' to')+' wishlist'} title={wish.includes(n)?'Saved':'Save for later'} aria-pressed={wish.includes(n)} onClick={e=>{e.stopPropagation();setWish(w=>w.includes(n)?w.filter(x=>x!==n):[...w,n])}}>{wish.includes(n)?'♥':'♡'}</button>
       <Device id={m.finish} model={n}/><b>{m.name}</b><small>{m.tag}</small><span>From ${m.base}</span>
      </div>)}</div>
     {!!recent.length&&<div className="sxRecent">Recently viewed {recent.map(n=><button key={n} onClick={()=>pickModel(n)}>{phoneModels[n].name}</button>)}</div>}
@@ -273,11 +274,11 @@ function Store({close}){
       <div className="colors">{finishes.map(([name,light],n)=><button key={name} aria-label={name} aria-pressed={color===n} style={{background:light}} onClick={()=>tint(n)}/>)}</div>
       <h3>Storage.</h3>
       {specs.map((name,n)=><button key={name} className="option" aria-pressed={size===n} onClick={()=>choose(n)}>{name}<small>${phone.base+n*150}</small></button>)}
-      <p className={'sxStock '+stockKind}><i/>{stockLabel}</p>
+      <p className={'sxStock '+stockKind}><i/>{stockLabel}{stockKind==='out'?' — try another finish or storage.':''}</p>
       <button className="buy" disabled={stockKind==='out'} onClick={addPhone}>{stockKind==='out'?'Sold out':'Add to bag　·　$'+price}</button>
       <Financing amount={price}/>
       <TradeIn credit={credit} setCredit={setCredit}/>
-      <Pairing finishName={finishes[color][0]} light={finishes[color][1]} dark={finishes[color][2]} add={item=>update(c=>[...c,item])}/>
+      <Pairing finishName={finishes[color][0]} light={finishes[color][1]} dark={finishes[color][2]} bag={cart} add={item=>update(c=>[...c,item])}/>
      </div></div>
     <ShopTabs models={phoneModels} current={model} pick={pickModel} model={model} name={phone.name}/>
     </>:
@@ -289,7 +290,7 @@ function Store({close}){
       <ProductArt {...item}/>}
      <div>{item.name} · ${item.price}<br/>{item.detail}</div>
      {page==='cart'&&<button onClick={()=>update(cart.filter((_,i)=>i!==n))}>Remove</button>}</div>)}
-    {!!cart.length&&<>{credit>0&&<p className="sxCredit">Trade-in credit −${credit}</p>}<h3>Total　${total} USD</h3>
+    {!!cart.length&&<>{appliedCredit>0?<p className="sxCredit">Trade-in credit −${appliedCredit}</p>:credit>0&&<p className="sxCredit">Trade-in credit −${credit} applies once a phone is in your bag.</p>}<h3>Total　${total} USD</h3>
     <Financing amount={total}/>
     <button className="buy" onClick={()=>{if(page==='cart')go('review');else{setOrder(cart);update([]);go('done')}}}>{page==='cart'?'Checkout →':'Simulate purchase ✓'}</button></>}
     <button className="back" onClick={()=>go(page==='cart'?'shop':'cart')}>← {page==='cart'?'Continue shopping':'Edit bag'}</button></>}

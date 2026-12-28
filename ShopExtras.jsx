@@ -41,14 +41,14 @@ export function SizeGuide({model,name}){
  </section>
 }
 
-export function Pairing({finishName,light,dark,add}){
+export function Pairing({finishName,light,dark,add,bag=[]}){
  const items=[['Mag Case','Snap-on · matches your finish',49],['65W GaN Charger','Two USB-C · foldable prongs',39],['Luma Buds Air','Open fit · 30 h with case',129]]
- const [added,setAdded]=React.useState([])
+ const added=bag.map(i=>i.name)
  return <div className="sx sxPair">
   <h3>Pairs well with {finishName}.</h3>
   {items.map(([name,detail,price])=><div className="sxPairRow" key={name}>
    <i style={{background:light}}/><div><b>{name}</b><small>{detail}</small></div><span>${price}</span>
-   <button disabled={added.includes(name)} onClick={()=>{setAdded([...added,name]);add({name,detail:detail+' · '+finishName,price,light,dark,category:name==='Luma Buds Air'?'Earphones':'Accessories',index:name==='65W GaN Charger'?1:0})}}>{added.includes(name)?'Added ✓':'Add'}</button>
+   <button disabled={added.includes(name)} onClick={()=>add({name,detail:detail+' · '+finishName,price,light,dark,category:name==='Luma Buds Air'?'Earphones':'Accessories',index:name==='65W GaN Charger'?1:0})}>{added.includes(name)?'In bag ✓':'Add'}</button>
   </div>)}
  </div>
 }
@@ -63,7 +63,7 @@ export function TradeIn({credit,setCredit}){
   <h3>Trade in. <span>Save up to $260.</span></h3>
   <div className="sxChips">{tradeModels.map(([n],i)=><button key={n} aria-pressed={m===i} onClick={()=>setM(i)}>{n}</button>)}</div>
   {m<3&&<div className="sxChips">{conditions.map(([n],i)=><button key={n} aria-pressed={c===i} onClick={()=>setC(i)}>{n}</button>)}</div>}
-  {value>0&&<p className="sxCredit">Estimated credit <b>−${value}</b> applied in your bag.</p>}
+  {value>0&&<p className="sxCredit">Estimated credit <b>−${value}</b> toward a phone in your bag. Final value is confirmed after inspection.</p>}
  </div>
 }
 
@@ -73,24 +73,27 @@ const quiz=[
  ['Pick a superpower.',[['5× zoom',1],['Feather weight',2],['A tablet in your pocket',3],['Two-day battery',0]]]
 ]
 export function Quiz({models,pick}){
- const [step,setStep]=React.useState(-1),[votes,setVotes]=React.useState([])
+ const [step,setStep]=React.useState(-1),[answers,setAnswers]=React.useState([])
  if(step===-1)return <section className="sx sxQuiz"><h3>Not sure? <span>Three questions.</span></h3>
   <button className="sxPick" onClick={()=>setStep(0)}>Find my Luma →</button></section>
  if(step<quiz.length)return <section className="sx sxQuiz">
   <small className="sxStep">Question {step+1} / {quiz.length}</small><h3>{quiz[step][0]}</h3>
-  <div className="sxChips">{quiz[step][1].map(([label,n])=><button key={label} onClick={()=>{setVotes([...votes,n]);setStep(step+1)}}>{label}</button>)}</div>
+  <div className="sxChips">{quiz[step][1].map(([label,n])=><button key={label} aria-pressed={answers[step]?.[0]===label} onClick={()=>{setAnswers([...answers.slice(0,step),[label,n]]);setStep(step+1)}}>{label}</button>)}</div>
+  {step>0&&<button className="sxBack" onClick={()=>setStep(step-1)}>← Back</button>}
  </section>
+ const votes=answers.map(a=>a[1])
  const winner=[0,1,2,3].sort((a,b)=>votes.filter(v=>v===b).length-votes.filter(v=>v===a).length)[0]
  return <section className="sx sxQuiz"><small className="sxStep">Your match</small>
   <h3>{models[winner].name}. <span>{models[winner].tag}</span></h3>
+  <p className="sxWhy">Because you chose {answers.filter(a=>a[1]===winner).map(a=>'“'+a[0]+'”').join(' and ')||'a balance of everything'}.</p>
   <div className="sxChips"><button className="sxPick" onClick={()=>pick(winner)}>View {models[winner].name}</button>
-  <button onClick={()=>{setVotes([]);setStep(-1)}}>Retake</button></div></section>
+  <button onClick={()=>{setAnswers([]);setStep(-1)}}>Retake</button></div></section>
 }
 
 export function Financing({amount}){
  const [term,setTerm]=React.useState(24)
  return <div className="sx sxFinance">
-  <span>or <b>${(amount/term).toFixed(2)}/mo.</b> for {term} mo. · 0% APR</span>
+  <span>or <b>${(amount/term).toFixed(2)}/mo.</b> for {term} mo. · 0% APR · ${amount} total</span>
   <div className="sxChips">{[12,24].map(t=><button key={t} aria-pressed={term===t} onClick={()=>setTerm(t)}>{t} mo.</button>)}</div>
  </div>
 }
@@ -98,7 +101,7 @@ export function Financing({amount}){
 export function stockFor(model,color,size){
  if(model===1&&size===2&&color===0)return['Sold out in this finish','out']
  const n=(model*7+color*3+size*5)%4
- return n===0?['Low stock · ships in 2–3 days','low']:n===1?['In stock · pickup today at Luma Davis','in']:['In stock · free delivery tomorrow','in']
+ return n===0?['Low stock · ships in 2–3 days','low']:n===1?['In stock · pickup today','in']:['In stock · free delivery tomorrow','in']
 }
 
 export function UnboxingTracking({items,close}){
