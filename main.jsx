@@ -147,7 +147,8 @@ const hotspots=[
  {id:'body',x:50,y:60,label:'Body & chip',title:'Light in hand. Heavy on power.',rows:[['Luma A1','3 nm · 8-core · on-device AI'],['5,400 mAh','Two-day battery, 65 W wired'],['168 g','Aerospace aluminum unibody'],['IP68','6 m for 30 minutes']]}
 ]
 
-function InsideView({color,part,setPart}){
+function InsideView({color,model,part,setPart,explode}){
+ const lensCount=(model===1||model===3)?3:2
  const [,light,dark]=finishes[color]
  const layers=[
   ['Glass','Ceramic shield, edge to edge','glass'],
@@ -157,14 +158,14 @@ function InsideView({color,part,setPart}){
   ['Battery','5,400 mAh cell','battery'],
   ['Frame','Aerospace aluminum unibody','frame'],
   ['Back','Finish glass · wireless coil','back']]
- return <div className="insideView" style={{'--light':light,'--dark':dark}}>
+ return <div className="insideView" style={{'--light':light,'--dark':dark,'--explode':explode}}>
   {layers.map(([name,note,kind],i)=>
    <button key={kind} className={'layer layer-'+kind+(part&&part!==kind?' dim':'')+(part===kind?' focus':'')}
     style={{'--i':i}} aria-pressed={part===kind} onClick={()=>setPart(part===kind?null:kind)}>
-    <span className="layerPlate">{kind==='optics'&&<><i className="layerLens"/><i className="layerLens"/><i className="layerLens"/></>}
-     {kind==='board'&&<><i className="chip"/><i className="trace"/><i className="screw s1"/><i className="screw s2"/></>}
+    <span className="layerPlate">{kind==='optics'&&<>{Array.from({length:lensCount}).map((_,n)=><i key={n} className="layerLens"/>)}<i className="ribbon"/></>}
+     {kind==='board'&&<><i className="chip"/><i className="chip small"/><i className="cap"/><i className="cap c2"/><i className="connector"/><i className="trace"/><i className="screw s1"/><i className="screw s2"/></>}
      {kind==='display'&&<i className="notch"/>}
-     {kind==='battery'&&<><i className="cellMark">LUMA CELL</i><i className="terminal"/></>}
+     {kind==='battery'&&<><i className="cellMark">LUMA CELL · 5,400 mAh</i><i className="terminal"/><i className="cellSeam"/></>}
      {kind==='frame'&&<><i className="railBtn"/><i className="port"/></>}
      {kind==='back'&&<i className="coil"/>}
      {kind==='glass'&&<i className="glint"/>}</span>
@@ -196,6 +197,7 @@ function StudioDevice({color,model}){
  const [turned,setTurned]=React.useState(false)
  const [mode,setMode]=React.useState('Explore')
  const [part,setPart]=React.useState(null)
+ const [explode,setExplode]=React.useState(1)
 
  const {resetSpin,...spin}=useSpin(deg=>{preview(null);setActive(null);setTurned(deg%360!==0)})
  function home(){
@@ -220,7 +222,7 @@ function StudioDevice({color,model}){
  return <div className="studio twin" data-mode={mode} data-feature={feature} data-lens={lens} data-explode={hover==='camera'||(!hover&&active==='camera'&&matchMedia('(hover:none)').matches)}>
   <div className="modeBar" role="tablist" aria-label="Viewing mode">{['Explore','Detail','Inside','Scale'].map((name,i)=>
    <button key={name} role="tab" aria-selected={mode===name} onClick={()=>{setMode(name);setPart(null);if(name!=='Explore')home()}}><small>0{i+1}</small>{name}</button>)}</div>
-  {mode==='Inside'?<InsideView color={color} part={part} setPart={setPart}/>:
+  {mode==='Inside'?<InsideView color={color} model={model} part={part} setPart={setPart} explode={explode}/>:
    mode==='Scale'?<ScaleView model={model} name={phone.name}/>:
   <div ref={pair} className="pair" {...spin} tabIndex={0} aria-label="Drag to rotate both phones">
    <Device id={color} model={model} studio turning={turned}/>
@@ -230,7 +232,9 @@ function StudioDevice({color,model}){
     onClick={()=>toggle(h.id)}><div className="point">+</div></button>)}
   </div>}
   {mode==='Detail'&&<p className="modeCaption">02 / OPTICS — Every detail matters. Hover a lens; the optics open in profile.</p>}
-  {mode==='Inside'&&<p className="modeCaption">03 / INSIDE — Concept illustration, not engineering data. Click a layer to focus it.</p>}
+  {mode==='Inside'&&<div className="explodeCtl"><span>Assembled</span>
+   <input type="range" min="0" max="100" value={Math.round(explode*100)} aria-label="Explode amount"
+    onChange={e=>setExplode(e.target.value/100)}/><span>Exploded</span></div>}
   {mode==='Scale'&&<p className="modeCaption">04 / SCALE — Relative proportions only, until you calibrate with a real card.</p>}
   {(mode==='Explore'||mode==='Detail')&&<div className="featureBar">{turned&&<button onClick={home}>Reset ↺</button>}
    {details.map(h=><button key={h.id} aria-pressed={feature===h.id} onClick={()=>toggle(h.id)}>{h.label}</button>)}
@@ -243,7 +247,7 @@ function StudioDevice({color,model}){
     <dl>{spot.rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
    </div>
    <div className="spec-note">Concept specifications · Illustration only</div>
-  </div>:<div className="twinHint">{{Explore:'Drag 360° · Hover over a lens · Click for specs',Detail:'Hover a lens to open the optics · Click for specs',Inside:'Click a layer to focus · Click again to release',Scale:'Compare against the card · Proportions, not physical size'}[mode]}</div>}
+  </div>:<div className="twinHint">{{Explore:'Drag 360° · Hover over a lens · Click for specs',Detail:'Hover a lens to open the optics · Click for specs',Inside:'03 / INSIDE — Concept illustration, not engineering data · Click a layer to focus',Scale:'Compare against the card · Proportions, not physical size'}[mode]}</div>}
  </div>
 }
 function LumaMark(){
@@ -303,7 +307,7 @@ function Store({close}){
   <div className="bar">
    <button onClick={close}>← Portfolio</button>
    <button className="logoBtn" onClick={()=>{setCat('SmartPhone');go('shop')}}><LumaMark/> Luma</button>
-   <nav className="cats">{cats.map(c=><button key={c} aria-pressed={cat===c&&page==='shop'} onClick={()=>{setCat(c);go('shop')}}>{c}</button>)}</nav>
+   <nav className="cats">{cats.map(c=><button key={c} aria-pressed={cat===c&&page==='shop'} onClick={()=>{setCat(c);go('shop')}}>{{SmartPhone:'Phones',SmartWatch:'Watches',Earphones:'Earbuds',Headphones:'Headphones',Accessories:'Accessories'}[c]}</button>)}</nav>
    <button onClick={()=>go('cart')}>Bag ({cart.length}){wish.length?' · ♥ '+wish.length:''}</button>
   </div>
   <div className="shelf" key={page+cat}>
@@ -327,7 +331,7 @@ function Store({close}){
       <h3>Light. <span className="cfgHint">See the finish where you live.</span></h3>
       <div className="sxChips lightChips">{['Studio','Daylight','Warm','Night'].map(name=><button key={name} aria-pressed={light===name} onClick={()=>setLight(name)}>{name}</button>)}</div>
       <h3>Storage. <span className="cfgHint">How much space do you need?</span></h3>
-      {specs.map((name,n)=><button key={name} className="option storageOption" aria-pressed={size===n} onClick={()=>choose(n)}><span className="storageMain"><b>{name}</b><small className="storageGuide">{storageGuide[n][0]} {storageGuide[n][1]}</small></span><small>${phone.base+n*150}</small></button>)}
+      {specs.map((name,n)=><button key={name} className="option storageOption" aria-pressed={size===n} onClick={()=>choose(n)}><span className="storageMain"><b>{name}</b><small className="storageGuide">{storageGuide[n][0]} {storageGuide[n][1]}</small></span><small>${phone.base+n*150}{n>0&&<em className="priceDiff"> +${n*150}</em>}</small></button>)}
       <p className={'sxStock '+stockKind}><i/>{stockLabel}{stockKind==='out'?' — try another finish or storage.':''}</p>
       <button ref={buyRef} className="buy" disabled={stockKind==='out'} onClick={addPhone}>{stockKind==='out'?'Sold out':'Add to bag　·　$'+price}</button>
       <Financing amount={price}/>
