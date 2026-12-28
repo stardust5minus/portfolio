@@ -108,6 +108,7 @@ export default function About(){
     <span className="heroProductLabel labelPhone">LUMA ONE</span>
     <div className="orbitFocusCard" aria-live="polite"><span>IN THE LUMA ORBIT</span><b>{orbitProducts.find(x=>x.id===orbitFocus)?.name||'A connected family'}</b><p>{orbitProducts.find(x=>x.id===orbitFocus)?.copy||'Select a device to explore the collection.'}</p>{orbitFocus&&<button onClick={()=>openCategory(orbitProducts.find(x=>x.id===orbitFocus).category)}>Explore product ↗</button>}</div>
    </div>
+   <a className="aboutHeroMobileCta" href="#philosophy">Discover Luma <span aria-hidden="true">↓</span></a>
    
   </section>
 

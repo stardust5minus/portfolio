@@ -385,8 +385,8 @@ function LumaStudy(){
    </div></div>
    <div className="chapter"><div className="label">02　 /　 INTERACTION DESIGN</div><div>
     <h2>Let each product tell its story.</h2>
-    <p>The experience moves from a brand film and an orbiting device family into an interactive storefront. Product pages make room for 360° models, camera layers, finish and lighting controls, storage comparisons and clear pricing.</p>
-    <p>Across the store, shoppers can compare devices, explore accessories, build a bundle and try demonstrations for charging speed, battery life and noise control.</p>
+    <p>The experience moves from a brand film and an orbiting device family into an interactive storefront. Product pages make room for 360° models, camera layers, finish and lighting controls, storage comparisons and clear pricing. On small screens, the camera story becomes a short, non-sticky sequence so the product, labels and next section stay in their own space. In the store, product details stay readable and the checkout action stays within easy reach.</p>
+    <p>Across the store, shoppers can compare devices, explore accessories, build a bundle and try demonstrations for charging speed, battery life and noise control. Cart rows keep the selected device, configuration and price together through review.</p>
    </div></div>
    <section className="studyShowcase" id="story-motion" aria-label="Scroll through the product interaction">
     <div className="showcaseBeats">

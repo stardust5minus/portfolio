@@ -12,6 +12,7 @@
 @media(max-width:900px){.orbitRing{left:53%}.orbitProduct-watch{left:5%;top:48%;width:21%;height:28%}.orbitProduct-buds{left:75%;top:49%;width:22%;height:26%}.heroPhone{left:29%;top:20%;width:43%;height:64%}.orbitFocusCard{right:0;bottom:3%;width:180px}}
 @media(max-width:600px){.orbitRingOuter{width:105%;height:44%}.orbitRingInner{display:none}.orbitProduct-watch{left:1%;top:49%;width:26%;height:30%}.orbitProduct-buds{left:73%;top:50%;width:25%;height:28%}.heroPhone{left:27%;top:22%;width:46%;height:62%}.orbitFocusCard{width:48%;right:2%;bottom:0}.orbitProduct-halo,.orbitProduct-case{display:none}.packageBox{left:9%;width:75%}.packageBox:before{right:-26px;width:27px}.packageBox:after{right:-20px}.packageSleeve{left:35%;width:30%}}
 .packageBox:before{z-index:1}.packageBox:after{z-index:1}.packageBox b,.packageBox i,.packageBox span{z-index:2}
+
 @keyframes orbitBreathe{0%,100%{opacity:.55}50%{opacity:.88}}@keyframes productDrift{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}.orbitRingOuter{animation:orbitBreathe 9s ease-in-out infinite}.orbitProduct-watch{animation:productDrift 7s ease-in-out infinite!important}.orbitProduct-buds{animation:productDrift 8s ease-in-out -2s infinite!important}.heroOrbit.hasOrbitFocus .orbitProduct{animation-play-state:paused!important}.lumaAbout[data-paused="true"] .orbitRingOuter,.lumaAbout[data-paused="true"] .orbitProduct{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){.orbitRingOuter,.orbitProduct{animation:none!important}}
 
 /* About page local resets and final interaction refinements */
@@ -39,3 +40,33 @@
 .ecosystemBuilder .bundleOptions label small{font-size:10px}
 .ecosystemBuilder .bundleOptions label{flex-wrap:wrap;row-gap:6px}
 @media(max-width:760px){.bundlePreviewArt{height:clamp(76px,22vw,112px)}}
+
+/* Final mobile overrides come after the legacy tablet rules above. */
+.aboutHeroMobileCta{display:none}
+@media(max-width:900px){
+ .aboutHero{height:auto;min-height:0;max-height:none;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:clamp(38px,9vw,58px) clamp(18px,6vw,26px) 28px;overflow:visible}
+ .aboutHeroCopy{position:relative;z-index:2;width:100%;max-width:560px}
+ .aboutHero h1{max-width:11ch;margin:22px 0 14px;font-size:clamp(36px,10vw,56px);line-height:.98;letter-spacing:-.065em}
+ .aboutHeroCopy>p{max-width:40ch;font-size:14px;line-height:1.55}
+ .aboutHeroCopy>.aboutTextLink{display:none}
+ .heroOrbit{position:relative;inset:auto;z-index:1;width:100%;height:clamp(320px,94vw,390px);margin:14px 0 0;overflow:hidden;isolation:isolate;--pointer-x:0;--pointer-y:0}
+ .heroHorizon{display:block;left:-8%;right:-8%;bottom:25%;height:45%;opacity:.42}
+ .orbitRing{left:50%;top:43%;width:92%;height:48%;transform:translate(-50%,-50%) rotate(-13deg)}
+ .orbitRingInner{display:block;width:72%;height:36%}
+ .heroOrbit .heroPhone{left:33%;top:5%;width:34%;height:54%;transform:rotate(-5deg);z-index:3}
+ .orbitTrack{left:0;top:0;width:100%;height:72%;margin:0;animation:none!important}
+ .orbitProduct{animation:none!important;transform:none!important;width:18%;height:25%;z-index:4}
+ .orbitProduct-watch{left:9%;top:44%;width:17%;height:24%}
+ .orbitProduct-buds{left:74%;top:44%;width:19%;height:23%}
+ .orbitProduct-halo{left:8%;top:7%;width:17%;height:23%}
+ .orbitProduct-case{left:76%;top:7%;width:17%;height:23%}
+ .orbitFocusCard{position:absolute;left:0;right:0;bottom:0;width:100%;margin:0;padding:12px 14px;border-radius:14px;background:#0b101beF;backdrop-filter:blur(12px)}
+ .orbitFocusCard>span{font-size:7px}.orbitFocusCard>b{margin-top:4px;font-size:13px}.orbitFocusCard>p{min-height:0;margin:3px 0 0;font-size:10px;line-height:1.4}.orbitFocusCard>button{margin-top:5px;min-height:32px}
+ .heroProductLabel{font-size:7px;letter-spacing:.13em}.labelPhone{left:44%;bottom:32%}.labelWatch,.labelBuds{display:none}
+ .heroOrbit.hasOrbitFocus .orbitProduct{opacity:.62}.heroOrbit.hasOrbitFocus .orbitProduct[aria-pressed="true"],.heroOrbit .orbitProduct:focus-visible{opacity:1;scale:1.08}
+ .aboutHeroMobileCta{display:inline-flex;position:relative;z-index:2;align-self:flex-start;align-items:center;gap:12px;margin-top:16px;min-height:44px;color:#e6edfa;font-size:13px}
+ .aboutHeroMobileCta span{display:grid;place-items:center;width:30px;height:30px;border:1px solid #ffffff3b;border-radius:50%}
+ .heroScroll{display:none}.aboutSection{padding-inline:clamp(18px,6vw,26px)}.aboutMacro{margin-inline:calc(clamp(18px,6vw,26px)*-1)}.ecosystemStage{overflow:hidden}.responsibility{min-height:0}
+}
+@media(max-width:380px){.aboutHero h1{max-width:10.5ch}.heroOrbit{height:320px}.heroOrbit .heroPhone{left:34%;width:32%;height:52%}.orbitProduct-watch{left:6%;width:18%}.orbitProduct-buds{left:77%;width:17%}.orbitFocusCard{padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){.heroOrbit .heroProduct,.heroOrbit .orbitTrack{animation:none!important;transition:none!important}}
