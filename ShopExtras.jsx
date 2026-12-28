@@ -41,13 +41,20 @@ export function SizeGuide({model,name}){
  </section>
 }
 
+
+const pairIcons={
+ 'Mag Case':<g fill="none" strokeWidth="1.7"><rect x="-7" y="-11" width="14" height="22" rx="4"/><circle cx="0" cy="1" r="4.2"/><circle cx="-3.6" cy="-7.4" r="1.6"/></g>,
+ '65W GaN Charger':<g fill="none" strokeWidth="1.7"><path d="M-4 -11v5M4 -11v5"/><rect x="-8.5" y="-6" width="17" height="15" rx="4.5"/><path d="M1.8 -2.5  -1.8 2h3L-.6 6" strokeLinejoin="round"/></g>,
+ 'Luma Buds Air':<g fill="none" strokeWidth="1.7"><circle cx="-5.5" cy="-4" r="4.6"/><path d="M-3.4 -.6  -2 9.5a2.4 2.4 0 0 0 4.7-.8L1.6 1"/><circle cx="6.8" cy="-6.5" r="3.4" opacity=".55"/></g>
+}
+
 export function Pairing({finishName,light,dark,add,bag=[]}){
  const items=[['Mag Case','Snap-on · matches your finish',49],['65W GaN Charger','Two USB-C · foldable prongs',39],['Luma Buds Air','Open fit · 30 h with case',129]]
  const added=bag.map(i=>i.name)
  return <div className="sx sxPair">
   <h3>Pairs well with {finishName}.</h3>
   {items.map(([name,detail,price])=><div className="sxPairRow" key={name}>
-   <i style={{background:light}}/><div><b>{name}</b><small>{detail}</small></div><span>${price}</span>
+   <i style={{background:light}}><svg viewBox="-14 -14 28 28" aria-hidden="true" stroke={dark}>{pairIcons[name]}</svg></i><div><b>{name}</b><small>{detail}</small></div><span>${price}</span>
    <button disabled={added.includes(name)} onClick={()=>add({name,detail:detail+' · '+finishName,price,light,dark,category:name==='Luma Buds Air'?'Earphones':'Accessories',index:name==='65W GaN Charger'?1:0})}>{added.includes(name)?'In bag ✓':'Add'}</button>
   </div>)}
  </div>

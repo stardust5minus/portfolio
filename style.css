@@ -571,3 +571,5 @@ button.sxPick{width:auto}
 .sxBack{background:none;border:0;color:#86868b;cursor:pointer;padding:16px 0 0;font-size:14px}
 .sxBack:hover{color:#f5f5f7}
 .sxWhy{color:#a1a1a6;margin:-6px 0 20px}
+.sxPairRow i{display:grid;place-items:center;overflow:hidden}
+.sxPairRow i svg{width:26px;height:26px}
