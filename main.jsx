@@ -277,7 +277,7 @@ function Store({close}){
       <button className="buy" disabled={stockKind==='out'} onClick={addPhone}>{stockKind==='out'?'Sold out':'Add to bag　·　$'+price}</button>
       <Financing amount={price}/>
       <TradeIn credit={credit} setCredit={setCredit}/>
-      <Pairing finishName={finishes[color][0]} light={finishes[color][1]} add={item=>update(c=>[...c,item])}/>
+      <Pairing finishName={finishes[color][0]} light={finishes[color][1]} dark={finishes[color][2]} add={item=>update(c=>[...c,item])}/>
      </div></div>
     <ShopTabs models={phoneModels} current={model} pick={pickModel} model={model} name={phone.name}/>
     </>:

@@ -9,11 +9,12 @@ export const phoneSpecs=[
 const rows=[['From','base',v=>'$'+v],['Display','display'],['Camera','camera'],['Battery','battery'],['Weight','weight'],['Chip','chip']]
 
 export function Compare({models,current,pick}){
- const [sel,setSel]=React.useState([0,1])
- const toggle=n=>setSel(s=>s.includes(n)?s.filter(x=>x!==n):[...s.slice(-2),n])
+ const [sel,setSel]=React.useState(()=>[current,current===0?1:0])
+ const toggle=n=>setSel(s=>s.includes(n)?s.filter(x=>x!==n):s.length<3?[...s,n]:s)
  return <section className="sx sxCompare">
   <h3>Compare. <span>Pick up to three.</span></h3>
-  <div className="sxChips">{models.map((m,n)=><button key={m.name} aria-pressed={sel.includes(n)} onClick={()=>toggle(n)}>{m.name}</button>)}</div>
+  <div className="sxChips">{models.map((m,n)=><button key={m.name} disabled={sel.length===3&&!sel.includes(n)} aria-pressed={sel.includes(n)} onClick={()=>toggle(n)}>{m.name}</button>)}</div>
+  <p className="compareStatus" role="status">{sel.length<2?"Select at least two models to compare.":sel.length===3?"Three selected. Remove one to compare another.":""}</p>
   {sel.length>1&&<div className="sxTable" style={{'--cols':sel.length}}>
    <div className="sxRow sxHead"><span/>{sel.map(n=><b key={n}>{models[n].name}</b>)}</div>
    {rows.map(([label,key,fmt])=>{
@@ -31,23 +32,23 @@ export function SizeGuide({model,name}){
  const [card,setCard]=React.useState(true)
  const [h,w]=phoneSpecs[model].mm
  return <section className="sx sxSize">
-  <h3>See it in your hand. <span>True size, roughly — screens vary.</span></h3>
-  <div className="sxSizeStage">
-   <div className="sxOutline" style={{width:w+'mm',height:h+'mm'}}><small>{name}<br/>{h} × {w} mm</small></div>
+  <h3>See it in your hand. <span>Compare proportions with a credit card.</span></h3>
+  <div className="sxSizeStage" style={{'--phone-mm':w,'--total-mm':w+85.6}}>
+   <div className="sxOutline" style={{aspectRatio:w+'/'+h}}><small>{name}<br/>{h} × {w} mm</small></div>
    {card&&<div className="sxCard"><small>Credit card<br/>85.6 × 54 mm</small></div>}
   </div>
   <button className="sxToggle" aria-pressed={card} onClick={()=>setCard(!card)}>{card?'Hide':'Show'} credit card for scale</button>
  </section>
 }
 
-export function Pairing({finishName,light,add}){
+export function Pairing({finishName,light,dark,add}){
  const items=[['Mag Case','Snap-on · matches your finish',49],['65W GaN Charger','Two USB-C · foldable prongs',39],['Luma Buds Air','Open fit · 30 h with case',129]]
  const [added,setAdded]=React.useState([])
  return <div className="sx sxPair">
   <h3>Pairs well with {finishName}.</h3>
   {items.map(([name,detail,price])=><div className="sxPairRow" key={name}>
    <i style={{background:light}}/><div><b>{name}</b><small>{detail}</small></div><span>${price}</span>
-   <button disabled={added.includes(name)} onClick={()=>{setAdded([...added,name]);add({name,detail:detail+' · '+finishName,price})}}>{added.includes(name)?'Added ✓':'Add'}</button>
+   <button disabled={added.includes(name)} onClick={()=>{setAdded([...added,name]);add({name,detail:detail+' · '+finishName,price,light,dark,category:name==='Luma Buds Air'?'Earphones':'Accessories',index:name==='65W GaN Charger'?1:0})}}>{added.includes(name)?'Added ✓':'Add'}</button>
   </div>)}
  </div>
 }
@@ -123,7 +124,7 @@ export function UnboxingTracking({items,close}){
 
 export function ShopTabs({models,current,pick,model,name}){
  const [tab,setTab]=React.useState('compare')
- const tabs=[['quiz','Find yours'],['compare','Compare'],['size','True size']]
+ const tabs=[['quiz','Find yours'],['compare','Compare'],['size','Size guide']]
  return <section className="sx sxTabs">
   <div className="sxTabBar" role="tablist">{tabs.map(([id,label])=>
    <button key={id} role="tab" aria-selected={tab===id} onClick={()=>setTab(id)}>{label}</button>)}</div>

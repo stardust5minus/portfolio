@@ -560,3 +560,11 @@ button.sxPick{width:auto}
 .sxPairRow{border-top:1px solid #ffffff14}
 .sxOutline{border-color:#d6d6da;background:none}
 .sxDone{border-top:0}
+.sxCompare .compareStatus{font-size:14px;color:#bbbcc9;margin:12px 0}
+.compareStatus:empty{display:none}
+.sxChips button:disabled{opacity:.38;cursor:default}
+.sxSizeStage{container-type:inline-size;gap:4%;justify-content:center}
+.sxSizeStage .sxOutline{box-sizing:border-box;width:min(50%,calc(96% * var(--phone-mm) / var(--total-mm)));height:auto;border-radius:12% / 6%}
+.sxSizeStage .sxCard{box-sizing:border-box;width:calc(min(50%,96% * var(--phone-mm) / var(--total-mm)) * 85.6 / var(--phone-mm));height:auto;aspect-ratio:85.6/54;border-radius:5%}
+.sxSizeStage small{white-space:normal}
+@media(max-width:640px){.sxCompare .sxRow{grid-template-columns:55px repeat(var(--cols),minmax(0,1fr));gap:5px}.sxCompare .sxRow>*{font-size:12px;overflow-wrap:anywhere}}

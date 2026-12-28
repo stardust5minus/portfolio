@@ -6,12 +6,12 @@ import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniform
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
 import {useSpin} from './useSpin.jsx'
-import budsUrl from './buds-model.jsx'
-import haloUrl from './halo-model.jsx'
+const budsUrl=()=>import('./buds-model.jsx')
+const haloUrl=()=>import('./halo-model.jsx')
 const sources=new Map()
 function loadAsset(url){
  if(!sources.has(url)){
-  const request=new GLTFLoader().loadAsync(url).catch(err=>{sources.delete(url);throw err})
+  const request=url().then(module=>new GLTFLoader().loadAsync(module.default)).catch(err=>{sources.delete(url);throw err})
   sources.set(url,request)
  }
  return sources.get(url)
