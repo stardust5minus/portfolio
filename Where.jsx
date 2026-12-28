@@ -1,5 +1,6 @@
 import React from "react"
 import './where.css'
+import appIcon from './whereabouts-icon.svg'
 import Phone from './Phone.jsx'
 
 let visionModelPromise
@@ -76,6 +77,8 @@ function mapPrediction(predictions){
 export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
  const [tab,setTab]=React.useState(initialTab||'find')
  const [query,setQuery]=React.useState('')
+ const [expandedRecents,setExpandedRecents]=React.useState(false)
+ const [showInsights,setShowInsights]=React.useState(false)
  const [openId,setOpenId]=React.useState(null)
  const [snapKind,setSnapKind]=React.useState('keys')
  const [snapName,setSnapName]=React.useState('')
@@ -116,6 +119,7 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
  const byLooked=[...items].sort((a,b)=>b.looked-a.looked).slice(0,5)
  const byMoved=[...items].sort((a,b)=>b.moved-a.moved).slice(0,5)
  const placeCounts=Object.entries(items.reduce((m,x)=>{const p=x.place.split(',')[0];m[p]=(m[p]||0)+1;return m},{})).sort((a,b)=>b[1]-a[1]).slice(0,5)
+ const usualPlace=placeCounts[0]
  const maxLooked=Math.max(...byLooked.map(x=>x.looked),1),maxMoved=Math.max(...byMoved.map(x=>x.moved),1),maxPlace=Math.max(...placeCounts.map(x=>x[1]),1)
 
  function look(item){
@@ -150,14 +154,23 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
      <p className="whNote">Opening an item counts as looking for it. That is the number Stats uses.</p>
     </div>
    :tab==='find'?<div>
-     <p className="whKicker">WHEREABOUTS</p>
-     <h3>Where did<br/>I put it?</h3>
+     <p className="whBrand"><img src={appIcon} alt=""/>Whereabouts</p>
+     <h3>Your things.</h3>
      <div className="whSearch"><label htmlFor="wh-search"><span aria-hidden="true">⌕</span><input id="wh-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Try “passport”" aria-label="Search saved items"/></label>{query&&<button className="whClear" type="button" onClick={()=>setQuery('')} aria-label="Clear search">×</button>}</div>
-     <p className="whCount" role="status">{query?results.length+' of '+items.length+' items match':'Recently put down'}</p>
-     <div className="whList">{results.map(x=><button key={x.id} className="whRow" onClick={()=>look(x)}>
+     {!query&&usualPlace&&<button className={'whInsight'+(showInsights?' expanded':'')} onClick={()=>setShowInsights(v=>!v)} aria-expanded={showInsights}>
+      <span className="whInsightIcon" aria-hidden="true">⌖</span><span className="whInsightCopy"><small>LOCATION MEMORY</small><b>Most things are near {usualPlace[0].toLowerCase()}.</b>{showInsights&&<em>{usualPlace[1]} saved items are usually here. Tap an item below to check its last recorded spot.</em>}</span><i>{showInsights?'−':'+'}</i>
+      <span className="whInsightFill" style={{'--fill':Math.round(usualPlace[1]/Math.max(items.length,1)*100)+'%'}}/>
+     </button>}
+     {!query && results.length > 0 && <button className="whLatest" onClick={()=>look(results[0])}>
+       <ItemVisual item={results[0]}/>
+       <span><small>Last put down</small><strong>{results[0].name}</strong><em>{results[0].place}</em></span>
+     </button>}
+     <p className="whCount" role="status">{query?results.length+' of '+items.length+' items match':results.length>1?'More saved items':''}</p>
+     <div className={'whList'+(expandedRecents?' expanded':'')}>{(query?results:(expandedRecents?results.slice(1):results.slice(1,5))).map(x=><button key={x.id} className="whRow" onClick={()=>look(x)}>
        <span className="whThumb"><ItemVisual item={x} label=""/></span>
        <span className="whRowText"><b>{x.name}</b><small>{x.place}</small><small>{x.when}</small></span>
        <span className="whChev" aria-hidden="true">›</span></button>)}
+      {!query&&results.length>5&&<button className="whShowMore" onClick={()=>setExpandedRecents(v=>!v)}>{expandedRecents?'Show less':`Show all ${results.length-1} items`}<span>{expandedRecents?'↑':'↓'}</span></button>}
       {!results.length&&<div className="whEmpty"><p>{query?<>Nothing saved under “{query}”. Snap it next time you put it down, and it will be here.</>:"Nothing saved yet. Snap an item when you put it down, and it will be here."}</p><button type="button" onClick={()=>setTab('snap')}>Go to Snap <span aria-hidden="true">↗</span></button></div>}
      </div>
     </div>
