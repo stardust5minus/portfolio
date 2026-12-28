@@ -469,7 +469,7 @@ function LumaFlipBook({finish,setFinish}){
   <div className="lumaBookSpine" aria-hidden="true"/>
   <div className="lumaBookSheet lumaBookFilm"><FilmPreview src={lumaFilm} poster={undefined} label="Luma One product film" className="lumaPromo" active={!productSide}/></div>
   <div className="lumaBookSheet lumaBookProduct"><div className="lumaBookProductInner"><span className="lumaBookLabel">LUMA ONE / PRODUCT VIEW</span><Device id={finish} interactive/><div className="lumaBookFinishes" role="group" aria-label="Phone finish">{finishes.map(([name,light],i)=><button key={name} aria-label={name} aria-pressed={finish===i} style={{'--finish':light}} onClick={()=>setFinish(i)}/>)}</div><b>{finishes[finish][0]}</b><small>Drag to turn the phone</small></div></div>
-  <button className="lumaBookTurn" onClick={()=>setProductSide(v=>!v)}>{productSide?'Back to film':'Turn to product'} <span aria-hidden="true">{productSide?'↶':'↗'}</span></button>
+  <div className="lumaBookTabs" role="group" aria-label="Luma showcase pages"><button type="button" aria-pressed={!productSide} onClick={()=>setProductSide(false)}>Film</button><button type="button" aria-pressed={productSide} onClick={()=>setProductSide(true)}>Phone</button></div>
  </div>
 }
 function Skills(){
