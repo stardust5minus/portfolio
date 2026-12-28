@@ -250,7 +250,7 @@ export default function Phone(){
      </div>}
 
      {screen==='app'&&<div className={'phAppHost'+(opening?' opening':'')} data-zone="edge" onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
-      {app==='where'&&<WhereApp items={items} setItems={setItems} backRef={backRef}
+      {app==='where'&&<WhereApp items={items} setItems={setItems} backRef={backRef} initialTab="find"
         onSaved={(name,place)=>setIsland('✓ Saved · '+name+' · '+place)}/>}
       {app==='photos'&&<PhotosApp items={items}/>}
       {app==='clock'&&<ClockApp/>}

@@ -439,3 +439,67 @@
 .phWrap .whList.expanded .whRow { animation: whAccordionIn .28s both; }
 @keyframes whAccordionIn { from { opacity: .35; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
 @media(prefers-reduced-motion:reduce) { .phWrap .whInsightFill,.phWrap .whShowMore span { transition:none; } .phWrap .whList.expanded .whRow { animation:none; } }
+
+/* Quiet, native-feeling Whereabouts home screen */
+.phWrap .whApp .whScreen { background: #111315; padding: 25px 20px 14px; }
+.phWrap .whApp .whBrand { margin: 0 0 14px; color: #e8e8e3; font: 600 13px/1.2 system-ui,sans-serif; letter-spacing: 0; }
+.phWrap .whApp .whBrand img { width: 25px; height: 25px; border-radius: 8px; }
+.phWrap .whApp .whScreen h3 { margin: 0 0 21px; color: #f5f5f2; font: 600 31px/1.08 system-ui,sans-serif; letter-spacing: -.045em; }
+.phWrap .whApp .whSearch { min-height: 46px; padding: 0 13px; border: 0; border-radius: 14px; background: #242629; }
+.phWrap .whApp .whSearch label > span { color: #a9aaad; }
+.phWrap .whApp .whSearch input { font-size: 14px; }
+.phWrap .whApp .whSearch input::placeholder { color: #96979a; }
+.phWrap .whApp .whInsight { min-height: 44px; margin-top: 12px; padding: 8px 10px; border: 0; border-radius: 12px; background: #1e2022; }
+.phWrap .whApp .whInsightIcon { width: 25px; height: 25px; color: #d8d9d4; background: #ffffff0d; }
+.phWrap .whApp .whInsightCopy small { color: #a9aaad; }
+.phWrap .whApp .whInsightCopy b { color: #ededeb; }
+.phWrap .whApp .whInsightFill { background: #d8d9d4; opacity: .75; }
+.phWrap .whApp .whLatest { min-height: 92px; margin-top: 15px; padding: 0; gap: 12px; border: 0; border-radius: 0; border-bottom: 1px solid #ffffff1a; background: transparent; color: #f2f2ef; }
+.phWrap .whApp .whLatest > :is(svg,img) { width: 72px; height: 72px; min-height: 72px; border-radius: 12px; }
+.phWrap .whApp .whLatest > span { gap: 4px; }
+.phWrap .whApp .whLatest small { color: #a9aaad; font-size: 10px; }
+.phWrap .whApp .whLatest strong { color: #f3f3ef; font: 600 17px/1.18 system-ui,sans-serif; }
+.phWrap .whApp .whLatest em { color: #bfc0bd; font-size: 12px; }
+.phWrap .whApp .whCount { margin-top: 15px; color: #a9aaad; font-size: 12px; }
+.phWrap .whApp .whRow { min-height: 62px; padding: 8px 0; }
+.phWrap .whApp .whThumb { width: 44px; height: 44px; flex-basis: 44px; border-radius: 10px; }
+.phWrap .whApp .whRowText b { color: #f0f0ed; font-size: 14px; font-weight: 550; }
+.phWrap .whApp .whRowText small { color: #aaabae; }
+.phWrap .whApp .whChev { color: #8e9092; }
+.phWrap .whApp .whShowMore { color: #d8d9d4; }
+.phWrap .whApp .whTabs { background: #171819; }
+.phWrap .whApp .whTabs button[aria-pressed=true] { color: #f2f2ef; }
+.phWrap .whApp .whTabs button[aria-pressed=true]::after { display: none; }
+.phWrap .whApp :is(.whPrimary,.whShutter) { background-color: #f2f2ef; color: #151617; }
+@media(prefers-reduced-motion:reduce) { .phWrap .whInsightFill { transition:none; } }
+
+/* Native mobile rhythm for the Whereabouts screen */
+.phWrap .whApp .whScreen { padding: 27px 20px 18px; background: #101211; }
+.phWrap .whApp .whBrand { margin: 0 0 24px; font-size: 14px; font-weight: 600; color: #efefe9; }
+.phWrap .whApp .whBrand img { width: 27px; height: 27px; border-radius: 9px; }
+.phWrap .whApp .whScreen h3 { margin: 0 0 22px; font-size: 32px; font-weight: 600; letter-spacing: -.045em; }
+.phWrap .whApp .whSearch { height: 49px; box-sizing: border-box; margin-bottom: 18px; padding: 0 14px; border: 0; border-radius: 15px; background: #242625; }
+.phWrap .whApp .whSearch input { font-size: 15px; }
+.phWrap .whApp .whInsight { min-height: 57px; margin: 0 0 19px; padding: 10px 12px; border: 1px solid #ffffff0c; border-radius: 15px; background: #1b1e1c; }
+.phWrap .whApp .whInsightCopy { gap: 4px; }
+.phWrap .whApp .whInsightCopy small { font-size: 9px; }
+.phWrap .whApp .whInsightCopy b { font-size: 12px; }
+.phWrap .whApp .whLatest { display: grid; grid-template-columns: 74px minmax(0,1fr) 20px; min-height: 92px; box-sizing: border-box; margin: 0; padding: 10px 0; gap: 13px; border: 0; border-top: 1px solid #ffffff15; border-bottom: 1px solid #ffffff15; background: transparent; }
+.phWrap .whApp .whLatest > :is(svg,img) { width: 72px; height: 72px; min-height: 72px; border-radius: 12px; }
+.phWrap .whApp .whLatest > span { align-content: center; gap: 4px; padding: 0; }
+.phWrap .whApp .whLatest small { font-size: 11px; }
+.phWrap .whApp .whLatest strong { font-size: 17px; }
+.phWrap .whApp .whLatest em { font-size: 12px; }
+.phWrap .whApp .whLatest::after { content: '›'; align-self: center; color: #929593; font-size: 23px; }
+.phWrap .whApp .whCount { margin: 20px 0 5px; font-size: 13px; font-weight: 550; color: #efefe9; }
+.phWrap .whApp .whRow { min-height: 70px; gap: 12px; padding: 10px 0; border-bottom-color: #ffffff12; }
+.phWrap .whApp .whThumb { width: 50px; height: 50px; flex-basis: 50px; border-radius: 13px; }
+.phWrap .whApp .whRowText { gap: 3px; }
+.phWrap .whApp .whRowText b { font-size: 15px; }
+.phWrap .whApp .whRowText small { font-size: 11px; }
+.phWrap .whApp .whTabs { min-height: 65px; flex: 0 0 auto; padding: 9px 13px 23px; background: #171918; }
+.phWrap .whApp .whTabs button { min-height: 38px; font-size: 11px; }
+.phWrap .whApp .whTabs button > span { font-size: 19px; }
+.phWrap .whApp .whTabs button[aria-pressed=true] { color: #f5f5f1; }
+.phWrap .whApp .whTabs button[aria-pressed=true] > span { color: #d6e4c8; }
+@media (max-height: 760px) { .phWrap .whApp .whScreen { padding-top: 20px; } .phWrap .whApp .whBrand { margin-bottom: 17px; } .phWrap .whApp .whScreen h3 { margin-bottom: 17px; } .phWrap .whApp .whInsight { margin-bottom: 13px; } .phWrap .whApp .whRow { min-height: 62px; } }

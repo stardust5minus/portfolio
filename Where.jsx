@@ -154,23 +154,16 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
      <p className="whNote">Opening an item counts as looking for it. That is the number Stats uses.</p>
     </div>
    :tab==='find'?<div>
-     <p className="whBrand"><img src={appIcon} alt=""/>Whereabouts</p>
-     <h3>Your things.</h3>
+     <p className="whBrand"><img src={appIcon} alt=""/>Whereabouts <small>YOUR EVERYDAY MEMORY</small></p>
+     <h3>Find</h3>
      <div className="whSearch"><label htmlFor="wh-search"><span aria-hidden="true">⌕</span><input id="wh-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Try “passport”" aria-label="Search saved items"/></label>{query&&<button className="whClear" type="button" onClick={()=>setQuery('')} aria-label="Clear search">×</button>}</div>
-     {!query&&usualPlace&&<button className={'whInsight'+(showInsights?' expanded':'')} onClick={()=>setShowInsights(v=>!v)} aria-expanded={showInsights}>
-      <span className="whInsightIcon" aria-hidden="true">⌖</span><span className="whInsightCopy"><small>LOCATION MEMORY</small><b>Most things are near {usualPlace[0].toLowerCase()}.</b>{showInsights&&<em>{usualPlace[1]} saved items are usually here. Tap an item below to check its last recorded spot.</em>}</span><i>{showInsights?'−':'+'}</i>
-      <span className="whInsightFill" style={{'--fill':Math.round(usualPlace[1]/Math.max(items.length,1)*100)+'%'}}/>
-     </button>}
-     {!query && results.length > 0 && <button className="whLatest" onClick={()=>look(results[0])}>
-       <ItemVisual item={results[0]}/>
-       <span><small>Last put down</small><strong>{results[0].name}</strong><em>{results[0].place}</em></span>
-     </button>}
+     <div className="whFilterChips">{[['all','All'],['recent','Recent'],['frequent','Often misplaced']].map(([id,label])=><button key={id} aria-pressed={id==='all'&&!query} onClick={()=>setQuery('')}>{label}</button>)}</div>
      <p className="whCount" role="status">{query?results.length+' of '+items.length+' items match':results.length>1?'More saved items':''}</p>
-     <div className={'whList'+(expandedRecents?' expanded':'')}>{(query?results:(expandedRecents?results.slice(1):results.slice(1,5))).map(x=><button key={x.id} className="whRow" onClick={()=>look(x)}>
+     <div className={'whList'+(expandedRecents?' expanded':'')}>{(query?results:(expandedRecents?results:results.slice(0,6))).map(x=><button key={x.id} className="whRow" onClick={()=>look(x)}>
        <span className="whThumb"><ItemVisual item={x} label=""/></span>
        <span className="whRowText"><b>{x.name}</b><small>{x.place}</small><small>{x.when}</small></span>
        <span className="whChev" aria-hidden="true">›</span></button>)}
-      {!query&&results.length>5&&<button className="whShowMore" onClick={()=>setExpandedRecents(v=>!v)}>{expandedRecents?'Show less':`Show all ${results.length-1} items`}<span>{expandedRecents?'↑':'↓'}</span></button>}
+      {!query&&results.length>6&&<button className="whShowMore" onClick={()=>setExpandedRecents(v=>!v)}>{expandedRecents?'Show less':`Show all ${results.length} items`}<span>{expandedRecents?'↑':'↓'}</span></button>}
       {!results.length&&<div className="whEmpty"><p>{query?<>Nothing saved under “{query}”. Snap it next time you put it down, and it will be here.</>:"Nothing saved yet. Snap an item when you put it down, and it will be here."}</p><button type="button" onClick={()=>setTab('snap')}>Go to Snap <span aria-hidden="true">↗</span></button></div>}
      </div>
     </div>
@@ -201,7 +194,7 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
      <div className="whTimeline">{[...items].sort((a,b)=>a.days-b.days).map(x=><button key={x.id} className="whTimeRow" onClick={()=>look(x)}>
        <span className="whDot" aria-hidden="true"/><span className="whRowText"><b>{x.name}</b><small>{x.place}</small></span><small className="whTimeWhen">{x.when}</small></button>)}</div>
     </div>
-   :<div>
+   :tab==='stats'?<div>
      <p className="whKicker">STATS</p><h3>What you<br/>keep losing.</h3>
      <p className="whFieldLabel">Most looked for</p>
      {byLooked.map(x=><div className="whBar" key={x.id}><span>{x.name}</span><i><em style={{width:(x.looked/maxLooked*100)+'%'}}/></i><b>{x.looked}×</b></div>)}
@@ -210,11 +203,16 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
      <p className="whFieldLabel">Places that hold the most</p>
      {placeCounts.map(([p,n])=><div className="whBar" key={p}><span>{p}</span><i><em style={{width:(n/maxPlace*100)+'%'}}/></i><b>{n}</b></div>)}
      <p className="whNote">Counts start from the demo data above. Opening an item adds one “looked for”; snapping it again adds one “moved” — try it and watch the bars change.</p>
+    </div>:<div className="whSettings">
+     <p className="whKicker">SETTINGS</p><h3>Your memory,<br/>your way.</h3>
+     <div className="whSettingRow"><span><b>Keep photos on this device</b><small>Saved images stay in this browser.</small></span><i>ON</i></div>
+     <div className="whSettingRow"><span><b>Haptic feedback</b><small>Short taps confirm your actions.</small></span><i>ON</i></div>
+     <p className="whNote">Whereabouts is a local concept prototype. It does not sync between devices.</p>
     </div>}
    {toast&&<div className="whToast" role="status"><span aria-hidden="true">✓</span>{toast}</div>}
   </div>
   <nav className="whTabs" aria-label="App sections">
-   {[['find','⌕','Find'],['snap','◎','Snap'],['timeline','≡','Timeline'],['stats','▦','Stats']].map(([id,icon,label])=>
+   {[['find','⌕','Find'],['snap','◎','Snap'],['stats','▥','Stats'],['settings','⚙','Settings']].map(([id,icon,label])=>
     <button key={id} aria-pressed={tab===id&&!open} onClick={()=>{if(tab!==id||open)pulse(7);setTab(id);setOpenId(null)}}><span aria-hidden="true">{icon}</span>{label}</button>)}
   </nav>
  </div>
@@ -242,8 +240,22 @@ export default function WhereStudy(){
      <p>Keys, chargers, passports — the things we lose are rarely lost. They are exactly where we left them, three weeks ago, in a drawer we never open. Whereabouts is a memory for objects: one photo when you put something down, one search when you need it back.</p>
     <p className="disclaimer">Concept prototype · Device photo picker · Demo records stay in this browser</p>
     </div>
-    <div id="app"><Phone/></div>
+   <div id="app"><Phone/></div>
    </div>
+   <section className="whFeatureIntro" aria-labelledby="wh-features-title">
+    <div className="whFeatureHeader"><span>ONE SMALL MEMORY</span><h2 id="wh-features-title">Everything has<br/>a place to come back to.</h2><p>Save the moment you set something down. Find it again by name, place, or the date you remember.</p></div>
+    <div className="whFeatureGrid">
+     <article className="whFeatureCard whFeatureFind"><span>01 / FIND</span><h3>Search the thing.<br/>See where it is.</h3><p>Search by item or place, then open its saved location and last-seen time.</p><div className="whFeatureSearch">⌕ &nbsp; passport <i>Desk drawer</i></div></article>
+     <article className="whFeatureCard whFeatureSnap"><span>02 / SNAP</span><h3>A photo keeps<br/>the useful detail.</h3><p>Choose or take a photo, add a place, and save it on this device. Image recognition offers an editable suggestion.</p><div className="whFeatureFrame"><Scene kind="keys" hue="#3b4037" label="Illustrated keys preview"/><i>✓</i></div></article>
+     <article className="whFeatureCard whFeatureDetail"><span>03 / ITEM DETAIL</span><h3>Remember the<br/>exact spot.</h3><p>Review the last saved place, when you put it there, and how often it has moved.</p><div className="whFeaturePlace"><small>LAST SAVED PLACE</small><b>Entryway bowl</b><em>Put down yesterday · 6:42 PM</em></div></article>
+     <article className="whFeatureCard whFeatureStats"><span>04 / STATS</span><h3>Notice what<br/>keeps moving.</h3><p>See the items you look for most, the ones you move, and the places holding the most.</p><div className="whFeatureBars"><i style={{'--w':'84%'}}/><i style={{'--w':'62%'}}/><i style={{'--w':'43%'}}/></div></article>
+    </div>
+    <p className="whFeatureFootnote">Concept prototype · Recognition and records run in this browser · No real account or cloud sync</p>
+   </section>
+   <section className="whFilm" aria-label="Whereabouts product preview">
+    <div className="whFilmHeading"><span>WHEREABOUTS / IN MOTION</span><h2>A little less looking.<br/>A little more living.</h2></div>
+    <div className="whFilmStage"><div className="whFilmPhone"><div className="whFilmScreen"><div className="whFilmStatus">9:41 <i>●●● ▰</i></div><div className="whFilmShot shotFind"><small>WHEREABOUTS</small><b>Find</b><div className="whFilmSearch">⌕ &nbsp; passport</div><div className="whFilmRow"><i>▱</i><span><b>Keys</b><small>Entryway bowl · Just now</small></span></div><div className="whFilmRow"><i>◉</i><span><b>Glasses</b><small>Bedside table · Yesterday</small></span></div></div><div className="whFilmShot shotSnap"><small>02 / SNAP</small><b>Put it down.<br/>Keep the place.</b><div className="whFilmCamera"><Scene kind="keys" hue="#3b4037" label="Keys in the camera preview"/><i/></div><span>Saved · Entryway bowl</span></div><div className="whFilmShot shotStats"><small>04 / STATS</small><b>Patterns,<br/>remembered.</b><div className="whFilmBars"><i/><i/><i/></div><span>Keys are looked for most.</span></div><div className="whFilmNav"><i>⌕</i><i>◎</i><i>▥</i><i>⚙</i></div></div></div><p>FIND&nbsp; → &nbsp;SNAP&nbsp; → &nbsp;REMEMBER</p></div>
+   </section>
    <div className="chapter"><div className="label">01　 /　 THE PROBLEM</div><div>
     <h2>Finding is easy. Remembering to record is not.</h2>
     <p>Bluetooth trackers ask you to tag everything in advance. Notes apps ask you to type. Photo libraries bury the one useful picture under ten thousand others. Each solution fails at the same moment: the two seconds when you put something down and walk away.</p>
