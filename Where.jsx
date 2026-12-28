@@ -105,6 +105,8 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
  const [expiry,setExpiry]=React.useState('')
  const [expiryDate,setExpiryDate]=React.useState('')
  const [haptics,setHaptics]=React.useState(()=>{try{return localStorage.getItem('whereabouts.haptics.v1')!=='off'}catch{return true}})
+ const screenRef=React.useRef(null)
+ React.useLayoutEffect(()=>{if(screenRef.current)screenRef.current.scrollTop=0},[tab,openId])
  const photoInput=React.useRef(null)
  const photoPreview=React.useRef(null)
  const voiceRecognition=React.useRef(null)
@@ -195,7 +197,7 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
  function resnap(item){setSnapKind(item.kind);setSnapName(item.name);setOpenId(null);setSaved(null);setTab('snap')}
 
  return <div className="whApp" aria-label="Whereabouts app prototype">
-  <div className="whScreen" onTouchStart={e=>{touchStart.current=e.target.closest('button,input')?null:[e.touches[0].clientX,e.touches[0].clientY]}} onTouchEnd={e=>{if(!touchStart.current)return;const dx=e.changedTouches[0].clientX-touchStart.current[0],dy=e.changedTouches[0].clientY-touchStart.current[1];touchStart.current=null;if(Math.abs(dx)>72&&Math.abs(dy)<56){const order=['find','snap','timeline','stats'],index=order.indexOf(tab),next=order[Math.max(0,Math.min(order.length-1,index+(dx<0?1:-1)))];if(next!==tab){pulse(7);setTab(next);setOpenId(null)}}}}>
+  <div ref={screenRef} className="whScreen" onTouchStart={e=>{touchStart.current=e.target.closest('button,input')?null:[e.touches[0].clientX,e.touches[0].clientY]}} onTouchEnd={e=>{if(!touchStart.current)return;const dx=e.changedTouches[0].clientX-touchStart.current[0],dy=e.changedTouches[0].clientY-touchStart.current[1];touchStart.current=null;if(Math.abs(dx)>72&&Math.abs(dy)<56){const order=['find','snap','timeline','stats','settings'],index=order.indexOf(tab),next=order[Math.max(0,Math.min(order.length-1,index+(dx<0?1:-1)))];if(next!==tab){pulse(7);setTab(next);setOpenId(null)}}}}>
    {open?<div className="whDetail">
      <button className="whBack" onClick={()=>setOpenId(null)}>← All items</button>
      <ItemVisual item={open} label={open.name+' in '+open.place}/>
@@ -291,7 +293,7 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
   </div>
   <nav className="whTabs" aria-label="App sections">
   {[['find','⌕','Find'],['snap','◎','Snap'],['timeline','◷','Timeline'],['stats','▥','Stats'],['settings','⚙','Settings']].map(([id,icon,label])=>
-    <button key={id} aria-pressed={tab===id&&!open} onClick={()=>{if(tab!==id||open)pulse(7);setTab(id);setOpenId(null)}}><span aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d={{find:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',snap:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',stats:'M4 20v-7h3v7z M11 20V4h3v16z M18 20V9h3v11z',settings:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0'}[id]}/></svg></span>{label}</button>)}
+    <button key={id} aria-pressed={tab===id&&!open} onClick={()=>{if(tab!==id||open)pulse(7);setTab(id);setOpenId(null)}}><span aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d={{find:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',snap:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',timeline:'M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18M12 7v5l3 2',stats:'M4 20v-7h3v7z M11 20V4h3v16z M18 20V9h3v11z',settings:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0'}[id]}/></svg></span>{label}</button>)}
   </nav>
  </div>
 }
@@ -312,7 +314,7 @@ export default function WhereStudy(){
  return <main className="study whStudy">
   <header><a className="jlHome" href="./">✳ Jane Lou</a><nav><a href="./#work">← Selected work</a></nav></header>
   <article>
-   <div className="whHero">
+   <div className="whHero" id="where-story">
     <div><div className="label">WHEREABOUTS　 /　 MOBILE APP CONCEPT</div>
      <h1>Where did<br/>I put it<i>?</i></h1>
      <p>Snap a photo today. Find your passport weeks later, right down to the drawer.</p><div className="jlLinks"><a href="#app">Try the app ↓</a><a href="#film">Watch the film ↓</a></div>

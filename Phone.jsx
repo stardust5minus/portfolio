@@ -1,4 +1,5 @@
 import React from "react"
+import {createPortal} from 'react-dom'
 import './phone.css'
 import appIcon from './whereabouts-icon.svg'
 import {WhereApp,seedItems,ItemVisual} from './Where.jsx'
@@ -137,6 +138,14 @@ function WalletApp(){return <div className="phAppPage"><p className="phKicker">W
  <p className="phNote">Concept cards only — nothing real lives here.</p></div>}
 
 export default function Phone(){
+ const [direct,setDirect]=React.useState(()=>location.hash==='#app'&&matchMedia('(max-width: 760px)').matches)
+ React.useEffect(()=>{
+  const mobile=matchMedia('(max-width: 760px)')
+  const sync=()=>setDirect(mobile.matches&&location.hash==='#app')
+  mobile.addEventListener('change',sync)
+  window.addEventListener('hashchange',sync)
+  return ()=>{mobile.removeEventListener('change',sync);window.removeEventListener('hashchange',sync)}
+ },[])
  const now=useNow(1000)
  const [screen,setScreen]=React.useState(()=>{try{return localStorage.getItem('phone.screen.v1')==='lock'?'lock':'home'}catch{return 'home'}})
  const [app,setApp]=React.useState(()=>{try{return localStorage.getItem('phone.app.v1')||'where'}catch{return 'where'}})
@@ -197,6 +206,10 @@ export default function Phone(){
   ['Whereabouts','Keys have been looked for 14 times this month. A hook by the door?','2h'],
  ]
 
+ if(direct)return createPortal(<div className="phWrap whDirect">
+  <div className="whDirectBar"><a href="#where-story">‹ Case study</a><strong>Whereabouts</strong></div>
+  <div className="phAppHost"><WhereApp items={items} setItems={setItems} initialTab="find"/></div>
+ </div>,document.body)
  return <div className="phWrap">
   <div className="phPhone" role="region" aria-label="Simulated Luma phone running Whereabouts">
    <i className="phSeams" aria-hidden="true"/>

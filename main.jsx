@@ -11,6 +11,7 @@ import productFilm from './whereabouts-film-edit.mp4?url'
 import './motion.css'
 import './type.css'
 import Front from './Front.jsx'
+import './mobile.css'
 import {createRoot} from "react-dom/client"
 
 
