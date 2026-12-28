@@ -4,6 +4,35 @@ import appIcon from './whereabouts-icon.svg'
 import Phone from './Phone.jsx'
 import filmPoster from './film-poster.jsx'
 
+// The film mp4 lives in the repo as base64 text chunks (film-data-0..8.jsx)
+// because the push connector is UTF-8 only and rejects large payloads. Load
+// them lazily when the film section nears the viewport, decode to a Blob URL,
+// and fall back to the local mp4 file if decoding ever fails.
+function FilmVideo(){
+ const ref=React.useRef(null)
+ const [src,setSrc]=React.useState(null)
+ React.useEffect(()=>{
+  let url=null,started=false
+  const load=()=>{
+   if(started)return;started=true
+   Promise.all([0,1,2,3,4,5,6,7,8].map(i=>import(`./film-data-${i}.jsx`))).then(mods=>{
+    const bin=atob(mods.map(m=>m.default).join('')),bytes=new Uint8Array(bin.length)
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)
+    url=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}))
+    setSrc(url)
+   }).catch(()=>setSrc('./whereabouts-film-edit.mp4'))
+  }
+  const el=ref.current
+  if(!el||!('IntersectionObserver' in window)){load();return()=>{if(url)URL.revokeObjectURL(url)}}
+  const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){io.disconnect();load()}},{rootMargin:'600px'})
+  io.observe(el)
+  return()=>{io.disconnect();if(url)URL.revokeObjectURL(url)}
+ },[])
+ return <video ref={ref} className="whFilmVideo" controls playsInline preload="metadata" poster={filmPoster} aria-label="Whereabouts product film" src={src||undefined}>
+  Your browser does not support embedded video.
+ </video>
+}
+
 let visionModelPromise
 function getVisionModel(){
  if(!visionModelPromise){
@@ -255,10 +284,7 @@ export default function WhereStudy(){
    </section>
    <section className="whFilm" aria-label="Whereabouts product film">
     <div className="whFilmHeading"><span>WHEREABOUTS / PRODUCT FILM</span><h2>A little less looking.<br/>A little more living.</h2></div>
-    <video className="whFilmVideo" controls playsInline preload="metadata" poster={filmPoster} aria-label="Whereabouts product film">
-     <source src="./whereabouts-film-edit.mp4" type="video/mp4"/>
-     Your browser does not support embedded video.
-    </video>
+    <FilmVideo/>
     <p className="whFilmCaption">A small memory for the things that make up a day.</p>
     <div className="whFilmHeading whFilmLoopHeading"><span>PRODUCT FLOW / LOOP</span><h3>Find · Snap · Remember</h3></div>
     <div className="whFilmStage"><div className="whFilmPhone"><div className="whFilmScreen"><div className="whFilmStatus">9:41 <i>●●● ▰</i></div><div className="whFilmShot shotFind"><small>WHEREABOUTS</small><b>Find</b><div className="whFilmSearch">⌕ &nbsp; passport</div><div className="whFilmRow"><i>▱</i><span><b>Keys</b><small>Entryway bowl · Just now</small></span></div><div className="whFilmRow"><i>◉</i><span><b>Glasses</b><small>Bedside table · Yesterday</small></span></div></div><div className="whFilmShot shotSnap"><small>02 / SNAP</small><b>Put it down.<br/>Keep the place.</b><div className="whFilmCamera"><Scene kind="keys" hue="#3b4037" label="Keys in the camera preview"/><i/></div><span>Saved · Entryway bowl</span></div><div className="whFilmShot shotStats"><small>04 / STATS</small><b>Patterns,<br/>remembered.</b><div className="whFilmBars"><i/><i/><i/></div><span>Keys are looked for most.</span></div><div className="whFilmNav"><i>⌕</i><i>◎</i><i>▥</i><i>⚙</i></div></div></div><p>FIND&nbsp; → &nbsp;SNAP&nbsp; → &nbsp;REMEMBER</p></div>
