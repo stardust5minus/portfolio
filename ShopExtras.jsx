@@ -10,11 +10,11 @@ const rows=[['From','base',v=>'$'+v],['Display','display'],['Camera','camera'],[
 
 export function Compare({models,current,pick}){
  const [sel,setSel]=React.useState(()=>[current,current===0?1:0])
- const toggle=n=>setSel(s=>s.includes(n)?s.filter(x=>x!==n):s.length<3?[...s,n]:s)
+ const toggle=n=>setSel(s=>s.includes(n)?s.filter(x=>x!==n):s.length<2?[...s,n]:s)
  return <section className="sx sxCompare">
-  <h3>Compare. <span>Pick up to three.</span></h3>
-  <div className="sxChips">{models.map((m,n)=><button key={m.name} disabled={sel.length===3&&!sel.includes(n)} aria-pressed={sel.includes(n)} onClick={()=>toggle(n)}>{m.name}</button>)}</div>
-  <p className="compareStatus" role="status">{sel.length<2?"Select at least two models to compare.":sel.length===3?"Three selected. Remove one to compare another.":""}</p>
+  <h3>Compare. <span>Pick two.</span></h3>
+  <div className="sxChips">{models.map((m,n)=><button key={m.name} disabled={sel.length===2&&!sel.includes(n)} aria-pressed={sel.includes(n)} onClick={()=>toggle(n)}>{m.name}</button>)}</div>
+  <p className="compareStatus" role="status">{sel.length<2?"Select two models to compare.":"Two selected. Remove one to compare another."}</p>
   {sel.length>1&&<div className="sxTable" style={{'--cols':sel.length}}>
    <div className="sxRow sxHead"><span/>{sel.map(n=><b key={n}>{models[n].name}</b>)}</div>
    {rows.map(([label,key,fmt])=>{
