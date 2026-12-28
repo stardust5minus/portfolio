@@ -457,7 +457,7 @@ function FilmPreview(){
    video.pause()
   }
  },[])
- return <video ref={ref} className="jlMovie" muted loop controls playsInline preload="none" aria-label="Whereabouts product film" poster={filmPoster} src={productFilm}/>
+ return <video ref={ref} className="jlMovie" muted controls playsInline preload="none" aria-label="Whereabouts product film" poster={filmPoster} src={productFilm}/>
 }
 function Skills(){
  const skills=[
@@ -606,5 +606,6 @@ function PortfolioMotion(){
  return <><div ref={light} hidden className="jlLight" aria-hidden="true"/><div className="jlProgress" aria-hidden="true"/></>
 }
 createRoot(document.getElementById('root')).render(<><PortfolioMotion/>{route==='luma-about'?<About/>:route==='luma'?<LumaStudy/>:route==='where'?<WhereStudy/>:<App/>}</>)
+
 
 
