@@ -4,34 +4,7 @@ import appIcon from './whereabouts-icon.svg'
 import Phone from './Phone.jsx'
 import filmPoster from './film-poster.jsx'
 
-// The film mp4 lives in the repo as base64 text chunks (film-data-0..8.jsx)
-// because the push connector is UTF-8 only and rejects large payloads. Load
-// them lazily when the film section nears the viewport, decode to a Blob URL,
-// and fall back to the local mp4 file if decoding ever fails.
-function FilmVideo(){
- const ref=React.useRef(null)
- const [src,setSrc]=React.useState(null)
- React.useEffect(()=>{
-  let url=null,started=false
-  const load=()=>{
-   if(started)return;started=true
-   Promise.all([0,1,2,3,4,5,6,7,8].map(i=>import(`./film-data-${i}.jsx`))).then(mods=>{
-    const bin=atob(mods.map(m=>m.default).join('')),bytes=new Uint8Array(bin.length)
-    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)
-    url=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}))
-    setSrc(url)
-   }).catch(()=>setSrc('./whereabouts-film-edit.mp4'))
-  }
-  const el=ref.current
-  if(!el||!('IntersectionObserver' in window)){load();return()=>{if(url)URL.revokeObjectURL(url)}}
-  const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){io.disconnect();load()}},{rootMargin:'600px'})
-  io.observe(el)
-  return()=>{io.disconnect();if(url)URL.revokeObjectURL(url)}
- },[])
- return <video ref={ref} className="whFilmVideo" controls playsInline preload="metadata" poster={filmPoster} aria-label="Whereabouts product film" src={src||undefined}>
-  Your browser does not support embedded video.
- </video>
-}
+import filmUrl from './whereabouts-film-edit.mp4?url'
 
 let visionModelPromise
 function getVisionModel(){
@@ -243,7 +216,7 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
   </div>
   <nav className="whTabs" aria-label="App sections">
    {[['find','⌕','Find'],['snap','◎','Snap'],['stats','▥','Stats'],['settings','⚙','Settings']].map(([id,icon,label])=>
-    <button key={id} aria-pressed={tab===id&&!open} onClick={()=>{if(tab!==id||open)pulse(7);setTab(id);setOpenId(null)}}><span aria-hidden="true">{icon}</span>{label}</button>)}
+    <button key={id} aria-pressed={tab===id&&!open} onClick={()=>{if(tab!==id||open)pulse(7);setTab(id);setOpenId(null)}}><span aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d={{find:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',snap:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',stats:'M4 20v-7h3v7z M11 20V4h3v16z M18 20V9h3v11z',settings:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0'}[id]}/></svg></span>{label}</button>)}
   </nav>
  </div>
 }
@@ -262,51 +235,51 @@ export function WhereCover(){
 export default function WhereStudy(){
  React.useEffect(()=>{document.title="Whereabouts — Case Study · Jane Lou"},[])
  return <main className="study whStudy">
-  <header><b>✳ &nbsp; Jane Lou</b><nav><a href="./#work">← Selected work</a></nav></header>
+  <header><a className="jlHome" href="./">✳ Jane Lou</a><nav><a href="./#work">← Selected work</a></nav></header>
   <article>
    <div className="whHero">
     <div><div className="label">WHEREABOUTS　 /　 MOBILE APP CONCEPT</div>
      <h1>Where did<br/>I put it<i>?</i></h1>
-     <p>Keys, chargers, passports — the things we lose are rarely lost. They are exactly where we left them, three weeks ago, in a drawer we never open. Whereabouts is a memory for objects: one photo when you put something down, one search when you need it back.</p>
-    <p className="disclaimer">Concept prototype · Device photo picker · Demo records stay in this browser</p>
+     <p>Snap a photo today. Find your passport weeks later, right down to the drawer.</p><div className="jlLinks"><a href="#app">Try the app ↓</a><a href="#film">Watch the film ↓</a></div>
+    <p className="disclaimer">Interactive prototype · Photos stay in this browser</p>
     </div>
    <div id="app"><Phone/></div>
    </div>
    <section className="whFeatureIntro" aria-labelledby="wh-features-title">
-    <div className="whFeatureHeader"><span>ONE SMALL MEMORY</span><h2 id="wh-features-title">Everything has<br/>a place to come back to.</h2><p>Save the moment you set something down. Find it again by name, place, or the date you remember.</p></div>
+    <div className="whFeatureHeader"><span>ONE SMALL MEMORY</span><h2 id="wh-features-title">Right where<br/>you left it.</h2><p>Save a photo and a place. Search by either the item or its location.</p></div>
     <div className="whFeatureGrid">
-     <article className="whFeatureCard whFeatureFind"><span>01 / FIND</span><h3>Search the thing.<br/>See where it is.</h3><p>Search by item or place, then open its saved location and last-seen time.</p><div className="whFeatureSearch">⌕ &nbsp; passport <i>Desk drawer</i></div></article>
-     <article className="whFeatureCard whFeatureSnap"><span>02 / SNAP</span><h3>A photo keeps<br/>the useful detail.</h3><p>Choose or take a photo, add a place, and save it on this device. Image recognition offers an editable suggestion.</p><div className="whFeatureFrame"><Scene kind="keys" hue="#3b4037" label="Illustrated keys preview"/><i>✓</i></div></article>
-     <article className="whFeatureCard whFeatureDetail"><span>03 / ITEM DETAIL</span><h3>Remember the<br/>exact spot.</h3><p>Review the last saved place, when you put it there, and how often it has moved.</p><div className="whFeaturePlace"><small>LAST SAVED PLACE</small><b>Entryway bowl</b><em>Put down yesterday · 6:42 PM</em></div></article>
-     <article className="whFeatureCard whFeatureStats"><span>04 / STATS</span><h3>Notice what<br/>keeps moving.</h3><p>See the items you look for most, the ones you move, and the places holding the most.</p><div className="whFeatureBars"><i style={{'--w':'84%'}}/><i style={{'--w':'62%'}}/><i style={{'--w':'43%'}}/></div></article>
+     <article className="whFeatureCard whFeatureFind"><span>01 / FIND</span><h3>Find it<br/>by name.</h3><p>Type “passport” to see where and when you last saved it.</p><div className="whFeatureSearch">⌕ &nbsp; passport <i>Desk drawer</i></div></article>
+     <article className="whFeatureCard whFeatureSnap"><span>02 / SNAP</span><h3>Snap now.<br/>Name it later.</h3><p>Take a photo or choose one. Keep the suggested name or add your own.</p><div className="whFeatureFrame"><Scene kind="keys" hue="#3b4037" label="Illustrated keys preview"/><i>✓</i></div></article>
+     <article className="whFeatureCard whFeatureDetail"><span>03 / ITEM DETAIL</span><h3>Remember the<br/>exact spot.</h3><p>See the last location, the time you saved it and how often it moved.</p><div className="whFeaturePlace"><small>LAST SAVED PLACE</small><b>Entryway bowl</b><em>Put down yesterday · 6:42 PM</em></div></article>
+     <article className="whFeatureCard whFeatureStats"><span>04 / STATS</span><h3>Notice what<br/>keeps moving.</h3><p>See what you look for most and where it tends to land.</p><div className="whFeatureBars"><i style={{'--w':'84%'}}/><i style={{'--w':'62%'}}/><i style={{'--w':'43%'}}/></div></article>
     </div>
-    <p className="whFeatureFootnote">Concept prototype · Recognition and records run in this browser · No real account or cloud sync</p>
+    <p className="whFeatureFootnote">Recognition runs in your browser. No account or cloud sync.</p>
    </section>
-   <section className="whFilm" aria-label="Whereabouts product film">
+   <section id="film" className="whFilm" aria-label="Whereabouts product film">
     <div className="whFilmHeading"><span>WHEREABOUTS / PRODUCT FILM</span><h2>A little less looking.<br/>A little more living.</h2></div>
-    <FilmVideo/>
-    <p className="whFilmCaption">A small memory for the things that make up a day.</p>
+    <video className="whFilmVideo" controls playsInline preload="none" poster={filmPoster} aria-label="Whereabouts product film" src={filmUrl}/>
+    <p className="whFilmCaption">Whereabouts in 30 seconds.</p>
     <div className="whFilmHeading whFilmLoopHeading"><span>PRODUCT FLOW / LOOP</span><h3>Find · Snap · Remember</h3></div>
     <div className="whFilmStage"><div className="whFilmPhone"><div className="whFilmScreen"><div className="whFilmStatus">9:41 <i>●●● ▰</i></div><div className="whFilmShot shotFind"><small>WHEREABOUTS</small><b>Find</b><div className="whFilmSearch">⌕ &nbsp; passport</div><div className="whFilmRow"><i>▱</i><span><b>Keys</b><small>Entryway bowl · Just now</small></span></div><div className="whFilmRow"><i>◉</i><span><b>Glasses</b><small>Bedside table · Yesterday</small></span></div></div><div className="whFilmShot shotSnap"><small>02 / SNAP</small><b>Put it down.<br/>Keep the place.</b><div className="whFilmCamera"><Scene kind="keys" hue="#3b4037" label="Keys in the camera preview"/><i/></div><span>Saved · Entryway bowl</span></div><div className="whFilmShot shotStats"><small>04 / STATS</small><b>Patterns,<br/>remembered.</b><div className="whFilmBars"><i/><i/><i/></div><span>Keys are looked for most.</span></div><div className="whFilmNav"><i>⌕</i><i>◎</i><i>▥</i><i>⚙</i></div></div></div><p>FIND&nbsp; → &nbsp;SNAP&nbsp; → &nbsp;REMEMBER</p></div>
    </section>
    <div className="chapter"><div className="label">01　 /　 THE PROBLEM</div><div>
-    <h2>Finding is easy. Remembering to record is not.</h2>
-    <p>Bluetooth trackers ask you to tag everything in advance. Notes apps ask you to type. Photo libraries bury the one useful picture under ten thousand others. Each solution fails at the same moment: the two seconds when you put something down and walk away.</p>
-    <p>So the design target is that moment. If recording takes longer than putting the thing down, nobody will do it twice.</p>
+    <h2>Two seconds at the door.</h2>
+    <p>You walk in with your hands full. The keys go in a bowl. By the time you think to make a note, you’re already in the kitchen.</p>
+    <p>I designed for that brief pause at the door.</p>
    </div></div>
    <div className="chapter"><div className="label">02　 /　 KEY DECISIONS</div><div>
     <h2>Photo first, words second.</h2>
-    <p><b>One tap to save.</b> Pick a photo or use the illustrated preview, then the shutter saves the image, place, and time together on this device. Naming is optional and can happen later — the picture is the memory, the label is just an index.</p>
-    <p><b>Search like you think.</b> You do not remember “desk drawer, second layer”. You remember “passport”. So search starts from the object, and the answer is a photo of the place, not a pin on a map.</p>
-    <p><b>Honest counts.</b> Stats show what you look for most and what moves most, because that is where a habit — or a hook by the door — actually helps. Opening an item is what counts as looking for it, and the app says so.</p>
-    <p><b>No silent updates.</b> Snap something you already saved and its place updates in the open, counted as a move. Nothing changes behind your back.</p>
+    <p><b>One tap to save.</b> The shutter saves the photo, place and time together. You can add a name later.</p>
+    <p><b>Search like you think.</b> You remember “passport.” The photo reminds you which drawer.</p>
+    <p><b>What counts as a search?</b> Each time you open an item, Stats counts one lookup.</p>
+    <p><b>A change of place.</b> Save the same item somewhere new and you’ll see the move recorded.</p>
    </div></div>
    <div className="chapter"><div className="label">03　 /　 WHAT I’D TEST NEXT</div><div>
     <h2>Would anyone snap twice?</h2>
-    <p>I’d give five people the prototype for a week of real objects and watch the second snap, not the first: does recording survive contact with a busy hallway? I’d also test whether people search by object name or by place, and whether the Stats view changes where they put their keys — or just makes them feel judged.</p>
-    <p>No results yet. This is a concept, and the prototype above is the test instrument, not the evidence.</p>
+    <p>I’d ask five people to try Whereabouts for a week. Do they take a second photo on a busy day? When they need something, do they search by name or place?</p>
+    <p>This study is planned. No results yet.</p>
    </div></div>
   </article>
-  <a className="returnLink" href="./#work">← Back to selected work</a>
+  <nav className="jlNext"><a href="./#work">← Selected work</a><a href="?project=luma">Next project · Luma ↗</a></nav>
  </main>
 }

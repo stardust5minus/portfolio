@@ -1,0 +1,44 @@
+.shopDialog .store .models{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.3vw,20px)}
+.store .models .model-card{isolation:isolate;position:relative;min-width:0;align-content:start;padding:38px 12px 24px;gap:8px;border-radius:24px;background:radial-gradient(ellipse at 50% 24%,color-mix(in srgb,var(--tone) 14%,transparent),transparent 65%),#131418;border:1px solid #ffffff20;transform:none}
+.store .models .model-card[data-selected=true]{border-color:#e9eeffb8;box-shadow:inset 0 0 0 1px #ffffff40,0 14px 45px #0004}
+.store .models .jlPick{position:absolute;inset:0;width:100%;height:100%;z-index:2;background:transparent;border:0;border-radius:inherit}
+.store .models .jlPick:focus-visible,.store .models .wishBtn:focus-visible{outline:3px solid #92dcff;outline-offset:3px}
+.store .models .jlIndex{position:absolute;top:16px;left:16px;display:grid;place-items:center;width:24px;height:24px;font:12px monospace;color:#babcc7}
+.store .models [data-selected=true] .jlIndex{background:#f1f4ff;color:#111521;border-radius:50%;font:bold 14px Arial}
+.store .models .wishBtn{display:grid;place-items:center;padding:0;box-sizing:border-box;top:7px;right:7px;width:44px;height:44px;border:none;background:transparent;fill:transparent;color:#dadce4}
+.store .models .wishBtn:hover{background:#ffffff12}
+.store .models .wishBtn[aria-pressed=true]{fill:currentColor;color:#ff849b}
+.store .models .device{width:min(64%,146px);margin:8px 0 18px;pointer-events:none}
+.store .models .model-card>b{font-size:clamp(17px,1.6vw,22px);letter-spacing:-.04em}
+.store .models .model-card>small{font:13px/1.4 Arial;color:#b8bbc7}
+.store .models .model-card>span{background:none;padding:0;color:#f0f1f6;margin:4px 0 0;font:500 14px Arial}
+.store .modelScrollHint span{margin:0;padding:0;background:none}
+@media(max-width:890px){.shopDialog .store .models{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){
+ .store .models .model-card{padding:38px 6px 16px;border-radius:18px;gap:5px}
+ .store .models .device{width:82px;margin-bottom:8px}
+ .store .models .model-card>b{font-size:16px}
+ .store .models .model-card>small{font-size:12px}
+ .store .models .wishBtn{top:1px;right:1px}
+ .store .models .jlIndex{top:10px;left:10px}
+ .store .modelScrollHint{display:none}
+}
+@keyframes jlHeart{0%{transform:scale(.72)}45%{transform:scale(1.32)}100%{transform:scale(1)}}
+@keyframes jlRead{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes jlLift{from{opacity:.35;translate:0 24px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:no-preference){
+ .store .models .wishBtn[aria-pressed=true] svg{animation:jlHeart .4s ease-out}
+ .store .models .device{transition:transform .48s cubic-bezier(.2,.7,.2,1)}
+ .store .models .model-card[data-lit] .device{transform:perspective(600px) translateY(-6px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.06)}
+ .store .models .model-card[data-selected=true] .device{filter:drop-shadow(0 8px 18px color-mix(in srgb,var(--tone) 20%,transparent))}
+ .gear .lineup>button[data-lit]{background-image:radial-gradient(320px circle at var(--px) var(--py),#bbb5ff20,transparent)}
+ .store .models .model-card:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(185px circle at var(--px) var(--py),#ffffff20,transparent);opacity:0;transition:opacity .32s}
+ .store .models .model-card[data-lit]:before{opacity:1}
+ @supports(animation-timeline:scroll()){
+  .jlProgress{position:fixed;inset:0 0 auto;height:2px;z-index:100;pointer-events:none;transform-origin:left;background:linear-gradient(90deg,#8ce7ff,#bfa6ff,#ffc4de);animation:jlRead linear both;animation-timeline:scroll(root)}
+  .study .chapter>div:last-child,.whStudy .whFeatureCard,.lumaAbout[data-paused=false] .aboutFooter .footerTop{animation:jlLift linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
+ }
+}
+@media(prefers-reduced-motion:reduce){.store .models .model-card,.store .models .device{transition:none}}
+
+.jlLight{position:fixed;z-index:4;pointer-events:none}

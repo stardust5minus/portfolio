@@ -1,0 +1,252 @@
+.portfolioHome>header .portfolioName{font-size:24px;letter-spacing:-.07em}
+.portfolioHome>header nav{display:flex;gap:32px}
+.portfolioHome>header a:hover,.portfolioHome .projectActions :is(a,button):hover{color:#a9a2ff}
+.portfolioHome .projectActions :is(a,button):hover{background:#302a51}
+.jlWords{width:52%;padding:48px 0;animation:jlEntry .85s ease-out both}
+.jlRole{display:flex;align-items:center;gap:12px;color:#cbc7ff;font:12px monospace;text-transform:uppercase;letter-spacing:.1em}
+.jlRole:before{content:'';width:8px;height:8px;background:#a59aff;border-radius:50%;box-shadow:0 0 16px #978aff}
+.jlWords h1{font:500 min(11.2vw,159px)/1 Arial;letter-spacing:-.09em;margin:.16em 0 .19em;white-space:nowrap}
+.jlWords h1 em{font:italic 400 1.04em Georgia;letter-spacing:-.085em;color:#c1baff}
+.jlWords p{margin:0;max-width:37ch;color:#bfc0cb;font:400 clamp(17px,1.5vw,22px)/1.5 Arial;letter-spacing:-.025em}
+.jlWords a{display:inline-flex;align-items:center;gap:28px;font-size:15px;text-decoration:none;border-bottom:1px solid #ffffff70;padding:14px 0;margin-top:30px}
+.jlWords a span{display:inline;background:none;padding:0;color:#c1baff;font-size:21px;transition:transform .3s}
+.jlWords a:hover span{transform:translateY(5px)}
+.portfolioHome .workHeading #work{font:400 clamp(36px,5vw,72px)/1.1 Arial;letter-spacing:-.065em}
+.portfolioHome .workHeading p{font:13px monospace;letter-spacing:.1em}
+.portfolioHome .portfolioProjects{row-gap:74px}
+.portfolioHome .projectMeta{color:#bebaff;letter-spacing:.05em}
+.portfolioHome .foot-line span{background:none;padding:0}
+@keyframes jlEntry{from{opacity:0;transform:translateY(18px)}}
+@media(max-width:760px){
+ .jlWords{width:100%;padding:46px 0 0}
+ .jlWords h1{font-size:21vw}
+ .jlRole{font-size:10px}
+ .jlWords a{margin-top:10px}
+ .portfolioHome .portfolioProjects{grid-template-columns:minmax(0,1fr);row-gap:48px}
+ .portfolioHome .about-grid{grid-template-columns:1fr;gap:22px}
+}
+@media(prefers-reduced-motion:reduce){.jlWords{animation:none}}
+.jlWords a span,.portfolioHome .foot-line span{margin:0}
+
+.stage .jlWords{position:relative;pointer-events:none;opacity:var(--fade,1);translate:0 var(--rise,0);animation-fill-mode:backwards}
+.stage .jlWords a{pointer-events:auto}
+.stage[data-hidden] .jlWords{visibility:hidden}
+.portfolioProjects .project-0>.cover{transform-origin:center top;scale:var(--zoom,1)}
+@media(max-width:760px){
+ .stage .hero{align-items:flex-start;min-height:660px}
+ .portfolioHome .stage{min-height:calc(660px + 31svh)}
+ .portfolioHome .stage:has([data-paused=true]){min-height:0}
+ .stage .jlWords{padding-top:30px}
+ .stage .controls{font-size:10px}
+}
+/* Personal portfolio */
+.portfolioHome .stage{height:128svh;margin-bottom:-31svh}
+.portfolioHome .stage:has([data-paused=true]){height:auto;margin-bottom:0}
+.portfolioHome .stage .controls{animation-delay:.55s}
+.portfolioHome .jlWords{animation:none}
+.portfolioHome .jlWords p{max-width:31ch}
+.portfolioHome .workHeading{padding:clamp(32px,5vw,78px) 0;align-items:center}
+.portfolioHome :is(#work,#about h2) em{font-family:Georgia,serif;font-style:italic;color:#c1baff}
+.portfolioHome .portfolioProjects{grid-template-columns:minmax(0,1fr);gap:clamp(72px,10vw,154px)}
+.portfolioHome .projectCaption h3{font-size:clamp(36px,5vw,70px);letter-spacing:-.065em;margin:12px 0 16px}
+.portfolioHome .projectCaption p{font-size:clamp(16px,1.3vw,19px);line-height:1.56;max-width:48ch;color:#b6b8c7}
+.portfolioHome .projectMeta{font:11px monospace;text-transform:uppercase;letter-spacing:.1em}
+.portfolioHome .projectCaption{padding-top:32px;gap:28px}
+.portfolioHome .projectActions{gap:10px}
+.portfolioHome .projectActions :is(a,button){padding:0 19px;min-height:48px;font-size:14px}
+.portfolioHome .projectActions a{background:#eeecff}
+.portfolioHome .projectActions :is(a,button):hover{background:#c6bfff;color:#10101a}
+.portfolioHome .portfolioProjects .cover{border-radius:clamp(18px,2.3vw,34px)}
+.portfolioHome .project-1 .cover{background:radial-gradient(ellipse at 55% 28%,#638578,#233e35 55%,#10261f)}
+.portfolioHome .project-1 .whCoverPhone{margin-top:0}
+.portfolioHome .project-2 .cover{background:radial-gradient(ellipse at 40% 80%,#514592,#242345 66%,#17182b)}
+.portfolioHome .project-2 .speech{width:87%}
+.portfolioHome #about{margin-top:clamp(80px,11vw,160px);padding-top:clamp(38px,6vw,80px)}
+.portfolioHome #about h2{font-size:clamp(44px,6vw,84px)}
+.portfolioHome .about-grid>p{font-size:clamp(21px,2.2vw,32px);letter-spacing:-.035em;line-height:1.36}
+.portfolioHome .contact{align-self:end}
+.portfolioHome .foot-line span{font:12px monospace;color:#adadbe}
+@media(min-width:901px){
+ .portfolioHome .projectItem:not(.project-0){display:grid;grid-template-columns:1.46fr 1fr;gap:6%;align-items:center}
+ .portfolioHome .projectItem.project-2{grid-template-columns:1fr 1.46fr}
+ .portfolioHome .project-2 .cover{grid-column:2;grid-row:1}
+ .portfolioHome .projectItem:not(.project-0) .cover{height:clamp(410px,39vw,560px)}
+ .portfolioHome .projectItem:not(.project-0) .projectCaption{padding:0}
+ .portfolioHome .project-0 .projectCaption{align-items:center}
+}
+@media(max-width:900px){
+ .portfolioHome .projectCaption{flex-direction:column;align-items:flex-start;padding-top:24px;gap:20px}
+ .portfolioHome .projectItem:not(.project-0) .cover{height:clamp(340px,65vw,450px)}
+ .portfolioHome .projectActions :is(a,button){font-size:13px;padding:0 14px}
+}
+@media(max-height:650px){
+ .portfolioHome .stage{height:auto;min-height:0;margin-bottom:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .portfolioHome .jlWords>*{animation:jlEntry .82s cubic-bezier(.2,.68,.22,1) backwards}
+ .portfolioHome .jlWords h1{animation-delay:.09s}
+ .portfolioHome .jlWords p{animation-delay:.18s}
+ .portfolioHome .jlWords a{animation-delay:.27s}
+ .portfolioHome .reveal{transition:opacity .68s ease,transform .85s cubic-bezier(.2,.72,.24,1)}
+ .portfolioHome .reveal:not(.in){transform:translateY(22px)}
+ .portfolioHome .projectCaption.reveal{transition-delay:.09s}
+ .portfolioHome .reveal:focus-within{opacity:1;transform:none;transition:none}
+ .portfolioHome .projectActions :is(a,button){transition:background .25s,color .25s,translate .3s}
+ .portfolioHome .projectActions :is(a,button):hover{translate:0 -3px}
+ .portfolioHome .projectActions :is(a,button):active{translate:0 0}
+}
+.portfolioHome .stage[data-hidden] canvas{pointer-events:none}
+.portfolioHome .speech :is(.speech-bar,.tiers) span{margin:0}
+.portfolioHome .speech-bar span{background:none;padding:0;color:inherit;font:inherit}
+@media(max-width:520px){
+ .portfolioHome .speech .wave{height:72px}
+ .portfolioHome .speech .tiers div{gap:4px}
+ .portfolioHome .speech .tiers span{padding:4px;font-size:11px}
+ .portfolioHome .speech .tiers b{width:44px;font-size:10px}
+ .portfolioHome .project-2 .speech{width:94%}
+}
+@media(prefers-reduced-motion:reduce){
+ .portfolioHome .stage .jlWords,.portfolioHome .jlWords a span,.portfolioHome .whCoverPhone{animation:none;transition:none}
+ .portfolioHome .projectItem:hover .whCoverPhone{transform:rotate(-4deg)}
+}
+/* Shared case study navigation and reading rhythm */
+main.study{box-sizing:border-box;width:min(90%,1280px);padding-inline:0}
+.study>header .jlHome{font-size:21px;letter-spacing:-.05em;font-weight:600}
+.study>header nav{align-items:center;gap:clamp(14px,2vw,30px)}
+.study>header nav a,.jlNext a,.jlSkip,.jlLinks a{font-size:14px;text-decoration:none;transition:color .2s}
+.study>header a:hover,.jlNext a:hover,.jlSkip:hover{color:#c1baff}
+.jlNext,.jlLinks{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.jlNext{justify-content:space-between;border-top:1px solid #ffffff28;padding:36px 0;margin-top:48px}
+.jlNext a:last-child{font-size:clamp(18px,2.4vw,32px);letter-spacing:-.04em}
+.study .jlLinks{margin:28px 0 18px}
+.study .jlLinks a:first-child,.storyHero .demoLink{display:inline-flex;align-items:center;padding:0 21px;min-height:48px;border-radius:40px;background:#efeffa;color:#101218;font-size:15px}
+.study .jlLinks a:first-child{background:#e6ecd9}
+.jlSkip{display:inline-block;margin:18px}
+.study :is(#app,#film,#interaction-preview){scroll-margin-top:32px}
+.study .storyHero{background:radial-gradient(ellipse 32% 56% at 79% 49%,#43557555,transparent)}
+.study .storyHero p{max-width:40ch;line-height:1.6}
+.study .chapter p{max-width:61ch;line-height:1.72}
+.study .chapter h2,.study .storyHero h1{text-wrap:balance}
+.study .whHero #app:after{display:none}
+.study.whStudy .whHero h1 i,.study.whStudy .whHero .label{color:#c9dfbd}
+.study.whStudy .whFilmVideo{object-fit:contain}
+.phWrap .whApp .whTabs button>span{display:grid;place-items:center;height:22px}
+.shopDialog .store .bar{background:#101115ed;backdrop-filter:blur(22px);border-bottom:1px solid #ffffff20;padding-block:10px}
+.shopDialog .store .bar .cats{align-items:center;gap:5px}
+.shopDialog .store .bar .cats button{min-height:40px;padding-inline:14px;white-space:nowrap;color:#c5c6ce}
+.shopDialog .store .bar .cats button[aria-pressed=true]{background:#eeeff4;color:#121318}
+.shopDialog .store .bar .cats button:after{display:none}
+.shopDialog .store .notice{font-size:11px;letter-spacing:.065em;color:#a1a5b0}
+.lumaAbout .aboutNav a,.lumaAbout .motionToggle{min-height:40px;display:inline-flex;align-items:center}
+.portfolioHome .jlDialog{box-sizing:border-box;width:min(92vw,620px);max-width:none;background:linear-gradient(150deg,#20213b,#10111b 65%);border:1px solid #ffffff26;border-radius:26px;padding:clamp(22px,4vw,42px);max-height:88svh}
+.jlDialog::backdrop{background:#04040bba;backdrop-filter:blur(10px)}
+.jlDialog h2{font-size:clamp(30px,4vw,46px);line-height:1.06;letter-spacing:-.055em;font-weight:500;margin:32px 0 18px}
+.jlDialog p{color:#c8cada;line-height:1.6}
+.jlDialog button{font-size:14px;color:#ddddec}
+.jlReview{margin:26px 0;color:#c8c5ff;font-size:13px}
+.jlTrack{position:relative;margin-bottom:14px}
+.jlTrack .speech{width:100%;padding:0;background:none;box-shadow:none;border:0}
+.jlTrack .speech>:not(.wave){display:none}
+.jlTrack .wave{height:80px;padding:0;border:0}
+.jlTrack>i{position:absolute;inset-block:-4px;width:2px;background:#fff;box-shadow:0 0 12px #fff}
+.jlReview input{width:100%;height:32px;accent-color:#bcb2ff;cursor:ew-resize;margin:0}
+.jlTiming{display:flex;flex-wrap:wrap;justify-content:space-between;color:white;font:12px monospace;gap:8px}
+@media(max-width:960px){
+ .shopDialog .store .bar{flex-wrap:wrap}
+ .shopDialog .store .bar .cats{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:2px}
+}
+@media(max-width:560px){
+ .study>header{height:auto;min-height:68px;flex-wrap:wrap;gap:8px;padding-block:8px}
+ .study>header .jlHome{font-size:17px}
+ .study>header nav a{font-size:12px}
+ .study .storyHero{background:none}
+ .jlSkip{margin-inline:12px;font-size:13px}
+ .jlNext{flex-direction:column-reverse;align-items:start}
+}
+@media(prefers-reduced-motion:no-preference){
+ .jlDialog[open],.study .storyHero>div:first-child{animation:jlEntry .48s cubic-bezier(.2,.72,.24,1) backwards}
+ .shopDialog .store .bar .cats button{transition:background .2s,color .2s}
+}
+.portfolioHome .c0{position:relative;isolation:isolate}
+.portfolioHome .c0:before,.portfolioHome .c0:after{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .6s}
+.portfolioHome .c0:before{background:linear-gradient(125deg,#fffaf3,#f7c8ab)}
+.portfolioHome .c0:after{background:linear-gradient(125deg,#e7e7ee,#858694)}
+.portfolioHome .c0[data-finish="1"]:before,.portfolioHome .c0[data-finish="2"]:after{opacity:1}
+.jlFinishes{display:flex;align-items:center;gap:2px;color:#202233;font-size:14px}
+.jlFinishes output{margin-left:12px}
+.jlFinishes button{width:42px;height:44px;display:grid;place-items:center}
+.jlFinishes button:before{content:"";width:26px;height:26px;border-radius:50%;background:var(--chip);box-shadow:inset 0 1px 4px #0003;outline:1.5px solid transparent;outline-offset:4px;transition:scale .24s}
+.jlFinishes button[aria-pressed=true]:before{outline-color:#151726}
+.jlFinishes button:hover:before{scale:1.09}
+.portfolioHome .jlFinishes button:focus-visible{outline:2px solid #232234}
+.portfolioHome .project-1 .cover{position:relative;background:#08110d}
+.jlMovie{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+
+
+
+.portfolioHome .project-2 .jlReview{width:81%;padding:6%;box-sizing:border-box;border-radius:22px;background:#090a21a6;border:1px solid #d2cfff40;box-shadow:0 30px 58px #09072270}
+.portfolioHome .project-2 .jlTrack .speech{width:100%;padding:0}
+.portfolioHome .project-2 .wave{height:clamp(80px,10vw,160px)}
+.jlSkills{margin-top:clamp(90px,12vw,170px);scroll-margin-top:45px}
+.jlSkills h2{font:400 clamp(40px,5.6vw,78px)/1.07 Arial;letter-spacing:-.065em;margin:0 0 44px}
+.jlSkills em{font-family:Georgia,serif;font-style:italic;color:#c1baff}
+.jlSkills details{border-top:1px solid #ffffff28}
+.jlSkills details:last-child{border-bottom:1px solid #ffffff28}
+.jlSkills summary{display:grid;grid-template-columns:8% 1fr auto 7%;align-items:center;cursor:pointer;list-style:none;padding:clamp(22px,3vw,40px) 0;font-size:clamp(23px,3.1vw,44px);letter-spacing:-.05em;transition:color .25s}
+.jlSkills summary::-webkit-details-marker{display:none}
+.jlSkills summary i,.jlSkills summary small{font:13px monospace;letter-spacing:0;color:#a9a9bb}
+.jlSkills summary:after{content:"+";justify-self:end;font:300 30px Arial;color:#c1baff;transition:transform .32s}
+.jlSkills details[open] summary:after{transform:rotate(45deg)}
+.jlSkills summary:hover,.jlSkills details[open] summary{color:#c1baff}
+.jlSkills details>div{padding:0 0 36px 8%;max-width:58ch}
+.jlSkills p{font-size:18px;line-height:1.6;color:#bec0cf;margin:0 0 18px}
+.jlSkills a{font-size:15px}
+@media(prefers-reduced-motion:no-preference){
+ .jlSkills details[open]>div,.portfolioHome .poster .device{animation:jlEntry .45s cubic-bezier(.2,.72,.24,1) backwards}
+
+}
+@media(max-width:690px){
+ .portfolioHome>header nav{gap:14px}
+ .portfolioHome>header .portfolioName{font-size:18px}
+ .portfolioHome>header a{font-size:13px}
+ .portfolioHome .project-0 .cover{height:440px}
+ .jlFinishes{justify-content:center}
+ .portfolioHome .project-2 .jlReview{width:92%}
+ .jlSkills summary{grid-template-columns:11% 1fr 8%}
+ .jlSkills summary small{display:none}
+ .jlSkills details>div{padding-left:11%}
+}
+@media(prefers-reduced-motion:reduce){
+ .portfolioHome .c0:before,.portfolioHome .c0:after,.jlFinishes button:before,.jlSkills summary:after{transition:none}
+}
+
+.portfolioHome .project-1 .cover{background:#000}
+.portfolioHome .stage canvas{touch-action:pan-y pinch-zoom;user-select:none;-webkit-touch-callout:none}
+.portfolioHome .project-0>.cover{transform-origin:center;translate:0 var(--lift,0px);clip-path:var(--iris,none);opacity:var(--open,1)}
+.portfolioHome .project-0>.cover:focus-within{translate:none;scale:1;clip-path:none;opacity:1}
+.portfolioHome .workHeading{pointer-events:none}
+.portfolioHome .controls{bottom:max(24px,env(safe-area-inset-bottom));justify-content:flex-start;gap:20px}
+.portfolioHome .lensToggle{position:fixed;z-index:22;bottom:max(20px,env(safe-area-inset-bottom));right:4vw;display:flex;align-items:center;gap:9px;border:1px solid #ffffff40;background:#10111ee6;backdrop-filter:blur(16px);color:#efefff;border-radius:40px;padding:0 16px;min-height:44px;font:13px Arial;box-shadow:0 5px 25px #0003}
+.lensToggle kbd{font:11px monospace;padding:3px 5px;border:1px solid #ffffff50;border-radius:5px}
+.portfolioHome .lensToggle[aria-pressed=true]{background:#154fbd;color:white}
+.lensGrid{pointer-events:none;position:fixed;inset:0;margin:auto;width:min(90%,1280px);z-index:20;--cols:12;background:linear-gradient(90deg,#62adff50 1px,#5c96ff0d 1px calc(100% - 12px),transparent calc(100% - 12px)) 0 0 / calc(100% / var(--cols)) 100%;border-right:1px solid #62adff50}
+.portfolioHome [data-measure]{position:relative;outline:1px solid #61abff;outline-offset:4px}
+.portfolioHome [data-measure]:not(.cover):after,.portfolioHome .projectItem:has(>[data-measure]):before{position:absolute;content:attr(data-measure);pointer-events:none;z-index:3;right:0;top:100%;background:#175ac9;color:white;font:11px/1.4 monospace;letter-spacing:0;white-space:nowrap;padding:3px 7px;border-radius:4px}
+.portfolioHome .projectItem:has(>[data-measure]):before{content:attr(data-size);top:6px;right:6px}
+.portfolioHome .project-2:has(>[data-measure]):before{grid-column:2}
+@media(max-width:760px){
+ .lensGrid{--cols:4}
+ .lensToggle kbd{display:none}
+ .portfolioHome .lensToggle{padding:0 12px;font-size:12px}
+ .portfolioHome .controls{bottom:20px;gap:10px}
+ .portfolioHome .orbHint{max-width:calc(100% - 225px);line-height:1.4}
+ .portfolioHome .project-2:has(>[data-measure]):before{grid-column:auto}
+}
+@media(max-width:365px){.portfolioHome .orbHint{position:absolute;bottom:54px;max-width:none}}
+@media(prefers-reduced-motion:reduce){.portfolioHome .project-0>.cover{translate:none;clip-path:none;scale:1;opacity:1}}
+
+.portfolioHome .stage:has([data-paused=true])+.workHeading{opacity:1}
+.portfolioHome .projectCaption [data-measure]{margin-bottom:32px}
+.portfolioHome .jlWords h1[data-measure]{margin-bottom:34px}
+.portfolioHome .projectItem:has(>[data-measure]){filter:none}
+@media(max-width:900px){.portfolioHome .project-2:has(>[data-measure]):before{grid-column:auto}}

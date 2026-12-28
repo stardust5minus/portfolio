@@ -1,0 +1,43 @@
+/* Shared typography across the portfolio, case studies and device UI. */
+:root{
+ --ui-text:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+ --ui-display:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+body,#root :where(main,dialog,article,section,header,nav,footer,div,p,a,button,input,textarea,select,summary,label,output,small,span,strong,b,em,h4,li,dt,dd){
+ font-family:var(--ui-text)!important;
+ font-optical-sizing:auto;
+ font-kerning:normal;
+}
+#root :is(h1,h2,h3,.brand,.aboutWordmark,.portfolioName,.jlHome,.jlSkills summary,.projectCaption h3,.storyHero h1,.whHero h1,.jlWords h1,.aboutHero h1),
+#root :is(h1,h2,h3) :is(em,i){
+ font-family:var(--ui-display)!important;
+ font-style:normal;
+ font-optical-sizing:auto;
+}
+#root :is(h1,h2,h3) :is(em,i){font-size:inherit;letter-spacing:inherit;font-weight:inherit}
+#root :is(.jlWords h1,.study .storyHero h1,.whStudy .whHero h1,.lumaAbout .aboutHero h1){
+ font-weight:650;letter-spacing:-.058em;line-height:1.02;
+}
+#root .jlWords h1{font-size:min(10.6vw,149px)}
+#root .whStudy .whHero h1{max-width:none;font-size:clamp(52px,7.6vw,114px)}
+#root :is(.workHeading #work,.projectCaption h3,.jlSkills h2,#about h2,.study .chapter h2,.whFeatureHeader h2,.whFilmHeading h2,.lumaAbout h2,.jlDialog h2){
+ font-weight:620;letter-spacing:-.045em;line-height:1.08;text-wrap:balance;
+}
+#root :is(.jlWords p,.projectCaption p,.chapter p,.storyHero p,.whFeatureCard p,.lumaAbout p,.contact p){
+ letter-spacing:-.012em;line-height:1.52;text-wrap:pretty;
+}
+#root :is(.jlRole,.projectMeta,.study .label,.aboutEyebrow,.gearID,.whFeatureHeader>span,.whFilmHeading>span,.stamp,.notice){
+ font-weight:600;letter-spacing:.025em;line-height:1.4;
+}
+#root :is(.projectActions,.jlLinks,.cats,.jlNext,.controls,.aboutNav,header) :is(a,button){font-weight:500;letter-spacing:-.012em}
+#root :is(.price,.estimate,.buyBarPrice,.jlTiming,.whBar,.storage,.models){font-variant-numeric:tabular-nums}
+#root .jlWords .jlRole,#root .projectMeta{text-transform:none;font-size:13px}
+#root .jlWords h1 em{color:#c6c1ff}
+#root .jlSkills summary{font-weight:550;letter-spacing:-.036em}
+#root .portfolioHome .portfolioName,#root .study .jlHome{font-weight:650}
+@media(max-width:760px){
+ #root .jlWords h1{font-size:min(19vw,110px)}
+ #root .jlWords p{font-size:17px;line-height:1.4}
+ #root .whStudy .whHero h1{font-size:clamp(50px,14vw,84px)}
+ #root .jlWords .jlRole{font-size:12px}
+}

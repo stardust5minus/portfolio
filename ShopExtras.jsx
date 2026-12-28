@@ -14,7 +14,7 @@ export function Compare({models,current,pick}){
  const meaning=['Everyday essentials, light in hand.','For creators and power users.','Small hand. Big day.','A tablet that folds into a phone.']
  const toggle=n=>setSel(s=>s.includes(n)?s.filter(x=>x!==n):s.length<2?[...s,n]:s)
  return <section className="sx sxCompare">
-  <h3>Compare. <span>Pick two.</span></h3>
+  <h3>Compare models. <span>Choose two.</span></h3>
   <div className="sxChips">{models.map((m,n)=><button key={m.name} disabled={sel.length===2&&!sel.includes(n)} aria-pressed={sel.includes(n)} onClick={()=>toggle(n)}>{m.name}</button>)}</div>
   <label className="diffToggle"><input type="checkbox" checked={diffOnly} onChange={e=>setDiffOnly(e.target.checked)}/> Highlight differences only</label>
   <p className="compareStatus" role="status">{sel.length<2?"Select two models to compare.":"Two selected. Remove one to compare another."}</p>
@@ -37,7 +37,7 @@ export function SizeGuide({model,name}){
  const [card,setCard]=React.useState(true)
  const [h,w]=phoneSpecs[model].mm
  return <section className="sx sxSize">
-  <h3>See it in your hand. <span>Compare proportions with a credit card.</span></h3>
+  <h3>Find your fit. <span>Use a credit card for scale.</span></h3>
   <div className="sxSizeStage" style={{'--phone-mm':w,'--total-mm':w+85.6}}>
    <div className="sxOutline" style={{aspectRatio:w+'/'+h}}><small>{name}<br/>{h} × {w} mm</small></div>
    {card&&<div className="sxCard"><small>Credit card<br/>85.6 × 54 mm</small></div>}
@@ -102,7 +102,7 @@ const quiz=[
 ]
 export function Quiz({models,pick}){
  const [step,setStep]=React.useState(-1),[answers,setAnswers]=React.useState([])
- if(step===-1)return <section className="sx sxQuiz"><h3>Not sure? <span>Three questions.</span></h3>
+ if(step===-1)return <section className="sx sxQuiz"><h3>Which Luma is yours? <span>Answer three questions.</span></h3>
   <button className="sxPick" onClick={()=>setStep(0)}>Find my Luma →</button></section>
  if(step<quiz.length)return <section className="sx sxQuiz">
   <small className="sxStep">Question {step+1} / {quiz.length}</small><h3>{quiz[step][0]}</h3>
@@ -134,13 +134,13 @@ export function BatteryDay({capacity=5400}){
  const drain=Array.from({length:Math.max(0,hour-8)},(_,i)=>rates[scenario(i+8)]).reduce((a,b)=>a+b,0)
  const percent=Math.max(0,Math.round(100-drain))
  const points=Array.from({length:15},(_,i)=>{const h=8+i;const d=Array.from({length:Math.max(0,h-8)},(_,j)=>rates[scenario(j+8)]).reduce((a,b)=>a+b,0);return `${i*25},${100-Math.max(0,100-d)*.78}`}).join(' ')
- return <section className="sx sxBattery"><div className="batteryHead"><div><small>CONCEPT SIMULATION</small><h3>A day with Luma One</h3></div><b>{capacity.toLocaleString()} mAh</b></div><div className="batteryGraph"><svg viewBox="0 0 350 110" role="img" aria-label="Illustrative battery level curve"><defs><linearGradient id="batteryFill" x1="0" x2="0" y1="0" y2="1"><stop stopColor="#91eeff" stopOpacity=".3"/><stop offset="1" stopColor="#91eeff" stopOpacity="0"/></linearGradient></defs><polyline points={'0,100 '+points+' 350,30 350,110 0,110'} fill="url(#batteryFill)" stroke="none"/><polyline points={points} fill="none" stroke="#91eeff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg><div className="batteryNow"><span>At {String(hour).padStart(2,'0')}:00</span><b>{percent}%</b></div></div><div className="batteryAxis"><span>08:00</span><span>16:00</span><span>22:00</span></div><input type="range" min="8" max="22" value={hour} aria-label="Time of day" onChange={e=>setHour(Number(e.target.value))}/><div className="batteryScenario"><i/>{labels[scenario(hour)]}<span>Illustrative drain, not measured battery data</span></div></section>
+ return <section className="sx sxBattery"><div className="batteryHead"><div><small>CONCEPT SIMULATION</small><h3>A day with Luma One</h3></div><b>{capacity.toLocaleString()} mAh</b></div><div className="batteryGraph"><svg viewBox="0 0 350 110" role="img" aria-label="Illustrative battery level curve"><defs><linearGradient id="batteryFill" x1="0" x2="0" y1="0" y2="1"><stop stopColor="#91eeff" stopOpacity=".3"/><stop offset="1" stopColor="#91eeff" stopOpacity="0"/></linearGradient></defs><polyline points={'0,100 '+points+' 350,30 350,110 0,110'} fill="url(#batteryFill)" stroke="none"/><polyline points={points} fill="none" stroke="#91eeff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg><div className="batteryNow"><span>At {String(hour).padStart(2,'0')}:00</span><b>{percent}%</b></div></div><div className="batteryAxis"><span>08:00</span><span>16:00</span><span>22:00</span></div><input type="range" min="8" max="22" value={hour} aria-label="Time of day" onChange={e=>setHour(Number(e.target.value))}/><div className="batteryScenario"><i/>{labels[scenario(hour)]}<span>Estimated usage · Simulated data</span></div></section>
 }
 
 export function NoiseReduction(){
  const [anc,setAnc]=React.useState(false)
  const before=[23,46,30,82,58,37,91,51,70,33,84,43,64,27,76,55,38,87,45,69]
- return <section className={'sx sxNoise'+(anc?' ancOn':'')}><div><small>VISUAL SIMULATION · NO AUDIO</small><h3>Make room for focus.</h3><p>See how adaptive noise control could quiet a busy space.</p></div><div className="noiseWave" aria-label={anc?'Noise reduced in visual simulation':'Ambient noise visual simulation'}>{before.map((n,i)=><i key={i} style={{'--level':(anc?Math.max(8,n*.16):n)+'%','--delay':i*18+'ms'}}/>)}</div><button className="ancToggle" aria-pressed={anc} onClick={()=>setAnc(!anc)}><i/>{anc?'Noise control on':'Turn on noise control'}</button></section>
+ return <section className={'sx sxNoise'+(anc?' ancOn':'')}><div><small>VISUAL SIMULATION · NO AUDIO</small><h3>Make room for focus.</h3><p>Switch on noise control to see the difference.</p></div><div className="noiseWave" aria-label={anc?'Noise reduced in visual simulation':'Ambient noise visual simulation'}>{before.map((n,i)=><i key={i} style={{'--level':(anc?Math.max(8,n*.16):n)+'%','--delay':i*18+'ms'}}/>)}</div><button className="ancToggle" aria-pressed={anc} onClick={()=>setAnc(!anc)}><i/>{anc?'Noise control on':'Turn on noise control'}</button></section>
 }
 
 export function stockFor(model,color,size){
@@ -162,7 +162,7 @@ export function UnboxingTracking({items,close}){
    <div className="sxLid"/><div className="sxPhone"/><div className="sxBase"/>
   </div>
   <h2>{step>0?'It\'s yours.':'Demo complete ✓'}</h2>
-  <p>No payment was taken. Nothing will be shipped — but if it were, here is the journey:</p>
+  <p>This is a demo. No charge or shipment. Preview delivery below.</p>
   {!!items.length&&<p className="sxOrder">{items.map(i=>i.name).join(' · ')}</p>}
   <ol className="sxTrack">{stages.map(([label,when],i)=>
    <li key={label} className={i<=step?'done':''}><i/>{label}<small>{when}</small></li>)}</ol>

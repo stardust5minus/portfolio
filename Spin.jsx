@@ -109,7 +109,7 @@ function model(category,index,light,dark){
     const step=Math.round(t*20);if(step===previous)return;previous=step
     ctx.clearRect(0,0,512,576);ctx.save();ctx.translate(256,288)
     if(t<.5){
-     ctx.fillStyle='white';ctx.font='bold 68px Arial';ctx.textAlign='center';ctx.fillText('10:09',0,-178)
+     ctx.fillStyle='white';ctx.font='bold 68px system-ui, sans-serif';ctx.textAlign='center';ctx.fillText('10:09',0,-178)
      ctx.lineCap='round';ctx.lineWidth=36
      ;['#ff3e70','#afff33','#39ddff'].forEach((c,i)=>{
       for(const bg of [true,false]){
@@ -172,7 +172,7 @@ function model(category,index,light,dark){
    box(root,metal,d*.44,-.51,.89,.396,.035,.018,.008)
   }
    const lc=document.createElement('canvas');lc.width=256;lc.height=128
-  const lx=lc.getContext('2d');lx.fillStyle='rgba(20,22,28,.72)';lx.font='600 54px Arial';lx.textAlign='center';lx.fillText('65W',128,58);lx.font='24px Arial';lx.fillText('LUMA GaN',128,96)
+  const lx=lc.getContext('2d');lx.fillStyle='rgba(20,22,28,.72)';lx.font='600 54px system-ui, sans-serif';lx.textAlign='center';lx.fillText('65W',128,58);lx.font='24px system-ui, sans-serif';lx.fillText('LUMA GaN',128,96)
   const lt=new T.CanvasTexture(lc);lt.colorSpace=T.SRGBColorSpace;lt.anisotropy=8
   put(root,new T.PlaneGeometry(1.15,.58),new T.MeshBasicMaterial({map:lt,transparent:true}),0,.28,.846)
  }else{

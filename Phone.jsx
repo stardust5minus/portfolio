@@ -40,7 +40,7 @@ function ClockApp(){const now=useNow(200);const s=now.getSeconds()+now.getMillis
 function WeatherApp(){return <div className="phAppPage"><p className="phKicker">WEATHER · SIMULATED</p><h3>Davis</h3>
  <p className="phBigTemp">54°</p><p className="phNote">Clear night · H 61° L 43°</p>
  <div className="phRows">{[['Now','54°'],['10 PM','52°'],['11 PM','50°'],['12 AM','48°'],['1 AM','46°']].map(([t,v])=><div key={t}><span>{t}</span><i/><b>{v}</b></div>)}</div>
- <p className="phNote">Illustrative forecast for the concept — not live weather.</p></div>}
+ <p className="phNote">Sample forecast.</p></div>}
 
 function CalendarApp(){const now=useNow(60000);const y=now.getFullYear(),mo=now.getMonth(),first=new Date(y,mo,1).getDay(),days=new Date(y,mo+1,0).getDate()
  return <div className="phAppPage"><p className="phKicker">CALENDAR</p><h3>{now.toLocaleDateString([],{month:'long'})}</h3>
@@ -71,10 +71,10 @@ function MapsApp(){return <div className="phAppPage"><p className="phKicker">MAP
   <circle cx="150" cy="140" r="26" fill="#91eeff" opacity=".14"/><circle cx="150" cy="140" r="6" fill="#91eeff"/>
   <text x="162" y="136" fill="#d6d6da" fontSize="12">You are here</text>
   <text x="52" y="52" fill="#86868b" fontSize="11">Downtown</text><text x="196" y="232" fill="#86868b" fontSize="11">Arboretum</text></svg>
- <p className="phNote">A drawing, not a map service.</p></div>}
+ <p className="phNote">Illustrated map · Demo only</p></div>}
 
 function MessagesApp(){return <div className="phAppPage"><p className="phKicker">MESSAGES · SIMULATED</p><h3>Jane</h3>
- <div className="phThread"><p className="them">did you find your passport??</p><p className="me">desk drawer, second layer. Whereabouts knew.</p><p className="them">of course it did</p></div></div>}
+ <div className="phThread"><p className="them">Found your passport?</p><p className="me">Second drawer. Whereabouts remembered.</p><p className="them">of course it did</p></div></div>}
 
 function MailApp(){return <div className="phAppPage"><p className="phKicker">MAIL · SIMULATED</p><h3>Inbox</h3>
  <div className="phRows">{[['Whereabouts','Your passport expires in 6 months'],['Luma','Your concept order is on its way'],['Ferreira Lab','Session schedule for next week']].map(([f,s])=><div key={f}><span><b>{f}</b><br/><small>{s}</small></span></div>)}</div></div>}

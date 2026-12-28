@@ -5,10 +5,10 @@ import {NoiseReduction} from './ShopExtras.jsx'
 
 const variants=[['Ice','#d5ebfa','#426185'],['Graphite','#9095a1','#343641'],['Coral','#ffb492','#b34038']]
 const features={
- SmartWatch:['Tap to switch the dial','Activity rings','Analog dial'],
- Earphones:['Tap to open the case','Case closed','Case open'],
- Headphones:['Tap to swivel the cups','Assembled','Swivel view'],
- Accessories:['Tap to rotate the product','Front view','Detail view']
+ SmartWatch:['Change the watch face','Activity rings','Analog dial'],
+ Earphones:['Open the case','Case closed','Case open'],
+ Headphones:['Swivel the ear cups','Assembled','Swivel view'],
+ Accessories:['Rotate for details','Front view','Detail view']
 }
 
 export function ProductArt(props){

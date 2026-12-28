@@ -1,117 +1,16 @@
 import {useSpin} from './useSpin.jsx'
 import {Gear,ProductArt} from './Gear.jsx'
 import About from './About.jsx'
-import WhereStudy,{WhereCover} from './Where.jsx'
+import WhereStudy from './Where.jsx'
 import {Device,finishes} from './LumaProducts.jsx'
 import {ShopTabs,Pairing,TradeIn,Quiz,Financing,BatteryDay,phoneSpecs,stockFor,UnboxingTracking} from './ShopExtras.jsx'
 import React from "react"
 
-function Orbit(){
- const canvas=React.useRef()
- const [paused,pause]=React.useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
- React.useEffect(()=>{
-  const el=canvas.current,c=el.getContext('2d')
-  let x=0,y=0,u=0,v=0,time=0,last=0,pulse=-10,frame,w,h
-  const stage=el.closest('.stage'), root=stage.parentElement
-  const work=root.querySelector('section')
-  let close=0
-  function smooth(t){
-   t=Math.max(0,Math.min(1,t))
-   return t*t*(3-2*t)
-  }
-  function scroll(){
-   const vh=window.innerHeight
-   const progress=paused?0:Math.max(0,-stage.getBoundingClientRect().top/vh)
-   close=smooth(progress/.89)
-   stage.toggleAttribute('data-hidden',progress>=.49)
-   const reveal=paused?1:smooth((1-work.getBoundingClientRect().top/vh)/.79)
-   stage.style.setProperty('--fade',1-smooth(progress/.49))
-   stage.style.setProperty('--rise',(-90*smooth(progress/.55))+'px')
-   stage.style.setProperty('--glow',1-smooth((progress-.63)/.26))
-   work.style.setProperty('--zoom',.46+.54*reveal)
-  }
-  window.addEventListener('scroll',scroll,{passive:true})
-  window.addEventListener('resize',scroll)
-  scroll()
-  function resize(){
-   w=el.clientWidth;h=el.clientHeight
-   const d=Math.min(devicePixelRatio,1.6)
-   el.width=w*d;el.height=h*d;c.scale(d,d)
-   if(paused)draw(0)
-  }
-  function move(e){
-   const b=el.getBoundingClientRect()
-   u=(e.clientX-b.left)/w-.5;v=(e.clientY-b.top)/h-.5
-  }
-  function reset(){u=v=0}
-  function tap(e){move(e);pulse=time}
-  function draw(now){
-   if(!paused)frame=requestAnimationFrame(draw)
-   if(now && now-last<30)return
-   time+=Math.min(.06,(now-last)/1000);last=now
-   x+=(u-x)*.13;y+=(v-y)*.13
-   const mobile=w<730, cx=w*(mobile?.5:.703),cy=h*(mobile?.633:.49)
-   const r=Math.min(w*(mobile?.185:.114),h*(mobile?.106:.154))
-   c.clearRect(0,0,w,h)
-   if(close>=1)return
-   c.save()
-   c.translate(cx+(w*.5-cx)*close,cy+(h*.33-cy)*close)
-   c.rotate(close*5.4)
-   c.scale(1-close,1-close)
-   c.translate(-cx,-cy)
-   c.globalCompositeOperation='lighter'
-   const age=time-pulse
-   const turn=.45*Math.sin(time*.44)+x*1.9, tilt=.36+y*1.8+.21*Math.cos(time*.5)
-   const a=Math.cos(turn),b=Math.sin(turn),d=Math.cos(tilt),f=Math.sin(tilt)
-   for(let j=0;j<64;j++){
-    const k=j/64,q=k*6.283
-    c.beginPath()
-    for(let i=0;i<=240;i++){
-     const t=i*Math.PI/120, m=t*3+time*.26
-     const wave=Math.exp(-age*2)*.44*Math.sin(t*9-age*11)
-     const radius=1.37+.55*Math.cos(m)+(.32+wave)*Math.cos(q+2*t)
-     const X=radius*Math.cos(2*t),Y=radius*Math.sin(2*t),Z=.83*Math.sin(m)+.42*Math.sin(q+2*t)
-     const A=X*a-Z*b,B=Z*a+X*b,S=r*4.9/(5+B*d-Y*f)
-     const dx=A*S,dy=(Y*d+B*f)*S
-     const twist=close*(1-close)*2.4*(dx*dx+dy*dy)/(r*r)
-     const cs=Math.cos(twist),sn=Math.sin(twist)
-     const px=cx+dx*cs-dy*sn,py=cy+dx*sn+dy*cs
-     if(i)c.lineTo(px,py);else c.moveTo(px,py)
-    }
-    c.strokeStyle='hsla('+(175+119*k+15*Math.sin(time*.6)+waveHue(age))+',100%,66%,.58)'
-    c.lineWidth=.85;c.stroke()
-   }
-   if(age<1.3){
-    c.beginPath();c.arc(cx+x*w,cy+y*h,r*age*2,0,7)
-    c.strokeStyle='rgba(140,225,255,'+(.65-age*.5)+')';c.stroke()
-   }
-   c.restore()
-  }
-  function waveHue(age){return 85*Math.exp(-age*2)}
-  const obs=new ResizeObserver(resize);obs.observe(el);resize()
-  el.onpointermove=move;el.onpointerleave=reset;el.onpointerdown=tap
-  if(!paused)frame=requestAnimationFrame(draw)
-  return ()=>{cancelAnimationFrame(frame);obs.disconnect();window.removeEventListener('scroll',scroll);window.removeEventListener('resize',scroll)}
- },[paused])
- return <div className="hero" data-paused={paused}>
-  <canvas ref={canvas} aria-hidden="true"/>
-  <div className="intro"><div className="label">PORTFOLIO　/　01</div>
-  <h1 aria-label="UI/UX Designer.">
-   {["UI/UX","Designer."].map((line,row)=>
-    <em aria-hidden="true" key={line}>
-     {[...line].map((letter,n)=>
-      <b key={n} style={{animationDelay:((row ? 1120 : 240)+n*145)+"ms"}}>{letter==="." ? <i>.</i> : letter}</b>
-     )}
-    </em>
-   )}
-  </h1>
-  <p className="intro-line">I study how people think.<br/>I design how they interact.</p>
-  <a href="#work">Explore work　↘</a></div>
-  <div className="controls"><button onClick={()=>pause(!paused)}>{paused?'▷　Play':'Ⅱ　Pause'}</button>
-  <div>{paused?'Motion paused':'Drag to rotate　/　Tap to pulse'}</div></div>
- </div>
-}
-
+import filmPoster from './film-poster.jsx'
+import productFilm from './whereabouts-film-edit.mp4?url'
+import './motion.css'
+import './type.css'
+import Front from './Front.jsx'
 import {createRoot} from "react-dom/client"
 
 
@@ -272,10 +171,10 @@ const catalog={
  Accessories:[["Mag Case","Snap-on · recycled shell",49,"▣","#ffe9d2","#c07a3c"],["65W GaN Charger","Two USB-C · foldable prongs",39,"⚡","#e2f2e4","#4c8a52"],["Braided Cable","USB-C · 2 m · 240 W",19,"∿","#e0e6ff","#5a6ac0"],["Watch Band","Fluoroelastomer · 4 colors",45,"⌒","#ffd9d9","#b04c4c"]]
 }
 const phoneModels=[
- {name:'Luma One',tag:'Light, held.',base:799,spec:'6.3″ OLED display · 48 MP dual camera',finish:0},
- {name:'Luma One Pro',tag:'The camera, unleashed.',base:1099,spec:'6.7″ OLED · 50 MP triple camera · 5× telephoto',finish:2},
- {name:'Luma One Mini',tag:'Small hand. Big day.',base:649,spec:'5.8″ OLED · 48 MP dual camera · 148 g',finish:1},
- {name:'Luma One Fold',tag:'Opens like a book.',base:1499,spec:'7.6″ folding OLED · 50 MP triple camera',finish:0}
+ {name:'Luma One',tag:'Light in your hand.',base:799,spec:'6.3″ OLED display · 48 MP dual camera',finish:0},
+ {name:'Luma One Pro',tag:'Get closer with 5× zoom.',base:1099,spec:'6.7″ OLED · 50 MP triple camera · 5× telephoto',finish:2},
+ {name:'Luma One Mini',tag:'Made for one hand.',base:649,spec:'5.8″ OLED · 48 MP dual camera · 148 g',finish:1},
+ {name:'Luma One Fold',tag:'Unfold a bigger screen.',base:1499,spec:'7.6″ folding OLED · 50 MP triple camera',finish:0}
 ]
 const modelKeys=['one','pro','mini','fold']
 function readStoreConfig(){
@@ -301,6 +200,7 @@ function Store({close,initialColor,initialSize}){
   return ['SmartPhone','SmartWatch','Earphones','Headphones','Accessories'].includes(requested)?requested:'SmartPhone'
  })
  const [color,tint]=React.useState(initialColor??initial.color)
+ React.useEffect(()=>{if(initialColor!=null)tint(initialColor)},[initialColor])
  const [size,choose]=React.useState(initialSize??initial.size)
  const [model,setModel]=React.useState(initial.model)
  const [credit,setCredit]=React.useState(0)
@@ -349,12 +249,12 @@ function Store({close,initialColor,initialSize}){
   const strip=modelsRef.current
   if(!strip||cat!=='SmartPhone'||page!=='shop')return
   const onWheel=e=>{
-   if(Math.abs(e.deltaY)<Math.abs(e.deltaX))return
+   if(e.ctrlKey||e.metaKey||e.target.closest(".wishBtn")||Math.abs(e.deltaY)<Math.abs(e.deltaX))return
    const direction=e.deltaY>0?1:-1
    if((selectedModel.current===0&&direction<0)||(selectedModel.current===phoneModels.length-1&&direction>0)){wheelState.current.delta=0;return}
-   e.preventDefault()
    const state=wheelState.current,now=performance.now()
    if(now<state.until)return
+   e.preventDefault()
    state.delta+=e.deltaY
    if(Math.abs(state.delta)<52)return
    const next=Math.max(0,Math.min(phoneModels.length-1,selectedModel.current+(state.delta>0?1:-1)))
@@ -377,16 +277,18 @@ function Store({close,initialColor,initialSize}){
    <button onClick={()=>{setBagMessage('');go('cart')}}>Bag ({cart.length}){wish.length?' · ♥ '+wish.length:''}</button>
   </div>
   <div className="shelf" data-store-page={page} key={page+cat}>
-   <div className="notice">CONCEPT STORE　 /　 No real payments</div>
+   <div className="notice">Concept store · No real payments</div>
    {page==='shop'?(cat==='SmartPhone'?<>
     <div className="banner b-SmartPhone">
      <div><div className="banner-cat">{cat}</div><h2>{phone.name}.</h2><p>{phone.tag} {phone.spec}.</p></div>
      <Device id={color} model={model}/>
     </div><div className="models" ref={modelsRef} role="group" aria-label="Scroll to switch phone models">{phoneModels.map((m,n)=>
-     <div key={m.name} className="model-card" role="button" tabIndex={0} aria-label={'View '+m.name} aria-pressed={model===n} onClick={()=>pickModel(n)} onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickModel(n)}}}>
-      <button className="wishBtn" aria-label={(wish.includes(n)?'Remove ':'Save ')+m.name+(wish.includes(n)?' from':' to')+' wishlist'} title={wish.includes(n)?'Saved':'Save for later'} aria-pressed={wish.includes(n)} onClick={e=>{e.stopPropagation();setWish(w=>w.includes(n)?w.filter(x=>x!==n):[...w,n])}}>{wish.includes(n)?'♥':'♡'}</button>
-      <Device id={m.finish} model={n}/><b>{m.name}</b><small>{m.tag}</small><span>From ${m.base}</span>
-     </div>)}</div><div className="modelScrollHint"><span aria-hidden="true">↕</span> Scroll over the models to switch phones</div>
+     <div key={m.name} className="model-card" data-selected={model===n} style={{'--tone':finishes[m.finish][1]}}>
+      <button className="jlPick" aria-label={'View '+m.name} aria-pressed={model===n} onClick={()=>pickModel(n)}/>
+      <i className="jlIndex" aria-hidden="true">{model===n?'✓':'0'+(n+1)}</i>
+      <button className="wishBtn" aria-label={(wish.includes(n)?'Remove ':'Save ')+m.name+(wish.includes(n)?' from':' to')+' wishlist'} title={wish.includes(n)?'Saved':'Save for later'} aria-pressed={wish.includes(n)} onClick={e=>{e.stopPropagation();setWish(w=>w.includes(n)?w.filter(x=>x!==n):[...w,n])}}><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 20.5 3.8 12.4C-1.8 6.4 6.6-.4 12 5.5 17.4-.4 25.8 6.4 20.2 12.4Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/></svg></button>
+      <Device id={m.finish} model={n}/><b>{m.name}</b><small>{m.spec.split(" · ")[0]}</small><span>From ${m.base}</span>
+     </div>)}</div><div className="modelScrollHint"><span aria-hidden="true">↕</span> Choose a model or scroll to compare</div>
     {!!recent.length&&<div className="sxRecent">Recently viewed {recent.map(n=><button key={n} onClick={()=>pickModel(n)}>{phoneModels[n].name}</button>)}</div>}
     <div className="product" style={{'--ambience':finishes[color][1],'--ambience-dark':finishes[color][2]}} data-light={light}>
      <StudioDevice key={model} color={color} model={model}/>
@@ -394,7 +296,7 @@ function Store({close,initialColor,initialSize}){
       <h2>{phone.name}</h2><p>{phone.spec}</p>
       <h3>Finish. {finishes[color][0]}</h3>
       <div className="colors">{finishes.map(([name,light],n)=><button key={name} aria-label={name} aria-pressed={color===n} style={{background:light}} onClick={()=>tint(n)}/>)}</div>
-      <h3>Light. <span className="cfgHint">See the finish where you live.</span></h3>
+      <h3>Lighting. <span className="cfgHint">See how the color changes.</span></h3>
       <div className="sxChips lightChips">{['Studio','Daylight','Warm','Night'].map(name=><button key={name} aria-pressed={light===name} onClick={()=>setLight(name)}>{name}</button>)}</div>
       <h3>Storage. <span className="cfgHint">How much space do you need?</span></h3>
       {specs.map((name,n)=><button key={name} className="option storageOption" aria-pressed={size===n} onClick={()=>choose(n)}><span className="storageMain"><b>{name}</b><small className="storageGuide">{storageGuide[n][0]} {storageGuide[n][1]}</small></span><small>${phone.base+n*150}{n>0&&<em className="priceDiff"> +${n*150}</em>}</small></button>)}
@@ -445,6 +347,7 @@ function SpeechCover(){
  </div>
 }
 function LumaStudy(){
+ React.useEffect(()=>{if(location.hash==="#interaction-preview")document.getElementById("interaction-preview")?.scrollIntoView({behavior:"instant"})},[])
  const store=React.useRef(null)
  const params=new URLSearchParams(location.search)
  const requestedFinish=finishes.findIndex(([name])=>name.toLowerCase()===params.get('finish')?.toLowerCase())
@@ -463,30 +366,30 @@ function LumaStudy(){
   return()=>observer.disconnect()
  },[])
  return <main className="study">
-  <header><b>✳ &nbsp; Jane Lou</b><nav><a href="?project=luma-about">About Luma ↗</a><a href="./#work">← Selected work</a></nav></header>
+  <header><a className="jlHome" href="./">✳ Jane Lou</a><nav><a href="?project=luma-about">About Luma ↗</a><a href="./#work">← Selected work</a></nav></header>
   <article>
    <div className="storyHero">
     <div><div className="label">LUMA　 /　 CONCEPT STORE</div>
-    <h1>Buying a phone<br/>you can’t hold<i>.</i></h1>
-    <p>How can someone check the finish, compare storage options and know the price without losing sight of the phone?</p>
-    <button className="demoLink" onClick={open}>Try the store ↗</button></div>
+    <h1>A closer look<br/>before you buy<i>.</i></h1>
+    <p>A concept store for choosing a phone, right down to the finish.</p>
+    <button className="demoLink" onClick={open}>Try the store ↗</button><a className="jlSkip" href="#interaction-preview">Jump to preview ↓</a></div>
     <Device id={0} interactive/>
    </div>
    <div className="chapter"><div className="label">01　 /　 THE PROBLEM</div><div>
-    <h2>Three choices, one decision.</h2>
-    <p>Imagine choosing a blue phone, then scrolling past the photos to compare storage. By the time you reach the price, can you still tell which finish you picked?</p>
-    <p>For Luma, I wanted shoppers to check those choices together before adding a phone to their bag.</p>
+    <h2>What did I just pick?</h2>
+    <p>You pick a blue phone. You scroll down to compare storage. By the time you see the price, the phone is out of sight.</p>
+    <p>I wanted the last glance before checkout to tell you everything you chose.</p>
    </div></div>
    <div className="chapter"><div className="label">02　 /　 INTERACTION DESIGN</div><div>
     <h2>Keep the phone in view.</h2>
-    <p>In the store, you can inspect the front and back together and explore the camera lenses. The finish updates in place, and the purchase button shows the price of your configuration.</p>
-    <p>Try changing the finish and storage in this smaller version of the configurator.</p>
+    <p>I placed both sides of the phone next to the controls. Change the finish and the phone changes with it. Choose more storage and the price updates.</p>
+    <p>Try it below.</p>
    </div></div>
    <section className="studyShowcase" id="story-motion" aria-label="Scroll through the product interaction">
     <div className="showcaseBeats">
      <article className={'showcaseBeat'+(storyBeat===0?' isActive':'')} data-beat="0" ref={el=>beatRefs.current[0]=el}><span>01 / FINISH</span><h3>See the color in context.</h3><p>The phone stays visible while the finish changes in place.</p></article>
-     <article className={'showcaseBeat'+(storyBeat===1?' isActive':'')} data-beat="1" ref={el=>beatRefs.current[1]=el}><span>02 / CAMERA</span><h3>Inspect the details.</h3><p>Open the camera note to see a concept lens stack.</p></article>
-     <article className={'showcaseBeat'+(storyBeat===2?' isActive':'')} data-beat="2" ref={el=>beatRefs.current[2]=el}><span>03 / CONFIGURATION</span><h3>Keep the choice together.</h3><p>Finish, storage and price update as one configuration.</p></article>
+     <article className={'showcaseBeat'+(storyBeat===1?' isActive':'')} data-beat="1" ref={el=>beatRefs.current[1]=el}><span>02 / CAMERA</span><h3>Inspect the details.</h3><p>Tap Camera detail to see the layers inside.</p></article>
+     <article className={'showcaseBeat'+(storyBeat===2?' isActive':'')} data-beat="2" ref={el=>beatRefs.current[2]=el}><span>03 / CONFIGURATION</span><h3>See the total as you go.</h3><p>Choose a finish and storage size to see your price.</p></article>
     </div>
     <div className={'showcaseDevice beat-'+storyBeat} data-beat={storyBeat}><Device id={color} interactive/><span className="showcaseMarker">LUMA ONE · {['FINISH','CAMERA','CONFIG'][storyBeat]}</span></div>
    </section>
@@ -499,7 +402,7 @@ function LumaStudy(){
     <div><div className="label">INTERACTIVE PREVIEW</div><h2>Luma One</h2>
      <p>Finish · {finishes[color][0]}</p>
      <div className="colors">{finishes.map(([name,light],n)=><button key={name} aria-label={name} aria-pressed={color===n} style={{background:light}} onClick={()=>tint(n)}/>)}</div>
-      <h3>Light. <span className="cfgHint">See the finish where you live.</span></h3>
+      <h3>Lighting. <span className="cfgHint">See how the color changes.</span></h3>
       <div className="sxChips lightChips">{['Studio','Daylight','Warm','Night'].map(name=><button key={name} aria-pressed={light===name} onClick={()=>setLight(name)}>{name}</button>)}</div>
      <p>Storage</p><div className="storage">{[128,256,512].map((gb,n)=><button key={gb} aria-pressed={size===n} onClick={()=>choose(n)}>{gb} GB</button>)}</div>
      <div className="estimate" aria-live="polite" key={color+'-'+size}>${799+size*150} USD</div>
@@ -515,64 +418,193 @@ function LumaStudy(){
     <button className="demoLink" onClick={open}>Try the store ↗</button><p className="disclaimer">Concept store · No real payments</p>
    </div></div>
   </article>
-  <a className="returnLink" href="./#work">← Back to selected work</a>
+  <nav className="jlNext"><a href="./#work">← Selected work</a><a href="?project=where">Next project · Whereabouts ↗</a></nav>
   <dialog className="shopDialog" aria-label="Luma demo store" ref={store} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}><Store close={()=>store.current.close()} initialColor={color} initialSize={size}/></dialog>
  </main>
 }
+function ReviewSample(){
+ const sliderId=React.useId()
+ const [cut,setCut]=React.useState(44)
+ return <div className="jlReview">
+  <div className="jlTrack" aria-hidden="true"><SpeechCover/><i style={{left:cut+'%'}}/></div>
+  <label htmlFor={sliderId}>Adjust the timing · Sample waveform</label>
+  <input type="range" id={sliderId} min="26" max="68" value={cut} onChange={e=>setCut(+e.target.value)} aria-valuetext={(cut/50).toFixed(2)+' seconds'}/>
+  <div className="jlTiming"><output>记得　0.00 – {(cut/50).toFixed(2)} s</output><output>那天　{(cut/50).toFixed(2)} – 2.00 s</output></div>
+ </div>
+}
+function FilmPreview(){
+ const ref=React.useRef(null)
+ React.useEffect(()=>{
+  const video=ref.current
+  let visible=false, resume=!matchMedia('(prefers-reduced-motion: reduce)').matches
+  function sync(){
+   if(!visible||document.hidden){
+    if(!video.paused){resume=true;video.pause()}
+   }else if(resume){
+    resume=false
+    video.play().catch(()=>{})
+   }
+  }
+  const observer=new IntersectionObserver(([entry])=>{
+   visible=entry.intersectionRatio>=.25
+   sync()
+  },{threshold:[0,.25]})
+  observer.observe(video)
+  document.addEventListener('visibilitychange',sync)
+  return ()=>{
+   observer.disconnect()
+   document.removeEventListener('visibilitychange',sync)
+   video.pause()
+  }
+ },[])
+ return <video ref={ref} className="jlMovie" muted loop controls playsInline preload="none" aria-label="Whereabouts product film" poster={filmPoster} src={productFilm}/>
+}
+function Skills(){
+ const skills=[
+  ['Interaction design','Luma','I animated the lens assembly so you can see how each layer fits.','?project=luma#interaction-preview'],
+  ['Mobile prototyping','Whereabouts','I built a prototype you can try with your own photos.','?project=where#app'],
+  ['Research tools','Speech Review','I lined up Mandarin transcripts with sound waves to make precise edits easier.','#project-2']
+ ]
+ return <div className="jlSkills" id="skills"><h2>How I <em>work</em></h2>
+ {skills.map(([skill,title,copy,href],i)=><details key={skill} name="skill">
+  <summary><i>0{i+1}</i>{skill}<small>{title}</small></summary>
+  <div><p>{copy}</p><a href={href}>Explore {title} ↗</a></div>
+ </details>)}</div>
+}
+function DesignLens(){
+ const [active,setActive]=React.useState(false)
+ React.useEffect(()=>{
+  function key(e){
+   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,[contenteditable]'))return
+   if(e.key.toLowerCase()==='d')setActive(v=>!v)
+   if(e.key==='Escape')setActive(false)
+  }
+  window.addEventListener('keydown',key)
+  return ()=>window.removeEventListener('keydown',key)
+ },[])
+ React.useLayoutEffect(()=>{
+  if(!active)return
+  const root=document.querySelector('.portfolioHome')
+  const nodes=root.querySelectorAll('.jlWords h1,.projectCaption h3,.jlSkills h2,#about h2,.projectItem>.cover')
+  const obs=new ResizeObserver(entries=>{
+   for(const {target:t} of entries){
+    const style=getComputedStyle(t)
+    t.dataset.measure=t.matches('.cover')?t.offsetWidth+' × '+t.offsetHeight+' px':style.fontFamily.split(',')[0]+' / '+Math.round(parseFloat(style.fontSize))+' px · #'+style.color.match(/d+/g).slice(0,3).map(v=>Number(v).toString(16).padStart(2,'0')).join('').toUpperCase()
+    if(t.matches('.cover'))t.parentElement.dataset.size=t.dataset.measure
+   }
+  })
+  nodes.forEach(t=>obs.observe(t))
+  return ()=>{obs.disconnect();nodes.forEach(t=>{delete t.dataset.measure;delete t.parentElement.dataset.size})}
+ },[active])
+ return <>
+ {active&&<div className="lensGrid" aria-hidden="true"/>}
+ <button className="lensToggle" aria-pressed={active} aria-keyshortcuts="D" onClick={()=>setActive(v=>!v)}>
+ <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 5h12M2 11h12M5 2v12M11 2v12"/></svg>
+ {active?'Exit design mode':'Design mode'}<kbd>D</kbd></button>
+ </>
+}
 function App(){
+ const [finish,setFinish]=React.useState(0)
  const dialog=React.useRef(null),store=React.useRef(null)
  const [i,select]=React.useState(0)
  const p=projects[i]
  React.useEffect(()=>{
-  if(['#work','#about'].includes(location.hash)){
+  if(['#work','#about','#skills','#project-2'].includes(location.hash)){
    document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'})
   }
-  const els=document.querySelectorAll('section>.projectItem,footer')
-  els.forEach((el,n)=>{el.classList.add('reveal');el.style.transitionDelay=(n%3)*0.08+'s'})
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:0.12})
-  els.forEach(el=>io.observe(el))
+  const els=document.querySelectorAll('.portfolioProjects .projectCaption,.portfolioProjects .projectItem:not(.project-0) .cover,.portfolioHome>footer')
+  const io=new IntersectionObserver(entries=>{
+   for(const entry of entries)if(entry.isIntersecting){
+    entry.target.classList.add('in')
+    io.unobserve(entry.target)
+   }
+  },{rootMargin:'0px 0px -5% 0px'})
+  els.forEach(el=>{el.classList.add('reveal');io.observe(el)})
   return ()=>io.disconnect()
  },[])
  return <main className="portfolioHome" id="top">
-  <header><a className="portfolioName" href="#top">✳ Jane Lou</a><nav><a href="#work">Selected work ↓</a><a href="#about">About</a></nav></header>
-  <div className="stage"><Orbit/></div><div className="workHeading"><h2 id="work">Selected work</h2><p>Product design, interaction, and research tools.</p></div>
-  <section className="portfolioProjects" aria-labelledby="work">{[0,2,1].map(n=>{
+  <DesignLens/><header><a className="portfolioName" href="#top">✳ Jane Lou</a><nav><a href="#work">Work</a><a href="#skills">Skills</a><a href="#about">About</a></nav></header>
+  <div className="stage"><Front/></div><div className="workHeading"><h2 id="work">Selected <em>work</em></h2><p>3 projects</p></div>
+  <section className="portfolioProjects" aria-labelledby="work">{[0,1,2].map(n=>{
    const [name,type]=projects[n]
-   const descriptions=['A concept store for inspecting a phone and configuring it while keeping the device in view.','A phone app that remembers where you put things — snap a photo, search it later.','A bilingual workspace for reviewing Mandarin transcripts and checking audio alignment.']
+   const descriptions=['Turn it around. Try a finish. See exactly what your choices cost.','One photo remembers where you left it. One search brings it back.','See where one word ends and the next begins. Adjust both with a single drag.']
    function openProject(){
     if(n===0){store.current.showModal();return}
     if(n===1){location.href='?project=where#app';return}
     select(n)
     dialog.current.showModal()
    }
-   return <article className={'projectItem project-'+n} key={name}>
-    <div className={'cover c'+n}>
-     {n===1?<WhereCover/>:
-     n===2?<SpeechCover/>:
-     <div className="poster"><div><div className="stamp"><LumaMark/>　CONCEPT STORE</div><div className="brand">Luma One</div></div>
-     <Device id={0} interactive/></div>}
+   return <article id={'project-'+n} className={'projectItem project-'+n} key={name}>
+    <div className={'cover c'+n} data-finish={n===0?finish:undefined}>
+     {n===1?<FilmPreview/>:
+     n===2?<ReviewSample/>:
+     <div className="poster"><div><div className="stamp"><LumaMark/>　CONCEPT STORE</div><div className="brand">Luma One</div>
+      <div className="jlFinishes" role="group" aria-label="Preview finish">{finishes.map(([name,light],i)=><button key={name} aria-label={name} aria-pressed={finish===i} onClick={()=>setFinish(i)} style={{'--chip':light}}/>)}<output>{finishes[finish][0]}</output></div></div>
+     <Device key={finish} id={finish} interactive/></div>}
     </div>    <div className="projectCaption">
-     <div><div className="projectMeta">{n===0?'E-commerce · Interaction design':type} · {n===2?'Research lab project':'Concept'}</div><h3>{name}</h3><p>{descriptions[n]}</p></div>
-     <div className="projectActions">{n===0&&<a href="?project=luma">Read case study ↗</a>}{n===1&&<a href="?project=where">Read case study ↗</a>}<button onClick={openProject}>{n===0?'Try the store ↗':n===1?'Try the app ↗':'View project ↗'}</button></div>
+     <div><div className="projectMeta">0{n+1}　/　{type}</div><h3>{name}</h3><p>{descriptions[n]}</p></div>
+     <div className="projectActions">{n===0&&<a href="?project=luma">Read case study ↗</a>}{n===1&&<a href="?project=where">Read case study ↗</a>}<button onClick={openProject}>{n===0?'Try the store ↗':n===1?'Try the app ↗':'Project notes ↗'}</button></div>
     </div>
    </article>
   })}</section>
+  <Skills/>
   <footer id="about">
-   <h2>About</h2>
+   <h2>About <em>me</em></h2>
    <div className="about-grid">
-    <p>I study Cognitive Science at UC Davis and minor in Statistics. At the Ferreira Lab, I’ve worked with 40+ participants on Mandarin speech and memory studies. Listening for what a transcript misses inspired Speech Review.</p>
+    <p>I study Cognitive Science at UC Davis and minor in Statistics. I love watching someone try a design for the first time. A moment of hesitation tells me where to look next.</p>
     <div className="contact">
-     <p>Open to UX research and product roles in Davis, Sacramento and the Bay Area.</p>
+     <p>I’m looking for product design and UX research roles in Davis, Sacramento and the Bay Area.</p>
      <a href="https://github.com/stardust5minus" target="_blank" rel="noreferrer">GitHub ↗</a>
-     <a href="https://github.com/stardust5minus/speech-review" target="_blank" rel="noreferrer">Speech Review repo ↗</a>
+     <a href="https://github.com/stardust5minus/speech-review" target="_blank" rel="noreferrer">Speech Review repo ↗</a><a href="#top">Back to top ↑</a>
     </div>
    </div>
-   <div className="foot-line"><span>✳ Jane Lou</span><span>UI/UX · UX Research · Language technology</span></div>
+   <div className="foot-line"><span>✳ Jane Lou</span><span>Davis, California</span></div>
   </footer>
-  <dialog className="shopDialog" aria-label="Luma demo store" ref={store} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}><Store close={()=>store.current.close()}/></dialog><dialog ref={dialog}><button autoFocus onClick={()=>dialog.current.close()}>Close ×</button><p>{p[6]} / {p[0]}</p><h2>{p[2]}</h2><p>{p[3]}</p>{p[4]&&<a className="dialog-link" href={p[4]} target="_blank" rel="noreferrer">{p[5]}</a>}</dialog>
+  <dialog className="shopDialog" aria-label="Luma demo store" ref={store} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}><Store initialColor={finish} close={()=>store.current.close()}/></dialog><dialog ref={dialog} className="jlDialog" aria-labelledby="reviewTitle" onClick={e=>{if(e.target===e.currentTarget){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}}}><button autoFocus onClick={()=>dialog.current.close()}>Close ×</button><div className="projectMeta">03 / Speech Review</div><h2 id="reviewTitle">{p[2]}</h2><p>Mandarin speech flows from one word into the next. Drag the boundary to see how one edit changes both words.</p><ReviewSample/>{p[4]&&<a className="dialog-link" href={p[4]} target="_blank" rel="noreferrer">{p[5]}</a>}</dialog>
  </main>
 }
 const route=new URLSearchParams(location.search).get('project')
-createRoot(document.getElementById('root')).render(route==='luma-about'?<About/>:route==='luma'?<LumaStudy/>:route==='where'?<WhereStudy/>:<App/>)
+function PortfolioMotion(){
+ const light=React.useRef(null)
+ React.useEffect(()=>{
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+  let active,frame,x,y
+  function clear(){
+   cancelAnimationFrame(frame)
+   light.current.hidden=true
+   active?.removeAttribute('data-lit')
+   active=null
+  }
+  function track(e){
+   if(reduce.matches||e.pointerType!=='mouse')return
+   const item=e.target.closest('.model-card,.gear .lineup>button,.whFeatureCard,.jlSkills summary,.portfolioProjects .cover,.study .sample')
+   if(active!==item)clear()
+   if(!item)return
+   active=item
+   x=e.clientX;y=e.clientY
+   cancelAnimationFrame(frame)
+   frame=requestAnimationFrame(()=>{
+    const r=item.getBoundingClientRect()
+    const u=(x-r.left)/r.width,v=(y-r.top)/r.height
+    item.style.setProperty('--px',u*100+'%')
+    item.style.setProperty('--py',v*100+'%')
+    item.style.setProperty('--rx',(0.5-v)*9+'deg')
+    item.style.setProperty('--ry',(u-0.5)*13+'deg')
+    item.setAttribute('data-lit','')
+    if(!item.matches('.model-card,.lineup>button')){
+     const glow=light.current
+     glow.hidden=false
+     Object.assign(glow.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:getComputedStyle(item).borderRadius,background:'radial-gradient(260px circle at '+(x-r.left)+'px '+(y-r.top)+'px,#d4ccff1a,transparent)'})
+    }
+   })
+  }
+  document.addEventListener('pointermove',track,{passive:true})
+  document.addEventListener('pointerleave',clear)
+  document.addEventListener('scroll',clear,true)
+  return ()=>{clear();document.removeEventListener('pointermove',track);document.removeEventListener('pointerleave',clear);document.removeEventListener('scroll',clear,true)}
+ },[])
+ return <><div ref={light} hidden className="jlLight" aria-hidden="true"/><div className="jlProgress" aria-hidden="true"/></>
+}
+createRoot(document.getElementById('root')).render(<><PortfolioMotion/>{route==='luma-about'?<About/>:route==='luma'?<LumaStudy/>:route==='where'?<WhereStudy/>:<App/>}</>)
 
 
