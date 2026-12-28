@@ -139,8 +139,89 @@ export function BatteryDay({capacity=5400}){
 
 export function NoiseReduction(){
  const [anc,setAnc]=React.useState(false)
- const before=[23,46,30,82,58,37,91,51,70,33,84,43,64,27,76,55,38,87,45,69]
- return <section className={'sx sxNoise'+(anc?' ancOn':'')}><div><small>VISUAL SIMULATION · NO AUDIO</small><h3>Make room for focus.</h3><p>Switch on noise control to see the difference.</p></div><div className="noiseWave" aria-label={anc?'Noise reduced in visual simulation':'Ambient noise visual simulation'}>{before.map((n,i)=><i key={i} style={{'--level':(anc?Math.max(8,n*.16):n)+'%','--delay':i*18+'ms'}}/>)}</div><button className="ancToggle" aria-pressed={anc} onClick={()=>setAnc(!anc)}><i/>{anc?'Noise control on':'Turn on noise control'}</button></section>
+ const [playing,setPlaying]=React.useState(false)
+ const eng=React.useRef(null),canvasRef=React.useRef(null),ancRef=React.useRef(false)
+ ancRef.current=anc
+ const applyAnc=(e,on,when)=>{
+  const t=when||e.ctx.currentTime
+  e.noiseGain.gain.cancelScheduledValues(t);e.noiseGain.gain.setTargetAtTime(on?0.035:0.5,t,0.28)
+  e.noiseFilter.frequency.cancelScheduledValues(t);e.noiseFilter.frequency.setTargetAtTime(on?220:1400,t,0.28)
+  e.musicGain.gain.cancelScheduledValues(t);e.musicGain.gain.setTargetAtTime(on?0.62:0.34,t,0.28)
+  e.musicFilter.frequency.cancelScheduledValues(t);e.musicFilter.frequency.setTargetAtTime(on?14000:1100,t,0.28)
+ }
+ const draw=()=>{
+  const e=eng.current,c=canvasRef.current;if(!e||!c)return
+  const g=c.getContext('2d'),W=c.width,H=c.height,data=new Uint8Array(e.analyser.fftSize)
+  e.analyser.getByteTimeDomainData(data)
+  g.clearRect(0,0,W,H);g.beginPath()
+  const step=Math.ceil(data.length/W)
+  for(let x=0;x<W;x++){let mn=255,mx=0;for(let i=0;i<step;i++){const v=data[x*step+i];if(v<mn)mn=v;if(v>mx)mx=v}const y1=mn/255*H,y2=mx/255*H;g.moveTo(x+.5,y1);g.lineTo(x+.5,Math.max(y2,y1+1))}
+  g.strokeStyle=ancRef.current?'#91eeff':'#8fa8c8';g.lineWidth=1;g.stroke()
+  e.raf=requestAnimationFrame(draw)
+ }
+ const build=()=>{
+  const ctx=new (window.AudioContext||window.webkitAudioContext)()
+  const master=ctx.createGain();master.gain.value=0.85
+  const comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=8
+  const analyser=ctx.createAnalyser();analyser.fftSize=2048
+  master.connect(comp);comp.connect(analyser);analyser.connect(ctx.destination)
+  // café ambience: pink-ish noise + rumble + murmur swells
+  const len=ctx.sampleRate*2,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);let last=0
+  for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+0.02*w)/1.02;d[i]=last*3.2}
+  const noiseFilter=ctx.createBiquadFilter();noiseFilter.type='lowpass';noiseFilter.frequency.value=1400
+  const noiseGain=ctx.createGain();noiseGain.gain.value=0.5
+  const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(noiseFilter);noiseFilter.connect(noiseGain);noiseGain.connect(master);src.start()
+  const murmurF=ctx.createBiquadFilter();murmurF.type='bandpass';murmurF.frequency.value=520;murmurF.Q.value=0.7
+  const murmurG=ctx.createGain();murmurG.gain.value=0.12
+  const src2=ctx.createBufferSource();src2.buffer=buf;src2.loop=true;src2.playbackRate.value=0.7;src2.connect(murmurF);murmurF.connect(murmurG);murmurG.connect(noiseGain);src2.start()
+  const lfo=ctx.createOscillator();lfo.frequency.value=0.13;const lfoG=ctx.createGain();lfoG.gain.value=0.07;lfo.connect(lfoG);lfoG.connect(murmurG.gain);lfo.start()
+  const rumble=ctx.createOscillator();rumble.type='sine';rumble.frequency.value=54;const rumbleG=ctx.createGain();rumbleG.gain.value=0.05;rumble.connect(rumbleG);rumbleG.connect(noiseGain);rumble.start()
+  // music: pentatonic plucks + soft pad
+  const musicFilter=ctx.createBiquadFilter();musicFilter.type='lowpass';musicFilter.frequency.value=1100
+  const musicGain=ctx.createGain();musicGain.gain.value=0.34;musicFilter.connect(musicGain);musicGain.connect(master)
+  const scale=[261.63,293.66,329.63,392,440,523.25,587.33,659.25]
+  const pattern=[0,2,4,5,4,2,3,4,7,5,4,2,1,2,0,-1]
+  let stepI=0
+  const pluck=()=>{
+   const n=pattern[stepI++%pattern.length];if(n<0)return
+   const o=ctx.createOscillator();o.type='triangle';o.frequency.value=scale[n]
+   const o2=ctx.createOscillator();o2.type='sine';o2.frequency.value=scale[n]*2
+   const g=ctx.createGain(),g2=ctx.createGain();const t=ctx.currentTime
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.32,t+0.012);g.gain.exponentialRampToValueAtTime(0.001,t+1.6)
+   g2.gain.setValueAtTime(0.07,t);g2.gain.exponentialRampToValueAtTime(0.001,t+0.7)
+   o.connect(g);o2.connect(g2);g.connect(musicFilter);g2.connect(musicFilter);o.start(t);o2.start(t);o.stop(t+1.7);o2.stop(t+0.8)
+  }
+  const chords=[[130.81,196,261.63],[110,164.81,220],[87.31,130.81,174.61],[98,146.83,196]]
+  let chordI=0;const padOsc=[]
+  const pad=()=>{
+   padOsc.splice(0).forEach(o=>{try{o.stop(ctx.currentTime+1.2)}catch(_){}})
+   chords[chordI++%chords.length].forEach(f=>{
+    const o=ctx.createOscillator();o.type='sine';o.frequency.value=f
+    const g=ctx.createGain();g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(0.045,ctx.currentTime+1.4);g.gain.linearRampToValueAtTime(0.0001,ctx.currentTime+4.4)
+    o.connect(g);g.connect(musicFilter);o.start();o.stop(ctx.currentTime+4.5);padOsc.push(o)
+   })
+  }
+  const clink=()=>{
+   if(Math.random()<0.45)return
+   const o=ctx.createOscillator();o.type='sine';o.frequency.value=2400+Math.random()*1400
+   const g=ctx.createGain();const t=ctx.currentTime;g.gain.setValueAtTime(0.05,t);g.gain.exponentialRampToValueAtTime(0.0005,t+0.35)
+   o.connect(g);g.connect(noiseGain);o.start(t);o.stop(t+0.4)
+  }
+  pluck();pad()
+  const timers=[setInterval(pluck,480),setInterval(pad,4200),setInterval(clink,2600)]
+  const e={ctx,analyser,noiseGain,noiseFilter,musicGain,musicFilter,timers,raf:0}
+  window.__ancDemo={ctx,analyser,rms:()=>{const a=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(a);return Math.sqrt(a.reduce((s,v)=>s+v*v,0)/a.length)}}
+  return e
+ }
+ const togglePlay=async()=>{
+  if(!eng.current){eng.current=build();applyAnc(eng.current,ancRef.current)}
+  const e=eng.current
+  if(playing){await e.ctx.suspend();cancelAnimationFrame(e.raf);setPlaying(false)}
+  else{await e.ctx.resume();setPlaying(true);draw()}
+ }
+ const toggleAnc=()=>{const on=!anc;setAnc(on);if(eng.current)applyAnc(eng.current,on)}
+ React.useEffect(()=>()=>{const e=eng.current;if(e){cancelAnimationFrame(e.raf);e.timers.forEach(clearInterval);e.ctx.close()}},[])
+ return <section className={'sx sxNoise'+(anc?' ancOn':'')} data-playing={playing} data-anc={anc}><div><small>ANC DEMO · BEST WITH HEADPHONES</small><h3>Make room for focus.</h3><p>Press play, then switch on noise control to hear the difference.</p><p className="ancNote">Simulated demo — café noise and music are generated in your browser.</p></div><div className="noiseWave ancWave"><canvas ref={canvasRef} width="520" height="76" role="img" aria-label={playing?(anc?'Waveform with noise control on':'Waveform with café noise'):'Audio waveform preview'}/>{!playing&&<span className="ancIdle">▶ Press play to listen</span>}</div><div className="ancControls"><button className="ancPlay" aria-pressed={playing} onClick={togglePlay}>{playing?'❚❚ Pause':'▶ Play demo'}</button><button className="ancToggle" aria-pressed={anc} onClick={toggleAnc}><i/>{anc?'Noise control on':'Turn on noise control'}</button></div></section>
 }
 
 export function stockFor(model,color,size){

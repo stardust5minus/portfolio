@@ -161,6 +161,6 @@ export function Gear({category,items,add}){
     <ProductArt category={category} index={i} light={i===index?light:l} dark={i===index?dark:d}/>
     <div>{title}<small>${cost}</small></div>
    </button>)}</div>
-  {category==='Earphones'&&<NoiseReduction/>}
+  {(category==='Earphones'||category==='Headphones')&&<NoiseReduction/>}
  </div>
 }
