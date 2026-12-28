@@ -661,3 +661,31 @@ button.sxPick{width:auto}
 .layerLabel b,.layerLabel small{text-align:left}
 @media(prefers-reduced-motion:reduce){.layer{transform:none}}
 .layer-back .layerPlate,.layer-optics .layerPlate{background:linear-gradient(115deg,var(--light),var(--dark))!important}
+
+/* Refinement pass */
+.product.studio.twin{max-height:calc(100vh - 190px);overflow:hidden}
+.buyBar{opacity:0;transform:translateY(18px);pointer-events:none;transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1)}
+.buyBar[data-show=true]{opacity:1;transform:none;pointer-events:auto}
+.storageOption{padding:12px 16px!important}
+.storageGuide{font-size:13px;color:#b8b8bd}
+.modeCaption,.twinHint{color:#c7c7cc}
+.insideView{gap:16px;filter:drop-shadow(0 34px 30px #000a)}
+.layerPlate{box-shadow:0 22px 30px #000b,inset 0 1px 0 #ffffff66,inset 0 -10px 18px #0007}
+.layer-glass .layerPlate{height:26px;border-radius:14px;background:linear-gradient(115deg,#ffffff38,#ffffff05 55%,#ffffff22)!important;border:1px solid #ffffff59}
+.layer-display .layerPlate{height:34px;border-radius:12px;background:radial-gradient(90% 160% at 30% 0%,#31435f,#05070c 70%)!important}
+.layer-optics .layerPlate{width:150px;height:64px;border-radius:16px}
+.layer-board .layerPlate{height:44px;clip-path:polygon(0 18%,12% 0,100% 8%,96% 100%,8% 92%)}
+.layer-battery .layerPlate{width:168px;height:66px;border-radius:8px;background:linear-gradient(160deg,#333338,#0a0a0d 70%)!important}
+.layer-frame .layerPlate{height:56px;border:3px solid #9a9aa2;border-radius:16px;background:transparent!important;box-shadow:inset 0 0 0 2px #000,0 18px 26px #000a}
+.layer-back .layerPlate{height:40px;border-radius:14px}
+.glint{position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#ffffff45 46%,transparent 62%)}
+.notch{position:absolute;left:44%;top:5px;width:34px;height:7px;border-radius:99px;background:#000}
+.cellMark{position:absolute;left:16px;top:12px;font-style:normal;font-size:10px;letter-spacing:.22em;color:#8e8e96}
+.terminal{position:absolute;right:14px;top:10px;width:22px;height:10px;background:repeating-linear-gradient(90deg,#c8a24a 0 3px,transparent 3px 6px)}
+.railBtn{position:absolute;right:-4px;top:16px;width:4px;height:22px;border-radius:3px;background:#c7c7cc}
+.port{position:absolute;left:44%;bottom:-3px;width:30px;height:5px;border-radius:3px;background:#000;box-shadow:inset 0 0 0 1px #5c5c60}
+.coil{position:absolute;left:42%;top:8px;width:44px;height:24px;border-radius:50%;border:2px solid #ffffff38;box-shadow:inset 0 0 0 5px #ffffff14}
+.screw{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e8e8ec,#55555c)}
+.screw.s1{left:10px;top:8px}.screw.s2{right:12px;bottom:8px}
+.layerLens{width:30px;height:30px;margin:17px 0 0 14px}
+@media(max-width:740px){.product.studio.twin{max-height:none;position:static}}

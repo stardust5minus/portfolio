@@ -162,7 +162,12 @@ function InsideView({color,part,setPart}){
    <button key={kind} className={'layer layer-'+kind+(part&&part!==kind?' dim':'')+(part===kind?' focus':'')}
     style={{'--i':i}} aria-pressed={part===kind} onClick={()=>setPart(part===kind?null:kind)}>
     <span className="layerPlate">{kind==='optics'&&<><i className="layerLens"/><i className="layerLens"/><i className="layerLens"/></>}
-     {kind==='board'&&<><i className="chip"/><i className="trace"/></>}</span>
+     {kind==='board'&&<><i className="chip"/><i className="trace"/><i className="screw s1"/><i className="screw s2"/></>}
+     {kind==='display'&&<i className="notch"/>}
+     {kind==='battery'&&<><i className="cellMark">LUMA CELL</i><i className="terminal"/></>}
+     {kind==='frame'&&<><i className="railBtn"/><i className="port"/></>}
+     {kind==='back'&&<i className="coil"/>}
+     {kind==='glass'&&<i className="glint"/>}</span>
     <span className="layerLabel"><b>{name}</b><small>{note}</small></span>
    </button>)}
  </div>
@@ -227,9 +232,9 @@ function StudioDevice({color,model}){
   {mode==='Detail'&&<p className="modeCaption">02 / OPTICS — Every detail matters. Hover a lens; the optics open in profile.</p>}
   {mode==='Inside'&&<p className="modeCaption">03 / INSIDE — Concept illustration, not engineering data. Click a layer to focus it.</p>}
   {mode==='Scale'&&<p className="modeCaption">04 / SCALE — Relative proportions only, until you calibrate with a real card.</p>}
-  <div className="featureBar">{turned&&<button onClick={home}>Reset ↺</button>}
+  {(mode==='Explore'||mode==='Detail')&&<div className="featureBar">{turned&&<button onClick={home}>Reset ↺</button>}
    {details.map(h=><button key={h.id} aria-pressed={feature===h.id} onClick={()=>toggle(h.id)}>{h.label}</button>)}
-  </div>
+  </div>}
   {spot?<div className="featureDetail" key={spot.id}>
    <div className="spec-kicker">{phone.name.toUpperCase()} / {spot.label.toUpperCase()}</div>
    <h3>{spot.title}</h3>
@@ -238,7 +243,7 @@ function StudioDevice({color,model}){
     <dl>{spot.rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
    </div>
    <div className="spec-note">Concept specifications · Illustration only</div>
-  </div>:<div className="twinHint">Drag 360° · Hover over a lens · Click for specs</div>}
+  </div>:<div className="twinHint">{{Explore:'Drag 360° · Hover over a lens · Click for specs',Detail:'Hover a lens to open the optics · Click for specs',Inside:'Click a layer to focus · Click again to release',Scale:'Compare against the card · Proportions, not physical size'}[mode]}</div>}
  </div>
 }
 function LumaMark(){
@@ -277,6 +282,9 @@ function Store({close}){
  const [order,setOrder]=React.useState([])
  const [light,setLight]=React.useState('Studio')
  const [copied,setCopied]=React.useState(false)
+ const [buyVisible,setBuyVisible]=React.useState(true)
+ const buyRef=React.useRef(null)
+ React.useEffect(()=>{const el=buyRef.current;if(!el)return;const io=new IntersectionObserver(([e])=>setBuyVisible(e.isIntersecting),{threshold:.2});io.observe(el);return()=>io.disconnect()},[cat,model])
  const phone=phoneModels[model]
  const appliedCredit=cart.some(i=>i.model!==undefined)?credit:0
  const total=Math.max(0,cart.reduce((sum,item)=>sum+item.price,0)-appliedCredit)
@@ -321,13 +329,13 @@ function Store({close}){
       <h3>Storage. <span className="cfgHint">How much space do you need?</span></h3>
       {specs.map((name,n)=><button key={name} className="option storageOption" aria-pressed={size===n} onClick={()=>choose(n)}><span className="storageMain"><b>{name}</b><small className="storageGuide">{storageGuide[n][0]} {storageGuide[n][1]}</small></span><small>${phone.base+n*150}</small></button>)}
       <p className={'sxStock '+stockKind}><i/>{stockLabel}{stockKind==='out'?' — try another finish or storage.':''}</p>
-      <button className="buy" disabled={stockKind==='out'} onClick={addPhone}>{stockKind==='out'?'Sold out':'Add to bag　·　$'+price}</button>
+      <button ref={buyRef} className="buy" disabled={stockKind==='out'} onClick={addPhone}>{stockKind==='out'?'Sold out':'Add to bag　·　$'+price}</button>
       <Financing amount={price}/>
       <TradeIn credit={credit} setCredit={setCredit}/>
       <Pairing finishName={finishes[color][0]} light={finishes[color][1]} dark={finishes[color][2]} bag={cart} add={item=>update(c=>[...c,item])}/>
      </div></div>
     <ShopTabs models={phoneModels} current={model} pick={pickModel} model={model} name={phone.name}/>
-    <div className="buyBar"><div><b>{phone.name}</b><small>{finishes[color][0]} · {specs[size]}</small></div>
+    <div className="buyBar" data-show={!buyVisible} aria-hidden={buyVisible}><div><b>{phone.name}</b><small>{finishes[color][0]} · {specs[size]}</small></div>
      <button className="copyCfg" onClick={()=>{navigator.clipboard?.writeText(phone.name+' · '+finishes[color][0]+' · '+specs[size]+' · $'+price);setCopied(true);setTimeout(()=>setCopied(false),1800)}}>{copied?'Copied ✓':'Copy configuration'}</button>
      <span className="buyBarPrice">${price}</span>
      <button className="buy" disabled={stockKind==='out'} onClick={addPhone}>{stockKind==='out'?'Sold out':'Add to bag'}</button></div>
