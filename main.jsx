@@ -343,7 +343,7 @@ function Store({close,initialColor=0,initialSize=0}){
      <div><div className="banner-cat">{cat}</div><h2>{phone.name}.</h2><p>{phone.tag} {phone.spec}.</p></div>
      <Device id={color} model={model}/>
     </div><div className="models" ref={modelsRef} role="group" aria-label="Scroll to switch phone models">{phoneModels.map((m,n)=>
-     <div key={m.name} className="model-card" aria-pressed={model===n} onClick={()=>pickModel(n)}>
+     <div key={m.name} className="model-card" role="button" tabIndex={0} aria-label={'View '+m.name} aria-pressed={model===n} onClick={()=>pickModel(n)} onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickModel(n)}}}>
       <button className="wishBtn" aria-label={(wish.includes(n)?'Remove ':'Save ')+m.name+(wish.includes(n)?' from':' to')+' wishlist'} title={wish.includes(n)?'Saved':'Save for later'} aria-pressed={wish.includes(n)} onClick={e=>{e.stopPropagation();setWish(w=>w.includes(n)?w.filter(x=>x!==n):[...w,n])}}>{wish.includes(n)?'♥':'♡'}</button>
       <Device id={m.finish} model={n}/><b>{m.name}</b><small>{m.tag}</small><span>From ${m.base}</span>
      </div>)}</div><div className="modelScrollHint"><span aria-hidden="true">↕</span> Scroll over the models to switch phones</div>
@@ -473,7 +473,7 @@ function LumaStudy(){
    </div></div>
   </article>
   <a className="returnLink" href="./#work">← Back to selected work</a>
-  <dialog className="shopDialog" aria-label="Luma demo store" ref={store}><Store close={()=>store.current.close()} initialColor={color} initialSize={size}/></dialog>
+  <dialog className="shopDialog" aria-label="Luma demo store" ref={store} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}><Store close={()=>store.current.close()} initialColor={color} initialSize={size}/></dialog>
  </main>
 }
 function App(){
@@ -517,7 +517,7 @@ function App(){
    </div>
    <div className="foot-line"><span>✳ Jane Lou</span><span>UI/UX · UX Research · Language technology</span></div>
   </footer>
-  <dialog className="shopDialog" aria-label="Luma demo store" ref={store}><Store close={()=>store.current.close()}/></dialog><dialog ref={dialog}><button autoFocus onClick={()=>dialog.current.close()}>Close ×</button><p>{p[6]} / {p[0]}</p><h2>{p[2]}</h2><p>{p[3]}</p>{p[4]&&<a className="dialog-link" href={p[4]} target="_blank" rel="noreferrer">{p[5]}</a>}</dialog>
+  <dialog className="shopDialog" aria-label="Luma demo store" ref={store} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}><Store close={()=>store.current.close()}/></dialog><dialog ref={dialog}><button autoFocus onClick={()=>dialog.current.close()}>Close ×</button><p>{p[6]} / {p[0]}</p><h2>{p[2]}</h2><p>{p[3]}</p>{p[4]&&<a className="dialog-link" href={p[4]} target="_blank" rel="noreferrer">{p[5]}</a>}</dialog>
  </main>
 }
 const route=new URLSearchParams(location.search).get('project')
