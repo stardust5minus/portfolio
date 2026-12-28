@@ -2,7 +2,7 @@ import {useSpin} from './useSpin.jsx'
 import {Gear,ProductArt} from './Gear.jsx'
 import About from './About.jsx'
 import {Device,finishes} from './LumaProducts.jsx'
-import {ShopTabs,Pairing,TradeIn,Quiz,Financing,stockFor,UnboxingTracking} from './ShopExtras.jsx'
+import {ShopTabs,Pairing,TradeIn,Quiz,Financing,BatteryDay,phoneSpecs,stockFor,UnboxingTracking} from './ShopExtras.jsx'
 import React from "react"
 
 function Orbit(){
@@ -149,12 +149,12 @@ function InsideView({color,model,part,setPart,explode}){
 function ScaleView({model,name}){
  const mm=[[147.6,71.6],[159.9,76.7],[137.9,66.4],[155.1,130.1]][model]
  const [h,w]=mm
- return <div className="scaleView">
-  <div className="scalePhone" style={{aspectRatio:w+'/'+h}}><small>{name}</small></div>
-  <div className="scaleCard"><small>Credit card</small></div>
-  <div className="dim dimH"><span>{h} mm</span></div>
-  <div className="dim dimW"><span>{w} mm</span></div>
- </div>
+ const [hand,setHand]=React.useState('M'),[calibration,setCalibration]=React.useState(100)
+ return <div className="scaleLab"><div className="scaleView" style={{'--calibration':calibration/100}}>
+  <div className="scalePhone" style={{aspectRatio:w+'/'+h}}><small>{name}</small></div><div className="scaleCard"><small>85.6 × 54 mm card</small></div>
+  <div className="dim dimH"><span>{h} mm</span></div><div className="dim dimW"><span>{w} mm</span></div><div className="scaleThickness">Side profile <b>7.8 mm</b><i/></div>
+  <div className={'handReach hand-'+hand}><i/><span>One-hand reach</span></div>
+ </div><div className="scaleControls"><div><b>Hand reach</b><div className="sxChips">{['S','M','L'].map(v=><button key={v} aria-pressed={hand===v} onClick={()=>setHand(v)}>{v}</button>)}</div></div><label>Calibrate to your card <output>{calibration}%</output><input type="range" min="85" max="115" value={calibration} onChange={e=>setCalibration(Number(e.target.value))}/></label></div><p className="scaleDisclaimer">Illustrative comparison. Adjust until the card matches a physical card on your screen; this cannot guarantee real-world sizing across displays.</p></div>
 }
 
 function StudioDevice({color,model}){
@@ -250,6 +250,7 @@ function StudioDevice({color,model}){
    </div>
    <div className="spec-note">Concept specifications · Illustration only</div>
   </div>:<div className="twinHint">{{Explore:'Drag 360° · Hover over a lens · Click for specs',Detail:'Hover a lens to open the optics · Click for specs',Inside:'03 / INSIDE — Concept illustration, not engineering data · Click a layer to focus',Scale:'Compare against the card · Proportions, not physical size'}[mode]}</div>}
+  {mode==='Detail'&&<div className={'lensStudy lens-'+lens}><div className="lensScene"><i/><b>HORIZON STUDY</b><span/><small>{['1× MAIN','0.5× ULTRAWIDE',triple?'5× TELEPHOTO':'TELEPHOTO · PRO'][lens]}</small></div><div className="lensChoices" role="group" aria-label="Camera lens simulation">{['1× Main','0.5× Ultra wide',triple?'5× Telephoto':'Telephoto · Pro'].map((v,n)=><button key={v} disabled={n===2&&!triple} aria-pressed={lens===n} onClick={()=>pick(n)}>{v}</button>)}</div><small className="lensDisclaimer">Concept framing simulation · not a real camera capture</small></div>}
  </div>
 }
 function LumaMark(){
@@ -275,16 +276,32 @@ const phoneModels=[
  {name:'Luma One Mini',tag:'Small hand. Big day.',base:649,spec:'5.8″ OLED · 48 MP dual camera · 148 g',finish:1},
  {name:'Luma One Fold',tag:'Opens like a book.',base:1499,spec:'7.6″ folding OLED · 50 MP triple camera',finish:0}
 ]
-function Store({close,initialColor=0,initialSize=0}){
- const [cart,update]=React.useState([])
- const [page,go]=React.useState('shop')
+const modelKeys=['one','pro','mini','fold']
+function readStoreConfig(){
+ const q=new URLSearchParams(location.search),model=Math.max(0,modelKeys.indexOf(q.get('model')||'one'))
+ const color=Math.max(0,finishes.findIndex(([n])=>n.toLowerCase()===q.get('finish')?.toLowerCase()))
+ const size=({128:0,256:1,512:2})[q.get('storage')]??0
+ return{model,color,size}
+}
+function bundleItems(){
+ const q=new URLSearchParams(location.search),bundle=q.get('bundle'),items=(q.get('items')||'phone,watch,buds').split(','),c=finishes.findIndex(([n])=>n===q.get('finish'))
+ if(!bundle)return[]
+ const color=Math.max(0,c),size=({128:0,256:1,512:2})[q.get('storage')]??1,phone=phoneModels[Math.max(0,modelKeys.indexOf(q.get('model')||'one'))]
+ const all={phone:{name:phone.name,detail:finishes[color][0]+' / '+['128 GB','256 GB','512 GB'][size],price:phone.base+size*150,color,model:Math.max(0,modelKeys.indexOf(q.get('model')||'one'))},watch:{name:'Luma Watch S',detail:'AMOLED · sleep & recovery tracking',price:299,category:'SmartWatch',index:0,light:'#ffe3c2',dark:'#e08a4c'},buds:{name:'Luma Buds Air',detail:'Open fit · 30 h with case',price:129,category:'Earphones',index:0,light:'#e3e0ff',dark:'#7a6fd0'},halo:{name:'Luma Halo',detail:'Over-ear · 60 h battery',price:349,category:'Headphones',index:0,light:'#d2ecff',dark:'#3c7ab0'},case:{name:'Mag Case',detail:'Snap-on · recycled shell',price:49,category:'Accessories',index:0,light:'#ffe9d2',dark:'#c07a3c'}}
+ const discount=bundle==='student'?70:bundle==='travel'?50:0
+ return [...items.filter(k=>all[k]).map(k=>all[k]),...(discount?[{name:bundle==='student'?'Student set saving':'Travel set saving',detail:'Concept bundle discount',price:-discount,category:'Accessories',index:1,light:'#dce8ff',dark:'#596d91'}]:[])]
+}
+function Store({close,initialColor,initialSize}){
+ const initial=readStoreConfig()
+ const [cart,update]=React.useState(bundleItems)
+ const [page,go]=React.useState(()=>new URLSearchParams(location.search).has('bundle')?'cart':'shop')
  const [cat,setCat]=React.useState(()=>{
   const requested=new URLSearchParams(location.search).get('cat')
   return ['SmartPhone','SmartWatch','Earphones','Headphones','Accessories'].includes(requested)?requested:'SmartPhone'
  })
- const [color,tint]=React.useState(initialColor)
- const [size,choose]=React.useState(initialSize)
- const [model,setModel]=React.useState(0)
+ const [color,tint]=React.useState(initialColor??initial.color)
+ const [size,choose]=React.useState(initialSize??initial.size)
+ const [model,setModel]=React.useState(initial.model)
  const [credit,setCredit]=React.useState(0)
  const [wish,setWish]=React.useState([])
  const [recent,setRecent]=React.useState([])
@@ -292,20 +309,38 @@ function Store({close,initialColor=0,initialSize=0}){
  const [light,setLight]=React.useState('Studio')
  const [copied,setCopied]=React.useState(false)
  const [buyVisible,setBuyVisible]=React.useState(true)
- const buyRef=React.useRef(null)
- React.useEffect(()=>{const el=buyRef.current;if(!el)return;const io=new IntersectionObserver(([e])=>setBuyVisible(e.isIntersecting),{threshold:.2});io.observe(el);return()=>io.disconnect()},[cat,model])
+ const buyRef=React.useRef(null), orderHeading=React.useRef(null)
+ const [bagMessage,setBagMessage]=React.useState('')
+ React.useEffect(()=>{const el=buyRef.current;if(!el)return;const io=new IntersectionObserver(([e])=>setBuyVisible(e.isIntersecting),{threshold:.2});io.observe(el);return()=>io.disconnect()},[cat,model,page])
  const phone=phoneModels[model]
  const appliedCredit=cart.some(i=>i.model!==undefined)?credit:0
  const total=Math.max(0,cart.reduce((sum,item)=>sum+item.price,0)-appliedCredit)
  const price=phone.base+size*150
- React.useEffect(()=>{tint(initialColor);choose(initialSize)},[initialColor,initialSize])
+ React.useEffect(()=>{if(!storeRef.current?.closest('dialog')?.open)return;const q=new URLSearchParams(location.search);q.set('project','luma');q.set('store','1');q.set('model',modelKeys[model]);q.set('finish',finishes[color][0].toLowerCase());q.set('storage',['128','256','512'][size]);history.replaceState(null,'','?'+q.toString())},[model,color,size])
  const specs=['128 GB','256 GB','512 GB']
  const storageGuide=[['For everyday essentials.','Social media, streaming and casual photography.'],['Room for more.','More photos, videos, apps and games.'],['Made for creators.','Large files, 4K videos and offline content.']]
  const cats=['SmartPhone','SmartWatch','Earphones','Headphones','Accessories']
- function addPhone(){
-  update([...cart,{name:phone.name,detail:finishes[color][0]+' / '+specs[size],price,color,model}]);go('cart')
+ function addToBag(item){
+  update(items=>[...items,item])
+  setBagMessage(item.name+' added to your bag.')
+  go('cart')
  }
- function pickModel(n){setModel(n);tint(phoneModels[n].finish);setRecent(r=>[n,...r.filter(x=>x!==n)].slice(0,3))}
+ function addPhone(){
+  addToBag({name:phone.name,detail:finishes[color][0]+' / '+specs[size],price,color,model})
+ }
+ React.useEffect(()=>setCopied(false),[model,color,size])
+ async function copyShareLink(){
+  const url=new URL(location.href)
+  url.search=new URLSearchParams({project:'luma',store:'1',model:modelKeys[model],finish:finishes[color][0].toLowerCase(),storage:String([128,256,512][size])})
+  url.hash=''
+  try{
+   await navigator.clipboard.writeText(url.href)
+   setCopied(true)
+  }catch{
+   setCopied('failed')
+  }
+ }
+ function pickModel(n){setCopied(false);setModel(n);tint(phoneModels[n].finish);setRecent(r=>[n,...r.filter(x=>x!==n)].slice(0,3))}
  const [stockLabel,stockKind]=stockFor(model,color,size)
  const storeRef=React.useRef(null),modelsRef=React.useRef(null),selectedModel=React.useRef(model),wheelState=React.useRef({delta:0,until:0})
  selectedModel.current=model
@@ -328,15 +363,19 @@ function Store({close,initialColor=0,initialSize=0}){
   strip.addEventListener('wheel',onWheel,{passive:false})
   return ()=>strip.removeEventListener('wheel',onWheel)
  },[cat,page])
- React.useLayoutEffect(()=>{storeRef.current.closest('dialog').scrollTop=0},[cat,page])
+ React.useLayoutEffect(()=>{
+  const dialog=storeRef.current.closest('dialog')
+  dialog.scrollTop=0
+  if(dialog.open&&page!=='shop')orderHeading.current?.focus({preventScroll:true})
+ },[cat,page])
  return <div className="store" ref={storeRef}>
   <div className="bar">
    <button onClick={close}>← Portfolio</button>
    <button className="logoBtn" onClick={()=>{setCat('SmartPhone');go('shop')}}><LumaMark/> Luma</button>
    <nav className="cats">{cats.map(c=><button key={c} aria-pressed={cat===c&&page==='shop'} onClick={()=>{setCat(c);go('shop')}}>{{SmartPhone:'Phones',SmartWatch:'Watches',Earphones:'Earbuds',Headphones:'Headphones',Accessories:'Accessories'}[c]}</button>)}<a className="aboutStoreLink" href="?project=luma-about">About</a></nav>
-   <button onClick={()=>go('cart')}>Bag ({cart.length}){wish.length?' · ♥ '+wish.length:''}</button>
+   <button onClick={()=>{setBagMessage('');go('cart')}}>Bag ({cart.length}){wish.length?' · ♥ '+wish.length:''}</button>
   </div>
-  <div className="shelf" key={page+cat}>
+  <div className="shelf" data-store-page={page} key={page+cat}>
    <div className="notice">CONCEPT STORE　 /　 No real payments</div>
    {page==='shop'?(cat==='SmartPhone'?<>
     <div className="banner b-SmartPhone">
@@ -364,14 +403,16 @@ function Store({close,initialColor=0,initialSize=0}){
       <TradeIn credit={credit} setCredit={setCredit}/>
       <Pairing finishName={finishes[color][0]} light={finishes[color][1]} dark={finishes[color][2]} bag={cart} add={item=>update(c=>[...c,item])}/>
      </div></div>
+    <BatteryDay capacity={Number(phoneSpecs[model].battery.match(/[\d,]+/)[0].replace(',',''))}/>
     <ShopTabs models={phoneModels} current={model} pick={pickModel} model={model} name={phone.name}/>
     <div className="buyBar" data-show={!buyVisible} aria-hidden={buyVisible} inert={buyVisible}><div><b>{phone.name}</b><small>{finishes[color][0]} · {specs[size]}</small></div>
-     <button className="copyCfg" onClick={()=>{navigator.clipboard?.writeText(phone.name+' · '+finishes[color][0]+' · '+specs[size]+' · $'+price);setCopied(true);setTimeout(()=>setCopied(false),1800)}}>{copied?'Copied ✓':'Copy configuration'}</button>
+      <button className="copyCfg" onClick={copyShareLink}>{copied===true?'Share link copied ✓':copied==='failed'?'Could not copy · retry':'Copy share link'}</button>
      <span className="buyBarPrice">${price}</span>
      <button className="buy" disabled={stockKind==='out'} onClick={addPhone}>{stockKind==='out'?'Sold out':'Add to bag'}</button></div>
     </>:
-    <Gear category={cat} items={catalog[cat]} add={item=>{update([...cart,item]);go('cart')}}/>):    page==='done'?<UnboxingTracking items={order} close={close}/>:
-    <><h2>{page==='cart'?'Your bag':'Review order'}</h2>
+    <Gear category={cat} items={catalog[cat]} add={addToBag}/>):    page==='done'?<UnboxingTracking items={order} close={close}/>:
+    <><h2 ref={orderHeading} tabIndex={-1}>{page==='cart'?'Your bag':'Review order'}</h2>
+    {page==='cart'&&bagMessage&&<p className="bagFeedback" role="status">{bagMessage}</p>}
     {!cart.length&&<p>Your bag is empty.</p>}
     {cart.map((item,n)=><div className="line" key={n}>
      {item.color!==undefined?<Device id={item.color} model={item.model}/>:
@@ -440,7 +481,7 @@ function LumaStudy(){
     <p>In the store, you can inspect the front and back together and explore the camera lenses. The finish updates in place, and the purchase button shows the price of your configuration.</p>
     <p>Try changing the finish and storage in this smaller version of the configurator.</p>
    </div></div>
-   <section className="studyShowcase" aria-label="Scroll through the product interaction">
+   <section className="studyShowcase" id="story-motion" aria-label="Scroll through the product interaction">
     <div className="showcaseBeats">
      <article className={'showcaseBeat'+(storyBeat===0?' isActive':'')} data-beat="0" ref={el=>beatRefs.current[0]=el}><span>01 / FINISH</span><h3>See the color in context.</h3><p>The phone stays visible while the finish changes in place.</p></article>
      <article className={'showcaseBeat'+(storyBeat===1?' isActive':'')} data-beat="1" ref={el=>beatRefs.current[1]=el}><span>02 / CAMERA</span><h3>Inspect the details.</h3><p>Open the camera note to see a concept lens stack.</p></article>
@@ -448,7 +489,7 @@ function LumaStudy(){
     </div>
     <div className={'showcaseDevice beat-'+storyBeat} data-beat={storyBeat}><Device id={color} interactive/><span className="showcaseMarker">LUMA ONE · {['FINISH','CAMERA','CONFIG'][storyBeat]}</span></div>
    </section>
-   <div className="sample" data-light={light}>
+   <div className="sample" id="interaction-preview" data-light={light}>
     <div className="sampleDeviceWrap">
      <Device id={color} interactive/>
      <button className="cameraHotspot" aria-expanded={cameraOpen} aria-label={cameraOpen?'Close camera detail':'Explore camera detail'} onClick={()=>setCameraOpen(!cameraOpen)}><i/>Camera detail</button>
@@ -465,7 +506,8 @@ function LumaStudy(){
      <button className="demoLink configStoreLink" onClick={open}>Try this configuration in the store ↗</button>
     </div>
    </div>
-   <div className="chapter"><div className="label">03　 /　 NEXT TEST</div><div>
+   <section className="studyPrinciples" id="design-principles"><div className="label">03　 /　 DESIGN PRINCIPLES</div><h2>Three rules behind the experience.</h2><div className="principleCards"><a href="#interaction-preview"><small>01 / PRODUCT FIRST</small><b>Keep the phone in view.</b><span>Finish, storage and price stay beside the product as the configuration changes.</span><i>Try the configurator ↘</i></a><a href="#story-motion"><small>02 / MOTION WITH PURPOSE</small><b>Let motion explain.</b><span>Scroll through the story to see the device turn as each interaction comes into focus.</span><i>Explore the scroll sequence ↘</i></a><a href="#interaction-preview"><small>03 / INFORMATION WITHOUT NOISE</small><b>Reveal detail on demand.</b><span>Camera notes and plain language appear when someone asks for them.</span><i>Open camera detail ↘</i></a></div></section>
+   <div className="chapter"><div className="label">04　 /　 NEXT TEST</div><div>
     <h2>Where do people hesitate?</h2>
     <p>I’d ask five people to choose a Glacier Luma One with 256 GB of storage. Before they open the bag, I’d ask them to name the finish and price, and note which details they go back to check.</p>
     <p>On mobile, I’d compare tapping the phone to flip it with a labeled front/back control.</p>
@@ -490,21 +532,29 @@ function App(){
   els.forEach(el=>io.observe(el))
   return ()=>io.disconnect()
  },[])
- return <main>
-  <header><b>✳ &nbsp; Jane Lou</b><nav><a href="#work">Selected work ↓</a><a href="#about">About</a></nav></header>
-  <div className="stage"><Orbit/></div><h2 id="work">Selected work</h2>
-  <section>{[0,2,1].map(n=>{const [name,type]=projects[n];return (
-   <div className="projectItem" key={name}>
-   <button onClick={()=>{if(!n){store.current.showModal();return}select(n);dialog.current.showModal()}}>
+ return <main className="portfolioHome" id="top">
+  <header><a className="portfolioName" href="#top">✳ Jane Lou</a><nav><a href="#work">Selected work ↓</a><a href="#about">About</a></nav></header>
+  <div className="stage"><Orbit/></div><div className="workHeading"><h2 id="work">Selected work</h2><p>Product design, interaction, and research tools.</p></div>
+  <section className="portfolioProjects" aria-labelledby="work">{[0,2,1].map(n=>{
+   const [name,type]=projects[n]
+   const descriptions=['A concept store for inspecting a phone and configuring it while keeping the device in view.','A bilingual workspace for reviewing Mandarin transcripts and checking audio alignment.','A mobile focus timer designed to start a session in one tap.']
+   function openProject(){
+    if(n===0){store.current.showModal();return}
+    select(n)
+    dialog.current.showModal()
+   }
+   return <article className={'projectItem project-'+n} key={name}>
     <div className={'cover c'+n}>
      {n===1?<div className="phone"><small>9:41　　　　 ● ▰</small><strong>Focus</strong><div className="timer">25:00</div><span>Start session</span></div>:
      n===2?<SpeechCover/>:
-     <div className="poster"><div><div className="stamp"><LumaMark/>　CONCEPT STORE</div><div className="brand">Luma One</div><div className="openShop">Try the store ↗</div></div>
+     <div className="poster"><div><div className="stamp"><LumaMark/>　CONCEPT STORE</div><div className="brand">Luma One</div></div>
      <Device id={0} interactive/></div>}
-    </div>    <h2>{name} ↗</h2>{n===0?'E-commerce · Interaction design':type} · {n===2?'Real project':'Concept'}
-   </button>
-   {n===0&&<a className="studyLink" href="?project=luma">View case study ↗</a>}
-   </div>)})}</section>
+    </div>    <div className="projectCaption">
+     <div><div className="projectMeta">{n===0?'E-commerce · Interaction design':type} · {n===2?'Research lab project':'Concept'}</div><h3>{name}</h3><p>{descriptions[n]}</p></div>
+     <div className="projectActions">{n===0&&<a href="?project=luma">Read case study ↗</a>}<button onClick={openProject}>{n===0?'Try the store ↗':'View project ↗'}</button></div>
+    </div>
+   </article>
+  })}</section>
   <footer id="about">
    <h2>About</h2>
    <div className="about-grid">

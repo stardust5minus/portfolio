@@ -54,3 +54,6 @@ Standalone brand narrative at ?project=luma-about: restrained scroll reveals, la
 Orbital hero interaction: product models travel at a slow, restrained pace around the Luma One centerpiece. Hover or keyboard focus pauses motion; click pins a product and reveals a short description plus a direct store link. The motion toggle pauses the entire orbit, and reduced-motion disables orbital animation.
 
 Case Study interactions: scroll-linked sticky phone scene, tappable camera-stack explainer, and a finish/storage selector whose current state is passed into the concept store. The active configuration updates price and summary together.
+
+## Interactive product tools
+The Luma concept now includes a configurable ecosystem bundle that opens in the demo bag, shareable model/finish/storage query parameters, a visual focal-length comparison, an illustrative battery-day timeline, hand-reach and card calibration in Scale, and a visual-only ANC noise simulation. Case Study principles point to the implemented interactions. These are concept demonstrations; camera framing, battery drain, bundle pricing, and physical sizing are not measured product claims.

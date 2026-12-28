@@ -36,6 +36,17 @@ function DeferredArt({category,index,light,dark}){
  </div>
 }
 
+function EcosystemBuilder(){
+ const presets={student:{label:'Student set',items:['phone','watch','buds'],saving:70},travel:{label:'Travel set',items:['phone','buds','halo','case'],saving:50}}
+ const options={phone:{name:'Luma One',category:'SmartPhone',price:949},watch:{name:'Watch S',category:'SmartWatch',price:299},buds:{name:'Buds Air',category:'Earphones',price:129},halo:{name:'Halo',category:'Headphones',price:349},case:{name:'Mag Case',category:'Accessories',price:49}}
+ const [preset,setPreset]=React.useState('student'),[chosen,setChosen]=React.useState(presets.student.items),[color,setColor]=React.useState(0)
+ const [name,light,dark]=finishes[color],discount=presets[preset].saving
+ const total=chosen.reduce((sum,key)=>sum+options[key].price,0)-discount
+ function choosePreset(id){setPreset(id);setChosen(presets[id].items)}
+ function addBundle(){const q=new URLSearchParams({project:'luma',store:'1',bundle:preset,items:chosen.join(','),finish:name,storage:'256',model:'one'});location.href='?'+q.toString()}
+ return <div className="ecosystemBuilder" aria-labelledby="bundleTitle"><div className="builderIntro"><div><small>BUILD YOUR LUMA SET</small><h3 id="bundleTitle">Everything in sync.</h3><p>Choose your devices. The finish preview follows your phone.</p></div><div className="presetSwitch" role="group" aria-label="Bundle preset">{Object.entries(presets).map(([id,p])=><button key={id} aria-pressed={preset===id} onClick={()=>choosePreset(id)}>{p.label}</button>)}</div></div><div className="bundleColors" role="group" aria-label="Bundle color">{finishes.map(([n,c],i)=><button key={n} aria-label={n} title={n} aria-pressed={color===i} style={{'--swatch':c}} onClick={()=>setColor(i)}/>)}</div><div className="bundlePreview" aria-label={'Selected devices in '+name}>{chosen.map(id=>{const item=options[id];return <div key={id}><div className="bundlePreviewArt">{id==='phone'?<Device id={color}/>:<DeferredArt category={item.category} index={0} light={light} dark={dark}/>}</div><small>{item.name}</small></div>})}</div><div className="bundleOptions">{Object.entries(options).map(([id,item])=><label key={id} className={chosen.includes(id)?'selected':''}><input type="checkbox" checked={chosen.includes(id)} onChange={()=>setChosen(v=>v.includes(id)?v.filter(x=>x!==id):[...v,id])}/><span><b>{item.name}</b><small>{item.category}</small></span><strong>${item.price}</strong></label>)}</div><div className="bundleTotal"><span><small>{presets[preset].label} · save ${discount}</small><b>Set total</b></span><strong>${total}</strong><button disabled={!chosen.length} onClick={addBundle}>Add set to bag <span aria-hidden="true">↗</span></button></div><p className="bundleNote">Concept bundle pricing. The selected set opens in the demo store bag.</p></div>
+}
+
 export default function About(){
  const page=React.useRef(null),hero=React.useRef(null)
  const [paused,setPaused]=React.useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -86,7 +97,7 @@ export default function About(){
     <p>Technology that helps people connect naturally with everyday life.</p>
     <a className="aboutTextLink" href="#philosophy">Discover Luma <span aria-hidden="true">↓</span></a>
    </div>
-   <div className={'heroOrbit'+(orbitFocus?' hasOrbitFocus':'')} data-focus={orbitFocus||''} onPointerMove={parallax} onPointerLeave={e=>{e.currentTarget.style.setProperty('--pointer-x',0);e.currentTarget.style.setProperty('--pointer-y',0)}} aria-label="Interactive Luma product orbit">
+   <div className={'heroOrbit aboutReveal'+(orbitFocus?' hasOrbitFocus':'')} data-focus={orbitFocus||''} onPointerMove={parallax} onPointerLeave={e=>{e.currentTarget.style.setProperty('--pointer-x',0);e.currentTarget.style.setProperty('--pointer-y',0)}} aria-label="Interactive Luma product orbit">
     <div className="heroHorizon"/><div className="orbitRing orbitRingOuter"/><div className="orbitRing orbitRingInner"/>
     <div className="heroProduct heroPhone"><Device id={0} interactive/></div>
     {orbitProducts.map((item,i)=><div key={item.id} className={'orbitTrack orbitTrack-'+item.id}>
@@ -113,7 +124,7 @@ export default function About(){
    <div className="craftHeading aboutReveal"><div className="aboutEyebrow"><span>03</span><i/> MATERIAL STUDY</div><h2 id="craftTitle">Craftsmanship in every detail.</h2><p>Premium materials, precise engineering and a calm, considered finish — built to feel better, for longer.</p></div>
    <div className={'aboutMacro aboutReveal material-'+materials[material].className} data-material={material}>
     <div className="macroLight"/>
-    <div className="macroPhone"><Device id={material==='glacier'?0:material==='metal'?2:1} interactive/></div>
+    <div className={'macroPhone surface-'+material}><Device id={material==='metal'?2:0} interactive/></div>
     <svg className="annotationLines" viewBox="0 0 1000 640" preserveAspectRatio="none" aria-hidden="true">
      <path className={material==='glass'?'active':''} d="M610 214H785V172H885"/><path className={material==='metal'?'active':''} d="M420 390H200V426H94"/><path className={material==='glacier'?'active':''} d="M660 472H806V516H920"/>
     </svg>
@@ -136,6 +147,7 @@ export default function About(){
     </button>)}
     <div className="ecosystemLinks" aria-hidden="true"><i/><i/><i/></div>
    </div>
+   <EcosystemBuilder/>
   </section>
 
   <section className="aboutSection responsibility" id="responsibility" aria-labelledby="responsibilityTitle">

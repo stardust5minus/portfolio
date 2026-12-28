@@ -126,6 +126,23 @@ export function Financing({amount}){
  </div>
 }
 
+export function BatteryDay({capacity=5400}){
+ const [hour,setHour]=React.useState(8)
+ const labels=['Standby','Commute · navigation','Photo session','Video · streaming']
+ const rates=[1.1,5.4,7.2,4.1]
+ const scenario=h=>h<8?0:h<10?1:h<13?0:h<15?2:h<19?3:0
+ const drain=Array.from({length:Math.max(0,hour-8)},(_,i)=>rates[scenario(i+8)]).reduce((a,b)=>a+b,0)
+ const percent=Math.max(0,Math.round(100-drain))
+ const points=Array.from({length:15},(_,i)=>{const h=8+i;const d=Array.from({length:Math.max(0,h-8)},(_,j)=>rates[scenario(j+8)]).reduce((a,b)=>a+b,0);return `${i*25},${100-Math.max(0,100-d)*.78}`}).join(' ')
+ return <section className="sx sxBattery"><div className="batteryHead"><div><small>CONCEPT SIMULATION</small><h3>A day with Luma One</h3></div><b>{capacity.toLocaleString()} mAh</b></div><div className="batteryGraph"><svg viewBox="0 0 350 110" role="img" aria-label="Illustrative battery level curve"><defs><linearGradient id="batteryFill" x1="0" x2="0" y1="0" y2="1"><stop stopColor="#91eeff" stopOpacity=".3"/><stop offset="1" stopColor="#91eeff" stopOpacity="0"/></linearGradient></defs><polyline points={'0,100 '+points+' 350,30 350,110 0,110'} fill="url(#batteryFill)" stroke="none"/><polyline points={points} fill="none" stroke="#91eeff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg><div className="batteryNow"><span>At {String(hour).padStart(2,'0')}:00</span><b>{percent}%</b></div></div><div className="batteryAxis"><span>08:00</span><span>16:00</span><span>22:00</span></div><input type="range" min="8" max="22" value={hour} aria-label="Time of day" onChange={e=>setHour(Number(e.target.value))}/><div className="batteryScenario"><i/>{labels[scenario(hour)]}<span>Illustrative drain, not measured battery data</span></div></section>
+}
+
+export function NoiseReduction(){
+ const [anc,setAnc]=React.useState(false)
+ const before=[23,46,30,82,58,37,91,51,70,33,84,43,64,27,76,55,38,87,45,69]
+ return <section className={'sx sxNoise'+(anc?' ancOn':'')}><div><small>VISUAL SIMULATION · NO AUDIO</small><h3>Make room for focus.</h3><p>See how adaptive noise control could quiet a busy space.</p></div><div className="noiseWave" aria-label={anc?'Noise reduced in visual simulation':'Ambient noise visual simulation'}>{before.map((n,i)=><i key={i} style={{'--level':(anc?Math.max(8,n*.16):n)+'%','--delay':i*18+'ms'}}/>)}</div><button className="ancToggle" aria-pressed={anc} onClick={()=>setAnc(!anc)}><i/>{anc?'Noise control on':'Turn on noise control'}</button></section>
+}
+
 export function stockFor(model,color,size){
  if(model===1&&size===2&&color===0)return['Sold out in this finish','out']
  const n=(model*7+color*3+size*5)%4

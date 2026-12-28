@@ -895,3 +895,84 @@ button.sxPick{width:auto}
 
 /* Luma interaction polish */
 .store :where(button,a,[role="button"]):focus-visible,.study :where(button,a):focus-visible{outline:2px solid #91eeff;outline-offset:4px}.model-card{cursor:pointer;transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .25s,box-shadow .25s}.model-card:focus-visible{border-color:#91eeff;box-shadow:0 0 0 3px #91eeff55}.store .bar button,.store .bar a,.storageOption,.sxChips button,.featureBar button,.modeBar button{transition:background-color .22s ease,color .22s ease,border-color .22s ease,transform .25s cubic-bezier(.2,.7,.2,1)}.store .bar button:hover,.store .bar a:hover,.sxChips button:hover,.featureBar button:hover{transform:translateY(-2px)}.store button:active,.store [role="button"]:active,.study button:active{transform:scale(.985)}.modeBar button[aria-selected="true"]{color:#fff}.modeBar button:focus-visible{outline-offset:2px}.storageOption:hover{border-color:#8dbeff}.model-card .wishBtn{z-index:2}.shopDialog::backdrop{background:#03060dbb;backdrop-filter:blur(7px)}@media(prefers-reduced-motion:reduce){.model-card,.store .bar button,.store .bar a,.storageOption,.sxChips button,.featureBar button,.modeBar button{transition:none}}
+
+/* Lens field-of-view comparison */
+.lensStudy{position:absolute;right:3%;bottom:4%;z-index:3;width:min(250px,36%);padding:12px;border:1px solid #ffffff30;border-radius:15px;background:#10131bdd;color:#f5f6fa;backdrop-filter:blur(12px);animation:revealText .45s ease both}.lensScene{height:94px;position:relative;overflow:hidden;border-radius:9px;background:linear-gradient(#8eb5da 0 46%,#d5d8d0 47% 55%,#778c83 56% 100%);transition:transform .65s cubic-bezier(.2,.7,.2,1)}.lensScene:before{content:"";position:absolute;left:35%;bottom:13%;width:32%;height:48%;background:linear-gradient(90deg,#596c72,#d0c8ad,#52676c);clip-path:polygon(34% 0,67% 0,100% 100%,0 100%);opacity:.9}.lensScene:after{content:"";position:absolute;left:0;right:0;bottom:22%;height:1px;background:#ffffff8a;box-shadow:0 -14px 0 #ffffff52,0 14px 0 #ffffff42}.lensScene i{position:absolute;left:12%;top:21%;width:18px;height:18px;border-radius:50%;background:#f0dfa7;box-shadow:0 0 22px #fff5}.lensScene b,.lensScene small{position:absolute;left:10px;top:8px;font-size:7px;letter-spacing:.13em;color:#111a27}.lensScene small{top:auto;bottom:7px;z-index:2;color:#fff;font-size:8px}.lens-1 .lensScene:before,.lens-1 .lensScene:after{transform:scale(.76);transform-origin:center}.lens-2 .lensScene:before,.lens-2 .lensScene:after{transform:scale(1.55);transform-origin:52% 60%}.lensChoices{display:flex;gap:4px;margin-top:8px}.lensChoices button{flex:1;text-align:center;border:1px solid #ffffff24;border-radius:20px;padding:6px 3px;font-size:8px}.lensChoices button[aria-pressed=true]{background:#dfeeff;color:#141c28}.lensChoices button:disabled{opacity:.38}.lensDisclaimer{display:block;margin-top:7px;color:#9da9ba;font-size:8px}
+/* Scale lab */
+.scaleLab{width:100%;padding:20px 4% 8px;color:#252a32}.scaleView{height:260px;position:relative;display:flex;align-items:center;justify-content:center;gap:22px}.scalePhone{height:72%;width:auto;max-width:36%;position:relative;display:grid;place-items:end center;border:2px solid #60748d;border-radius:22px;background:linear-gradient(145deg,#d7e8f8,#8ea8c4);box-shadow:inset 0 0 0 5px #fff6,0 12px 25px #31415833;transform:scale(var(--calibration));transform-origin:center}.scalePhone small{font-size:9px;color:#344760;padding-bottom:12px}.scaleCard{height:38%;aspect-ratio:1.586;display:grid;place-items:center;border:1px solid #65758c;border-radius:8px;background:linear-gradient(145deg,#f0f2f4,#b9c4d3);transform:scale(var(--calibration));box-shadow:0 6px 16px #3348}.scaleCard small{font-size:8px;color:#36465d}.handReach{position:absolute;left:13%;top:11%;height:75%;width:70px;border:1px dashed #6d88aa;border-radius:44px 44px 34px 34px;opacity:.7;pointer-events:none}.handReach:before{content:"";position:absolute;left:16px;top:-34px;width:38px;height:52px;border:1px dashed #6d88aa;border-radius:22px 22px 10px 10px}.handReach i{position:absolute;left:50%;top:45%;width:1px;height:1px;border-radius:50%;box-shadow:0 0 40px 20px #91b8e855}.handReach span{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);font-size:8px;white-space:nowrap;color:#53637a}.hand-S{transform:scale(.83);transform-origin:top left}.hand-L{transform:scale(1.13);transform-origin:top left}.scaleThickness{position:absolute;right:5%;bottom:5%;font-size:9px;color:#56657a}.scaleThickness i{display:block;width:90px;height:10px;margin-top:4px;border:1px solid #6f8199;border-radius:4px;background:linear-gradient(#b6c8db,#7188a2)}.scaleControls{display:grid;grid-template-columns:1fr 1.3fr;gap:14px;align-items:center}.scaleControls b,.scaleControls label{font-size:11px}.scaleControls .sxChips{margin-top:8px}.scaleControls label{display:grid;grid-template-columns:1fr auto;gap:6px}.scaleControls label input{grid-column:1/-1;width:100%;accent-color:#326da8}.scaleControls output{font-variant-numeric:tabular-nums}.scaleDisclaimer{font-size:9px!important;color:#59677a!important;margin:12px 0 0!important;line-height:1.45!important}
+/* Case study principles */
+.studyPrinciples{padding:clamp(58px,8vw,110px) 0;border-top:1px solid #ffffff24;border-bottom:1px solid #ffffff24}.studyPrinciples h2{margin:18px 0 34px!important}.principleCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.principleCards a{display:flex;flex-direction:column;min-height:220px;padding:20px;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(145deg,#151925,#0b0d13);text-decoration:none;transition:transform .35s,border-color .3s,background .3s}.principleCards a:hover{transform:translateY(-5px);border-color:#91eeff66;background:linear-gradient(145deg,#1b2635,#0b0d13)}.principleCards small{color:#91eeff;font:9px monospace;letter-spacing:.13em}.principleCards b{margin:22px 0 8px;font-size:18px;font-weight:500}.principleCards span{font-size:12px;line-height:1.5;color:#b8bfce}.principleCards i{margin-top:auto;padding-top:18px;color:#dbeaff;font-size:10px;font-style:normal}
+@media(max-width:740px){.lensStudy{right:2%;bottom:2%;width:46%}.lensScene{height:78px}.scaleView{height:220px}.principleCards{grid-template-columns:1fr}.principleCards a{min-height:175px}.principleCards b{margin-top:15px}}
+
+/* Illustrative battery and ANC interaction modules */
+.sxBattery,.sxNoise{margin:36px 0;padding:22px;border:1px solid #ffffff24;border-radius:20px;background:linear-gradient(140deg,#121925,#090c12);color:#f1f4fb}.batteryHead{display:flex;align-items:start;justify-content:space-between;gap:16px}.batteryHead small,.sxNoise>div:first-child>small{font:9px monospace;letter-spacing:.14em;color:#92a8c5}.batteryHead h3,.sxNoise h3{font-size:22px;font-weight:450;letter-spacing:-.035em;margin:8px 0}.batteryHead>b{font-size:12px;color:#b8cbe4}.batteryGraph{height:130px;position:relative;margin-top:10px}.batteryGraph svg{width:100%;height:100%;overflow:visible}.batteryNow{position:absolute;right:2%;top:10%;display:flex;flex-direction:column;align-items:end;gap:3px}.batteryNow span{font-size:9px;color:#a9b8ca}.batteryNow b{font-size:28px;font-weight:450;color:#c6e2ff;font-variant-numeric:tabular-nums}.batteryAxis{display:flex;justify-content:space-between;color:#8794a8;font-size:9px}.sxBattery input[type=range]{width:100%;margin:14px 0;accent-color:#91eeff}.batteryScenario{display:flex;align-items:center;gap:8px;font-size:11px;color:#d8e1ee}.batteryScenario i{width:7px;height:7px;border-radius:50%;background:#91eeff;box-shadow:0 0 10px #91eeff}.batteryScenario span{margin-left:auto;color:#77869b;font-size:8px}.sxNoise{display:grid;grid-template-columns:1fr 1.3fr;align-items:center;gap:20px}.sxNoise p{font-size:11px;color:#aeb9c9;line-height:1.5}.noiseWave{height:76px;display:flex;align-items:center;justify-content:center;gap:4px;padding:8px;border-radius:12px;background:linear-gradient(180deg,#ffffff08,#ffffff02)}.noiseWave i{flex:1;height:var(--level);min-height:3px;max-height:92%;border-radius:4px;background:linear-gradient(180deg,#a9c9f8,#6985ac);transition:height .55s cubic-bezier(.2,.7,.2,1),background .4s;animation:noiseJitter 1.4s ease-in-out infinite alternate;animation-delay:var(--delay)}.ancOn .noiseWave i{background:linear-gradient(180deg,#91eeff,#658db2)}.ancToggle{grid-column:1/-1;justify-self:start;display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid #ffffff35;border-radius:99px;font-size:10px}.ancToggle i{width:8px;height:8px;border-radius:50%;background:#737f91;transition:background .25s,box-shadow .25s}.ancToggle[aria-pressed=true] i{background:#91eeff;box-shadow:0 0 12px #91eeff}
+@keyframes noiseJitter{from{transform:scaleY(.84)}to{transform:scaleY(1)}}
+@media(max-width:700px){.sxNoise{grid-template-columns:1fr;gap:10px}.batteryScenario{flex-wrap:wrap}.batteryScenario span{width:100%;margin:0}.sxBattery,.sxNoise{padding:17px}}
+@media(prefers-reduced-motion:reduce){.noiseWave i{animation:none;transition:none}}
+.sxBattery span,.sxNoise span{display:inline;font-size:inherit;background:transparent;color:inherit;border-radius:0;padding:0;margin:0;text-align:inherit}.batteryHead>b{display:block}.batteryNow span,.batteryScenario span{display:block}.batteryAxis span{display:inline}
+
+/* Portfolio home */
+.portfolioHome .portfolioName{font-size:18px;font-weight:650;letter-spacing:-.035em}
+.portfolioHome header a:hover{color:#91eeff}
+.portfolioHome .workHeading{position:relative;border-top:1px solid #ffffff24;padding:clamp(28px,5vw,60px) 0 28px;display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.portfolioHome #work{border:0;padding:0;margin:0;scroll-margin-top:32px}
+.workHeading p{margin:0;color:#a8adc2;font-size:14px}
+.portfolioProjects{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,4vw,54px)}
+.portfolioProjects .project-0{grid-column:1/-1}
+.portfolioProjects .cover{height:clamp(285px,31vw,420px);border:1px solid #ffffff25}
+.portfolioProjects .project-0 .cover{height:clamp(330px,48vw,600px)}
+.portfolioProjects .speech{box-sizing:border-box;padding:clamp(12px,2vw,25px)}
+.portfolioProjects .speech-bar{flex-wrap:wrap}
+.portfolioProjects .tiers div{flex-wrap:wrap}
+.portfolioProjects .phone{transform:rotate(-8deg) scale(.74)}
+.projectCaption{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:22px 0 0}
+.portfolioProjects .projectItem:not(.project-0) .projectCaption{flex-direction:column;align-items:flex-start}
+.projectMeta{color:#a6b0c9;font-size:12px}
+.projectCaption h3{font-size:clamp(27px,4vw,48px);font-weight:500;letter-spacing:-.05em;margin:6px 0}
+.projectCaption p{margin:0;max-width:55ch;color:#c9cbe0;line-height:1.55;font-size:15px}
+.projectActions{display:flex;flex-wrap:wrap;gap:8px}
+.projectActions :is(a,button){display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #ffffff38;border-radius:999px;text-decoration:none;white-space:nowrap;font-size:13px;transition:background-color .2s,color .2s}
+.projectActions a{background:#e9edff;color:#111321}
+.projectActions :is(a,button):hover{background:#91eeff;color:#111321}
+.portfolioHome :is(a,button):focus-visible{outline:2px solid #91eeff;outline-offset:4px}
+@media(max-width:740px){.portfolioProjects{grid-template-columns:1fr}.projectCaption{flex-direction:column;align-items:flex-start}.portfolioHome header nav{gap:14px}}
+@media(prefers-reduced-motion:reduce){.portfolioHome .projectActions :is(a,button){transition:none}}
+
+/* Store navigation and purchase feedback */
+.store .bar :is(button,a){flex-shrink:0}
+.store .cats button{position:relative}
+.store .cats button::after{content:"";position:absolute;inset:auto 12% -4px;height:2px;background:#91eeff;border-radius:2px;transform:scaleX(0);transition:transform .22s ease}
+.store .cats button[aria-pressed=true]::after{transform:scaleX(1)}
+.store .bagFeedback{width:fit-content;margin:0 0 20px;padding:10px 14px;border:1px solid #91eeff50;border-radius:12px;background:#91eeff12;color:#bceeff}
+@media(prefers-reduced-motion:no-preference){
+ .store .shelf > :is(.banner,.gear,.bagFeedback,h2){animation:storeEnter .32s cubic-bezier(.22,.8,.3,1) both}
+ @keyframes storeEnter{from{opacity:0;translate:0 7px}to{opacity:1;translate:0 0}}
+}
+@media(max-width:560px){
+ .store .cats{display:flex;justify-content:flex-start;overflow-x:auto;gap:10px;padding:4px 2px 9px;scrollbar-width:thin}
+ .store .buyBar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;bottom:8px}
+ .store .buyBar .copyCfg{grid-column:1;grid-row:2;justify-self:start}
+ .store .buyBar .buy{grid-column:2;grid-row:2;padding:10px 14px}
+}
+@media(prefers-reduced-motion:reduce){
+ .store .cats button::after,.store .buyBar{transition:none}
+}
+
+/* Keep camera controls in the layout so they cannot cover phone hotspots. */
+.store .studio.twin[data-mode="Detail"] .lensStudy{
+ position:relative;inset:auto;width:min(100%,380px);margin:12px auto 0;z-index:auto;
+}
+.store .lensChoices button{min-height:36px;font-size:11px}
+.store .lensScene:before,.store .lensScene:after{transition:transform .45s cubic-bezier(.22,.8,.3,1)}
+.store .lensScene span{display:none}
+.store .lensDisclaimer{font-size:10px}
+.store .product>*{min-width:0}
+.store .studio.twin[data-mode="Detail"]{max-height:none}
+@media(max-width:740px){
+ .store .studio.twin[data-mode="Detail"] .lensStudy{width:100%}
+ .store .config{padding-top:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ .store .lensScene:before,.store .lensScene:after{transition:none}
+ .store .lensStudy{animation:none}
+}
