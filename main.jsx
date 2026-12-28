@@ -221,7 +221,7 @@ function StudioDevice({color,model}){
   }
   dialog.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);update()
   return ()=>{cancelAnimationFrame(frame);dialog.removeEventListener('scroll',update);window.removeEventListener('resize',update);stage.style.removeProperty('--scroll-spin')}
- },[model])
+ },[model,mode])
  const feature=hover||active
  const spot=details.find(h=>h.id===(hover==='camera'?active:feature))
  function inspect(e){
@@ -324,6 +324,8 @@ function Store({close}){
   if(!strip||cat!=='SmartPhone'||page!=='shop')return
   const onWheel=e=>{
    if(Math.abs(e.deltaY)<Math.abs(e.deltaX))return
+   const direction=e.deltaY>0?1:-1
+   if((selectedModel.current===0&&direction<0)||(selectedModel.current===phoneModels.length-1&&direction>0)){wheelState.current.delta=0;return}
    e.preventDefault()
    const state=wheelState.current,now=performance.now()
    if(now<state.until)return

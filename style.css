@@ -878,3 +878,11 @@ button.sxPick{width:auto}
 }
 .sxPairRow i svg{width:34px;height:34px;overflow:visible}
 @media(max-width:520px){.sxPairRow{grid-template-columns:44px minmax(0,1fr) auto}}
+
+/* Scroll-linked Luma One rotation and model wheel affordance */
+.pair .rotor{transform:rotateY(calc(var(--angle) + var(--spin,0deg) + var(--scroll-spin,0deg)))}
+.product .pair .rotor{transition:transform .16s cubic-bezier(.22,1,.36,1)}
+.product .pair[data-turning="true"] .rotor{transition:none}
+.modelScrollHint{display:flex;align-items:center;justify-content:center;gap:7px;margin:-10px 0 22px;color:#86868b;font-size:12px;letter-spacing:.02em}
+.modelScrollHint span{display:inline-grid;place-items:center;width:18px;height:18px;border:1px solid #ffffff38;border-radius:50%;font-size:14px;line-height:1}
+@media(prefers-reduced-motion:reduce){.product .pair .rotor{transition:none}}
