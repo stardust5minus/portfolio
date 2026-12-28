@@ -146,6 +146,38 @@ const hotspots=[
  {id:'display',x:50,y:36,label:'Display',title:'A screen that outshines noon.',rows:[['6.3″ OLED','2622 × 1206 · 460 ppi'],['120 Hz','Adaptive 1–120 Hz refresh'],['2,600 nits','Peak outdoor brightness'],['1.5 mm','Bezel, all the way around']]},
  {id:'body',x:50,y:60,label:'Body & chip',title:'Light in hand. Heavy on power.',rows:[['Luma A1','3 nm · 8-core · on-device AI'],['5,400 mAh','Two-day battery, 65 W wired'],['168 g','Aerospace aluminum unibody'],['IP68','6 m for 30 minutes']]}
 ]
+
+function InsideView({color,part,setPart}){
+ const [,light,dark]=finishes[color]
+ const layers=[
+  ['Glass','Ceramic shield, edge to edge','glass'],
+  ['Display','OLED panel · 120 Hz','display'],
+  ['Optics','Lens modules on a shared rail','optics'],
+  ['Board','Luma A1 · vapor chamber','board'],
+  ['Battery','5,400 mAh cell','battery'],
+  ['Frame','Aerospace aluminum unibody','frame'],
+  ['Back','Finish glass · wireless coil','back']]
+ return <div className="insideView" style={{'--light':light,'--dark':dark}}>
+  {layers.map(([name,note,kind],i)=>
+   <button key={kind} className={'layer layer-'+kind+(part&&part!==kind?' dim':'')+(part===kind?' focus':'')}
+    style={{'--i':i}} aria-pressed={part===kind} onClick={()=>setPart(part===kind?null:kind)}>
+    <span className="layerPlate">{kind==='optics'&&<><i className="layerLens"/><i className="layerLens"/><i className="layerLens"/></>}
+     {kind==='board'&&<><i className="chip"/><i className="trace"/></>}</span>
+    <span className="layerLabel"><b>{name}</b><small>{note}</small></span>
+   </button>)}
+ </div>
+}
+function ScaleView({model,name}){
+ const mm=[[147.6,71.6],[159.9,76.7],[137.9,66.4],[155.1,130.1]][model]
+ const [h,w]=mm
+ return <div className="scaleView">
+  <div className="scalePhone" style={{aspectRatio:w+'/'+h}}><small>{name}</small></div>
+  <div className="scaleCard"><small>Credit card</small></div>
+  <div className="dim dimH"><span>{h} mm</span></div>
+  <div className="dim dimW"><span>{w} mm</span></div>
+ </div>
+}
+
 function StudioDevice({color,model}){
  const [active,setActive]=React.useState(null)
   const phone=phoneModels[model]
@@ -157,6 +189,8 @@ function StudioDevice({color,model}){
  const [hover,preview]=React.useState(null)
  const [lens,pick]=React.useState(0)
  const [turned,setTurned]=React.useState(false)
+ const [mode,setMode]=React.useState('Explore')
+ const [part,setPart]=React.useState(null)
 
  const {resetSpin,...spin}=useSpin(deg=>{preview(null);setActive(null);setTurned(deg%360!==0)})
  function home(){
@@ -178,14 +212,21 @@ function StudioDevice({color,model}){
   if(turned)home();const next=active===id?null:id
   preview(null);setActive(next)
  }
- return <div className="studio twin" data-feature={feature} data-lens={lens} data-explode={hover==='camera'||(!hover&&active==='camera'&&matchMedia('(hover:none)').matches)}>
+ return <div className="studio twin" data-mode={mode} data-feature={feature} data-lens={lens} data-explode={hover==='camera'||(!hover&&active==='camera'&&matchMedia('(hover:none)').matches)}>
+  <div className="modeBar" role="tablist" aria-label="Viewing mode">{['Explore','Detail','Inside','Scale'].map((name,i)=>
+   <button key={name} role="tab" aria-selected={mode===name} onClick={()=>{setMode(name);setPart(null);if(name!=='Explore')home()}}><small>0{i+1}</small>{name}</button>)}</div>
+  {mode==='Inside'?<InsideView color={color} part={part} setPart={setPart}/>:
+   mode==='Scale'?<ScaleView model={model} name={phone.name}/>:
   <div ref={pair} className="pair" {...spin} tabIndex={0} aria-label="Drag to rotate both phones">
    <Device id={color} model={model} studio turning={turned}/>
    {!turned&&details.map(h=><button key={h.id} className={'zone z-'+h.id} aria-label={h.label+' specs'} aria-pressed={active===h.id}
     onPointerEnter={e=>{if(h.id==='camera')inspect(e);else if(e.pointerType==='mouse')preview(h.id)}} onPointerMove={h.id==='camera'?inspect:undefined} onPointerLeave={()=>preview(null)}
     onFocus={e=>{if(e.target.matches(':focus-visible'))preview(h.id)}} onBlur={()=>preview(null)}
     onClick={()=>toggle(h.id)}><div className="point">+</div></button>)}
-  </div>
+  </div>}
+  {mode==='Detail'&&<p className="modeCaption">02 / OPTICS — Every detail matters. Hover a lens; the optics open in profile.</p>}
+  {mode==='Inside'&&<p className="modeCaption">03 / INSIDE — Concept illustration, not engineering data. Click a layer to focus it.</p>}
+  {mode==='Scale'&&<p className="modeCaption">04 / SCALE — Relative proportions only, until you calibrate with a real card.</p>}
   <div className="featureBar">{turned&&<button onClick={home}>Reset ↺</button>}
    {details.map(h=><button key={h.id} aria-pressed={feature===h.id} onClick={()=>toggle(h.id)}>{h.label}</button>)}
   </div>

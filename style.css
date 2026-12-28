@@ -611,3 +611,53 @@ button.sxPick{width:auto}
 .diffToggle input{accent-color:#f5f5f7;width:16px;height:16px}
 .sxMeaning span:not(:first-child){color:#d6d6da;line-height:1.5}
 @media(prefers-reduced-motion:reduce){.product .studio.twin .pair{transition:none}}
+
+/* Four viewing modes — one stage, four lens languages */
+.modeBar{display:flex;gap:26px;margin:4px 0 10px;flex-wrap:wrap;justify-content:center}
+.modeBar button{background:none;border:0;border-bottom:1px solid transparent;color:#86868b;font-size:15px;font-weight:600;padding:8px 2px;cursor:pointer;display:flex;gap:7px;align-items:baseline}
+.modeBar button small{font-size:10px;letter-spacing:.14em;color:#5c5c60}
+.modeBar button[aria-selected=true]{color:#f5f5f7;border-bottom-color:#f5f5f7}
+.modeCaption{color:#a1a1a6;font-size:13.5px;letter-spacing:.02em;margin:14px 8px 2px;text-align:center}
+.studio[data-mode="Detail"] .pair{transform:scale(1.55) translate(9%,13%);transition:transform 1.2s cubic-bezier(.22,1,.36,1)}
+.studio .pair{transition:transform 1.2s cubic-bezier(.22,1,.36,1)}
+.insideView{display:flex;flex-direction:column;gap:7px;width:min(88%,430px);margin:12px auto 4px;perspective:900px}
+.layer{display:flex;align-items:center;gap:18px;background:none;border:0;cursor:pointer;text-align:left;padding:2px 0;
+ opacity:0;transform:translateY(14px) rotateX(38deg);animation:layerIn .9s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(var(--i)*.32s);transition:opacity .45s ease,filter .45s ease}
+@keyframes layerIn{to{opacity:1;transform:rotateX(38deg)}}
+.layer.dim{opacity:.28!important;filter:saturate(.4)}
+.layerPlate{flex:none;width:190px;height:34px;border-radius:9px;position:relative;transform:skewX(-24deg);
+ background:linear-gradient(115deg,var(--light),var(--dark));box-shadow:0 14px 26px #0009,inset 0 1px 0 #ffffff55}
+.layer-glass .layerPlate{background:linear-gradient(115deg,#ffffff2e,#ffffff08);border:1px solid #ffffff3d;backdrop-filter:blur(2px)}
+.layer-display .layerPlate{background:linear-gradient(115deg,#1a2436,#05070c)}
+.layer-board .layerPlate{background:linear-gradient(115deg,#14201a,#060a08)}
+.layer-battery .layerPlate{background:linear-gradient(115deg,#26262b,#0c0c0f);height:40px}
+.layer-frame .layerPlate{background:none;border:2px solid #8e8e96;box-shadow:none}
+.layerLabel{display:flex;flex-direction:column;gap:2px;border-left:1px solid #ffffff2e;padding-left:14px}
+.layerLabel b{color:#f5f5f7;font-size:14.5px}
+.layerLabel small{color:#86868b;font-size:12.5px}
+.layerLens{display:inline-block;width:20px;height:20px;border-radius:50%;margin:7px 0 0 16px;
+ background:radial-gradient(circle at 38% 34%,#7fa8d8 0 18%,#101820 42%,#000 70%);box-shadow:0 0 0 3px #2c2c30}
+.chip{position:absolute;left:38%;top:8px;width:34px;height:18px;border-radius:3px;background:#0a0a0c;box-shadow:inset 0 0 0 1px #c8a24a88}
+.trace{position:absolute;left:12%;right:14%;top:16px;height:1px;background:repeating-linear-gradient(90deg,#c8a24a99 0 14px,transparent 14px 24px)}
+.scaleView{position:relative;display:flex;align-items:flex-end;gap:34px;justify-content:center;margin:18px auto 8px;min-height:300px}
+.scalePhone{height:290px;border:1.5px solid #d6d6da;border-radius:26px;display:grid;place-items:center;color:#a1a1a6}
+.scaleCard{width:132px;aspect-ratio:85.6/54;border:1px solid #5c5c60;border-radius:9px;display:grid;place-items:center;color:#86868b}
+.scalePhone small,.scaleCard small{background:none!important}
+.dim{position:absolute;color:#86868b;font-size:12px;letter-spacing:.08em}
+.dim span{background:none!important}
+.dimH{left:calc(50% - 190px);top:50%;transform:rotate(-90deg) translateX(50%);transform-origin:left}
+.dimW{bottom:-24px;left:50%;transform:translateX(-90%)}
+@media(max-width:740px){.layerPlate{width:130px}.scalePhone{height:230px}}
+@media(prefers-reduced-motion:reduce){.layer{animation:none;opacity:1;transform:rotateX(38deg)}.studio .pair{transition:none}}
+.layerLabel,.cfgHint,.layerPlate{background:none!important;border-radius:0}
+.layerLabel{padding:0 0 0 14px}
+.cfgHint{padding:0}
+.config h3 .cfgHint{display:inline}
+.layer{transform:translateY(14px)}
+@keyframes layerIn{to{opacity:1;transform:none}}
+.layerPlate{transform:rotateX(52deg) skewX(-18deg);height:52px}
+.layer-battery .layerPlate{height:58px}
+.layerLabel{align-items:flex-start;text-align:left}
+.layerLabel b,.layerLabel small{text-align:left}
+@media(prefers-reduced-motion:reduce){.layer{transform:none}}
+.layer-back .layerPlate,.layer-optics .layerPlate{background:linear-gradient(115deg,var(--light),var(--dark))!important}
