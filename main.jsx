@@ -1,6 +1,7 @@
 import {useSpin} from './useSpin.jsx'
 import {Gear,ProductArt} from './Gear.jsx'
 import About from './About.jsx'
+import WhereStudy,{WhereCover} from './Where.jsx'
 import {Device,finishes} from './LumaProducts.jsx'
 import {ShopTabs,Pairing,TradeIn,Quiz,Financing,BatteryDay,phoneSpecs,stockFor,UnboxingTracking} from './ShopExtras.jsx'
 import React from "react"
@@ -429,7 +430,7 @@ function Store({close,initialColor,initialSize}){
 }
 const projects = [
  ["Luma","E-commerce website"],
- ["Tempo","Focus timer","Start a focus session in one tap.","Open directly to the last timer duration. Keep pause within reach and separate it from ending a session to prevent accidental resets.",null,null,"Concept"],
+ ["Whereabouts","Mobile app concept","Where did I put it?","One photo when you put something down; one search when you need it back. Whereabouts remembers the place and time so you do not have to — no tags, no typing, no digging through your camera roll.",null,null,"Concept"],
  ["Speech Review","Research tool","Machine transcripts still need a human ear.","In the Ferreira Lab, Mandarin speech recordings are transcribed with Whisper, then checked by hand against the audio. Speech Review brings that whole loop into one workspace: review and correct the transcript, run MFA alignment, and adjust TextGrid boundaries directly — instead of bouncing between disconnected tools. Built from my own annotation work with 40+ study participants.","https://github.com/stardust5minus/speech-review","View on GitHub ↗","Real project"]
 ]
 function SpeechCover(){
@@ -537,21 +538,22 @@ function App(){
   <div className="stage"><Orbit/></div><div className="workHeading"><h2 id="work">Selected work</h2><p>Product design, interaction, and research tools.</p></div>
   <section className="portfolioProjects" aria-labelledby="work">{[0,2,1].map(n=>{
    const [name,type]=projects[n]
-   const descriptions=['A concept store for inspecting a phone and configuring it while keeping the device in view.','A bilingual workspace for reviewing Mandarin transcripts and checking audio alignment.','A mobile focus timer designed to start a session in one tap.']
+   const descriptions=['A concept store for inspecting a phone and configuring it while keeping the device in view.','A phone app that remembers where you put things — snap a photo, search it later.','A bilingual workspace for reviewing Mandarin transcripts and checking audio alignment.']
    function openProject(){
     if(n===0){store.current.showModal();return}
+    if(n===1){location.href='?project=where#app';return}
     select(n)
     dialog.current.showModal()
    }
    return <article className={'projectItem project-'+n} key={name}>
     <div className={'cover c'+n}>
-     {n===1?<div className="phone"><small>9:41　　　　 ● ▰</small><strong>Focus</strong><div className="timer">25:00</div><span>Start session</span></div>:
+     {n===1?<WhereCover/>:
      n===2?<SpeechCover/>:
      <div className="poster"><div><div className="stamp"><LumaMark/>　CONCEPT STORE</div><div className="brand">Luma One</div></div>
      <Device id={0} interactive/></div>}
     </div>    <div className="projectCaption">
      <div><div className="projectMeta">{n===0?'E-commerce · Interaction design':type} · {n===2?'Research lab project':'Concept'}</div><h3>{name}</h3><p>{descriptions[n]}</p></div>
-     <div className="projectActions">{n===0&&<a href="?project=luma">Read case study ↗</a>}<button onClick={openProject}>{n===0?'Try the store ↗':'View project ↗'}</button></div>
+     <div className="projectActions">{n===0&&<a href="?project=luma">Read case study ↗</a>}{n===1&&<a href="?project=where">Read case study ↗</a>}<button onClick={openProject}>{n===0?'Try the store ↗':n===1?'Try the app ↗':'View project ↗'}</button></div>
     </div>
    </article>
   })}</section>
@@ -571,6 +573,6 @@ function App(){
  </main>
 }
 const route=new URLSearchParams(location.search).get('project')
-createRoot(document.getElementById('root')).render(route==='luma-about'?<About/>:route==='luma'?<LumaStudy/>:<App/>)
+createRoot(document.getElementById('root')).render(route==='luma-about'?<About/>:route==='luma'?<LumaStudy/>:route==='where'?<WhereStudy/>:<App/>)
 
 

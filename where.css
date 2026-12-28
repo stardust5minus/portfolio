@@ -1,0 +1,87 @@
+/* Whereabouts — phone app concept. Prefixed .wh; resets global span/b pills. */
+.whStudy span,.whCover span,.whPhone span{background:none;padding:0;margin:0;border-radius:0;text-align:left;display:inline;font-size:inherit;color:inherit}
+.whStudy b,.whPhone b,.whCover b{font-size:inherit}
+.whHero{display:grid;grid-template-columns:1.1fr .9fr;gap:6%;align-items:center;padding:clamp(40px,6vw,90px) 0}
+.whHero h1{font-size:clamp(52px,7.5vw,112px)}
+.whHero>div:first-child p{font-size:clamp(16px,1.4vw,20px);line-height:1.58;color:#c9cbe0;max-width:52ch}
+.whHero .disclaimer{font-size:13px;color:#86868b}
+.whHero #app{display:grid;place-items:center}
+@media(max-width:820px){.whHero{grid-template-columns:1fr;gap:44px}}
+
+/* phone frame */
+.whPhone{width:min(360px,92vw);aspect-ratio:360/740;max-height:760px;background:#000;border:1px solid #ffffff38;border-radius:52px;padding:12px;box-shadow:0 40px 90px #000c,inset 0 0 0 3px #161617;position:relative;display:flex;flex-direction:column;color:#f5f5f7}
+.whNotch{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:104px;height:26px;background:#000;border-radius:99px;z-index:3}
+.whStatus{display:flex;justify-content:space-between;padding:8px 22px 4px;font-size:12px;color:#d6d6da;background:#0b0d13;border-radius:42px 42px 0 0}
+.whScreen{flex:1;overflow-y:auto;background:linear-gradient(180deg,#10131c,#0b0d13 42%);padding:26px 22px 18px;scrollbar-width:none}
+.whScreen::-webkit-scrollbar{display:none}
+.whKicker{font:10px monospace;letter-spacing:.18em;color:#91eeff;margin:0 0 10px}
+.whScreen h3{font-size:34px;font-weight:450;letter-spacing:-.04em;line-height:1.05;margin:0 0 20px}
+.whSearch{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ffffff38;padding:10px 2px}
+.whSearch input,.whInput{flex:1;background:none;border:0;outline:none;color:#f5f5f7;font:inherit;font-size:16px;min-width:0}
+.whSearch input::placeholder,.whInput::placeholder{color:#86868b}
+.whInput{width:100%;border-bottom:1px solid #ffffff24;padding:9px 2px;margin-top:10px;box-sizing:border-box}
+.whCount{font-size:12px;color:#86868b;margin:14px 0 4px}
+.whList{display:flex;flex-direction:column}
+.whRow{display:flex;align-items:center;gap:14px;width:100%;padding:13px 0;border-bottom:1px solid #ffffff1a;text-align:left;color:inherit}
+.whRow:hover b{color:#91eeff}
+.whThumb{width:64px;flex:none;border-radius:12px;overflow:hidden;display:block}
+.whScene{display:block;width:100%;height:auto}
+.whRowText{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.whRowText b{font-size:16px;font-weight:550}
+.whRowText small{font-size:12.5px;color:#a7a7ad;text-align:left}
+.whChev{font-size:22px;color:#86868b}
+.whEmpty{color:#a7a7ad;line-height:1.55;font-size:14.5px;padding:18px 0}
+.whBack{color:#91eeff;font-size:14px;padding:0 0 16px}
+.whDetail .whScene{border-radius:20px}
+.whDetail h3{margin:20px 0 6px}
+.whPlace{font-size:18px;margin:0}
+.whWhen{color:#a7a7ad;margin:5px 0 0}
+.whCounts{display:flex;gap:26px;border-top:1px solid #ffffff24;border-bottom:1px solid #ffffff24;padding:14px 0;margin:20px 0;color:#a7a7ad;font-size:13.5px}
+.whCounts b{color:#f5f5f7}
+.whPrimary{width:100%;text-align:center;background:#0071e3;color:#fff;border-radius:99px;padding:14px;font-size:15px}
+.whPrimary:hover{background:#0077ed}
+.whNote{font-size:12.5px;line-height:1.55;color:#86868b;margin:16px 0 0}
+.whFinder{position:relative;border-radius:20px;overflow:hidden}
+.whFinder .whScene{width:100%}
+.whFinder.flash:after{content:"";position:absolute;inset:0;background:#fff;animation:whFlash .45s ease-out both}
+@keyframes whFlash{from{opacity:.95}to{opacity:0}}
+.whCorner{position:absolute;width:22px;height:22px;border:2px solid #91eeff;z-index:2}
+.whCorner.tl{top:12px;left:12px;border-right:0;border-bottom:0;border-radius:6px 0 0 0}
+.whCorner.tr{top:12px;right:12px;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
+.whCorner.bl{bottom:12px;left:12px;border-right:0;border-top:0;border-radius:0 0 0 6px}
+.whCorner.br{bottom:12px;right:12px;border-left:0;border-top:0;border-radius:0 0 6px 0}
+.whFinderLabel{white-space:nowrap;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font:9px monospace;letter-spacing:.16em;color:#d6d6da;z-index:2}
+.whFieldLabel{font:10px monospace;letter-spacing:.16em;color:#86868b;text-transform:uppercase;margin:24px 0 10px}
+.whChips{display:flex;flex-wrap:wrap;gap:8px}
+.whChips button{border:1px solid #ffffff30;border-radius:99px;padding:8px 14px;font-size:13.5px;color:#d6d6da}
+.whChips button:hover{border-color:#91eeff88}
+.whChips button[aria-pressed=true]{background:#f5f5f7;color:#0b0d13;border-color:#f5f5f7}
+.whShutter{display:block;margin:26px auto 4px;width:68px;height:68px;border:3px solid #f5f5f7;border-radius:50%;padding:5px}
+.whShutter span{display:block;width:100%;height:100%;background:#f5f5f7;border-radius:50%;transition:transform .15s}
+.whShutter:hover span{transform:scale(.92)}
+.whShutter:active span{transform:scale(.82)}
+.whTimeline{border-left:1px solid #ffffff24;margin-left:5px}
+.whTimeRow{display:flex;align-items:baseline;gap:14px;width:100%;padding:13px 0 13px 20px;position:relative;border-bottom:1px solid #ffffff14;color:inherit;text-align:left}
+.whDot{position:absolute;left:-4.5px;top:22px;width:8px;height:8px;border-radius:50%;background:#91eeff}
+.whTimeWhen{font-size:12px;color:#86868b;white-space:nowrap;text-align:right}
+.whBar{display:grid;grid-template-columns:104px 1fr 34px;align-items:center;gap:12px;padding:7px 0;font-size:13.5px}
+.whBar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.whBar i{display:block;height:2px;background:#ffffff1f;position:relative}
+.whBar em{position:absolute;left:0;top:0;height:100%;background:#91eeff;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.whBar b{text-align:right;font-weight:550;font-variant-numeric:tabular-nums}
+.whTabs{display:flex;border-top:1px solid #ffffff24;background:#0b0d13;border-radius:0 0 42px 42px;padding:10px 14px 16px}
+.whTabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#86868b;padding:4px 0}
+.whTabs button span{font-size:18px;line-height:1}
+.whTabs button[aria-pressed=true]{color:#91eeff}
+.whPhone button:focus-visible,.whPhone input:focus-visible{outline:2px solid #91eeff;outline-offset:2px;border-radius:8px}
+
+/* portfolio cover */
+.c1{background:radial-gradient(ellipse 70% 60% at 50% 42%,#26364e,#0b0d13 78%)!important}
+.whCover{display:grid;place-items:center;width:100%;height:100%}
+.whCoverPhone{width:208px;background:#0b0d13;border:1px solid #ffffff38;border-radius:36px;padding:22px 18px 26px;color:#f5f5f7;transform:rotate(-4deg);box-shadow:0 34px 70px #000a;margin-top:56px;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.projectItem:hover .whCoverPhone{transform:rotate(-1deg) translateY(-8px)}
+.whCoverSearch{border-bottom:1px solid #ffffff38;padding:8px 2px;font-size:15px;margin-bottom:14px;color:#d6d6da}
+.whCoverPhone .whScene{border-radius:14px;margin-bottom:14px}
+.whCoverPhone b{display:block;font-size:17px}
+.whCoverPhone small{display:block;text-align:left;color:#a7a7ad;font-size:12.5px;margin-top:3px}
+@media(prefers-reduced-motion:reduce){.whCoverPhone,.whBar em,.whShutter span{transition:none}.whFinder.flash:after{animation:none;opacity:0}}
