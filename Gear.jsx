@@ -1,6 +1,6 @@
 const Viewer=React.lazy(()=>import('./Spin.jsx').then(m=>({default:m.Viewer})))
 import React from 'react'
-import {NoiseReduction} from './ShopExtras.jsx'
+import {ChargeDemo,NoiseReduction} from './ShopExtras.jsx'
 
 
 const variants=[['Ice','#d5ebfa','#426185'],['Graphite','#9095a1','#343641'],['Coral','#ffb492','#b34038']]
@@ -161,6 +161,7 @@ export function Gear({category,items,add}){
     <ProductArt category={category} index={i} light={i===index?light:l} dark={i===index?dark:d}/>
     <div>{title}<small>${cost}</small></div>
    </button>)}</div>
+  {category==='Accessories'&&items[index]?.[0]==='65W GaN Charger'&&<ChargeDemo/>}
   {(category==='Earphones'||category==='Headphones')&&<NoiseReduction/>}
  </div>
 }

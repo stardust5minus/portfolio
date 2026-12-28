@@ -83,6 +83,7 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
  const [expandedRecents,setExpandedRecents]=React.useState(false)
  const [showInsights,setShowInsights]=React.useState(false)
  const [openId,setOpenId]=React.useState(null)
+ const [confirmAction,setConfirmAction]=React.useState('')
  const [snapKind,setSnapKind]=React.useState('keys')
  const [snapName,setSnapName]=React.useState('')
  const [nameTag,setNameTag]=React.useState('')
@@ -100,15 +101,18 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
  const [loanForm,setLoanForm]=React.useState('')
  const [shareCard,setShareCard]=React.useState('')
  const [voice,setVoice]=React.useState(false)
+ const [voiceUnavailable,setVoiceUnavailable]=React.useState(()=>typeof window==='undefined'||!(window.SpeechRecognition||window.webkitSpeechRecognition))
  const [expiry,setExpiry]=React.useState('')
  const [expiryDate,setExpiryDate]=React.useState('')
  const [haptics,setHaptics]=React.useState(()=>{try{return localStorage.getItem('whereabouts.haptics.v1')!=='off'}catch{return true}})
  const photoInput=React.useRef(null)
  const photoPreview=React.useRef(null)
+ const voiceRecognition=React.useRef(null)
  const manualType=React.useRef(false)
  const touchStart=React.useRef(null)
  React.useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(''),1900);return()=>clearTimeout(timer)},[toast])
  React.useEffect(()=>{try{localStorage.setItem('whereabouts.checklist.v1',JSON.stringify(checkout));localStorage.setItem('whereabouts.haptics.v1',haptics?'on':'off')}catch{}},[checkout,haptics])
+ React.useEffect(()=>()=>{try{voiceRecognition.current?.stop()}catch{}},[])
  React.useEffect(()=>{
   if(!snapPhoto){setRecognition({status:'idle',result:null});return}
   let active=true
@@ -143,6 +147,26 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
   setOpenId(item.id)
  }
  function doPulse(pattern){if(haptics)pulse(pattern)}
+ function findByVoice(phrase,source='voice'){
+  const clean=phrase.trim().toLowerCase().replace(/^(where is|where are|find|locate)\s+/,'').replace(/^(my|the)\s+/,'').replace(/[?.!,]/g,'').trim()
+  if(!clean)return
+  const match=items.find(x=>[x.name,x.place,x.tag,...(x.tags||[])].some(v=>String(v||'').toLowerCase()===clean))||items.find(x=>[x.name,x.place,x.tag,...(x.tags||[])].some(v=>String(v||'').toLowerCase().includes(clean)||clean.includes(String(v||'').toLowerCase())))
+  setVoice(false);voiceRecognition.current=null
+  if(match){setQuery('');look(match);setToast(`${source==='simulation'?'Demo · ':''}${match.name} · ${match.place}`)}
+  else{setTab('find');setOpenId(null);setQuery(clean);setToast(`No saved match for “${clean}”`)}
+ }
+ function startVoiceSearch(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition
+  if(!SR){setVoiceUnavailable(true);return}
+  try{const rec=new SR();voiceRecognition.current=rec;rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=1;setVoice(true);setVoiceUnavailable(false)
+   rec.onresult=e=>findByVoice(e.results[0][0].transcript)
+   rec.onerror=e=>{setVoice(false);voiceRecognition.current=null;if(e.error==='not-allowed'||e.error==='service-not-allowed'){setVoiceUnavailable(true);setToast('Microphone unavailable · try a sample phrase')}else setToast('Could not hear that · try again')}
+   rec.onend=()=>{setVoice(false);voiceRecognition.current=null}
+   rec.start()
+  }catch{setVoice(false);voiceRecognition.current=null;setVoiceUnavailable(true);setToast('Voice search unavailable · try a sample phrase')}
+ }
+ function resetActivity(){setItems(v=>v.map(x=>({...x,looked:0,moved:0})));setConfirmAction('');setToast('Activity counts cleared')}
+ function clearSavedItems(){setItems([]);setCheckout({});setOpenId(null);setQuery('');setRoom('All places');setSnapKind('keys');setSnapName('');setNameTag('');setSnapPlace(places[0]);setCustomPlace('');setPlaceTag('');setSnapPhoto('');setExpiryDate('');setSaved(null);setConfirmAction('');try{localStorage.removeItem('whereabouts.checklist.v1')}catch{};setTab('find');setToast('Saved items and photos cleared')}
  function shareItem(item){
   const text=`${item.name} · ${item.place}`
   const url=`${location.origin}${location.pathname}?project=where#app`
@@ -207,13 +231,8 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
     </div>
    :tab==='snap'?<div>
      <p className="whKicker">SNAP</p><h3>Putting it down?</h3>
-     <button className={'whVoice'+(voice?' active':'')} onClick={()=>{
-      const SR=window.SpeechRecognition||window.webkitSpeechRecognition
-      if(!SR){setVoice(false);setToast('Voice input is not available in this browser');return}
-      const rec=new SR();rec.lang='en-US';rec.interimResults=false;setVoice(true)
-      rec.onresult=e=>{const phrase=e.results[0][0].transcript;setSnapName(phrase);const match=items.find(x=>(x.name+' '+x.place).toLowerCase().includes(phrase.toLowerCase()));if(match)look(match);else setToast('Heard “'+phrase+'” · Add it below')}
-      rec.onerror=()=>{setVoice(false);setToast('Could not hear that. Try again.')};rec.onend=()=>setVoice(false);rec.start()
-     }}>{voice?'Listening…':'Search by voice'}　◉</button>
+     <button className={'whVoice'+(voice?' active':'')} onClick={startVoiceSearch} aria-pressed={voice}>{voice?'Listening…':'Search by voice'}　◉</button>
+     {voiceUnavailable&&<div className="whVoiceFallback" role="group" aria-label="Try a simulated voice search"><small>VOICE PREVIEW · TRY A PHRASE</small>{items.length?<><div>{items.slice(0,3).map(item=><button key={item.id} type="button" onClick={()=>findByVoice(item.name,'simulation')}>“{item.name.toLowerCase()}”</button>)}</div><p>Voice recognition isn’t available here. These sample phrases open the saved item.</p></>:<p>Save an item first. Its name will appear here as a sample voice search.</p>}</div>}
      <div className={'whFinder'+(flash?' flash':'')+(recognition.status==='loading'?' scanning':'')}>
        {snapPhoto?<img ref={photoPreview} className="whPhoto" src={snapPhoto} alt="Selected photo preview"/>:<Scene kind={snapKind} hue="#2b3a55" label="Illustrated camera placeholder"/>}
        <span className="whCorner tl"/><span className="whCorner tr"/><span className="whCorner bl"/><span className="whCorner br"/>
@@ -244,6 +263,7 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
     </div>
    :tab==='stats'?<div>
      <p className="whKicker">STATS</p><h3>What you<br/>keep losing.</h3>
+     {items.length===0?<div className="whEmpty"><p>No saved items yet. Snap something first and its lookup and move counts will appear here.</p><button type="button" onClick={()=>setTab('snap')}>Go to Snap <span aria-hidden="true">↗</span></button></div>:<>
      <p className="whFieldLabel">Most looked for</p>
      {byLooked.map(x=><div className="whBar" key={x.id}><span>{x.name}</span><i><em style={{width:(x.looked/maxLooked*100)+'%'}}/></i><b>{x.looked}×</b></div>)}
      <p className="whFieldLabel">Most moved</p>
@@ -252,13 +272,19 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
      {placeCounts.map(([p,n])=><div className="whBar" key={p}><span>{p}</span><i><em style={{width:(n/maxPlace*100)+'%'}}/></i><b>{n}</b></div>)}
      <p className="whFieldLabel">Saved tags · tap to find</p>{tagCounts.map(([tag,n])=><button className="whTagStat" key={tag} onClick={()=>{setTab('find');setQuery(tag);setOpenId(null)}}><span>{tag}</span><i><em style={{width:(n/Math.max(...tagCounts.map(x=>x[1]),1)*100)+'%'}}/></i><b>{n}</b></button>)}
      <p className="whNote">Counts start from the demo data above. Opening an item adds one “looked for”; snapping it again adds one “moved” — try it and watch the bars change.</p>
+     <div className="whDataAction"><span><b>Activity counts</b><small>Reset lookups and moves. Your saved items stay.</small></span><button type="button" onClick={()=>setConfirmAction('stats')}>Clear counts</button></div>
+     {confirmAction==='stats'&&<div className="whConfirm" role="alertdialog" aria-label="Confirm clearing activity counts"><p>Clear lookup and move counts for all saved items?</p><div><button type="button" onClick={()=>setConfirmAction('')}>Cancel</button><button type="button" className="danger" onClick={resetActivity}>Clear counts</button></div></div>}
      <section className="whChecklist"><p className="whKicker">BEFORE YOU GO</p><h3>Got the essentials?</h3><p className="whNote">Your most looked for items, ready to check.</p>{[...items].sort((a,b)=>b.looked-a.looked).slice(0,5).map(item=><label key={item.id}><input type="checkbox" checked={Boolean(checkout[item.id])} onChange={e=>setCheckout(c=>({...c,[item.id]:e.target.checked}))}/><span>{item.name}</span><small>{item.place}</small></label>)}</section>
      {items.some(x=>x.loan?.active)&&<section className="whChecklist"><p className="whKicker">LENT ITEMS</p>{items.filter(x=>x.loan?.active).map(x=><button className="whTimeRow" key={x.id} onClick={()=>look(x)}><span className="whRowText"><b>{x.name}</b><small>With {x.loan.to}</small></span><small>Since {new Date(x.loan.since).toLocaleDateString()}</small></button>)}</section>}
      {items.some(x=>x.expiresAt)&&<section className="whChecklist"><p className="whKicker">REMINDERS</p>{items.filter(x=>x.expiresAt).map(x=><button className="whTimeRow" key={x.id} onClick={()=>look(x)}><span className="whRowText"><b>{x.name}</b><small>Reminder date</small></span><small>{new Date(x.expiresAt+'T12:00:00').toLocaleDateString()}</small></button>)}</section>}
+     </>}
     </div>:<div className="whSettings">
      <p className="whKicker">SETTINGS</p><h3>Your memory,<br/>your way.</h3>
      <div className="whSettingRow"><span><b>Keep photos on this device</b><small>Saved images stay in this browser.</small></span><i>ON</i></div>
      <button className="whSettingRow whSettingButton" aria-pressed={haptics} onClick={()=>setHaptics(x=>!x)}><span><b>Haptic feedback</b><small>Short taps confirm your actions.</small></span><i>{haptics?'ON':'OFF'}</i></button>
+     <section className="whDataTools"><p className="whKicker">YOUR DATA</p><h4>Stored on this device.</h4><p className="whNote">{items.length} saved {items.length===1?'item':'items'} · photos and locations stay in this browser.</p><button className="whDangerButton" type="button" disabled={!items.length} onClick={()=>setConfirmAction('items')}>Clear all saved items</button>
+      {confirmAction==='items'&&<div className="whConfirm" role="alertdialog" aria-label="Confirm deleting saved items"><p>This removes all {items.length} saved items, locations, photos, reminders and checklist progress from this browser.</p><div><button type="button" onClick={()=>setConfirmAction('')}>Cancel</button><button type="button" className="danger" onClick={clearSavedItems}>Delete everything</button></div></div>}
+     </section>
      <p className="whNote">Whereabouts is a local concept prototype. It does not sync between devices.</p>
     </div>}
    {toast&&<div className="whToast" role="status"><span aria-hidden="true">✓</span>{toast}</div>}

@@ -137,6 +137,17 @@ export function BatteryDay({capacity=5400}){
  return <section className="sx sxBattery"><div className="batteryHead"><div><small>CONCEPT SIMULATION</small><h3>A day with Luma One</h3></div><b>{capacity.toLocaleString()} mAh</b></div><div className="batteryGraph"><svg viewBox="0 0 350 110" role="img" aria-label="Illustrative battery level curve"><defs><linearGradient id="batteryFill" x1="0" x2="0" y1="0" y2="1"><stop stopColor="#91eeff" stopOpacity=".3"/><stop offset="1" stopColor="#91eeff" stopOpacity="0"/></linearGradient></defs><polyline points={'0,100 '+points+' 350,30 350,110 0,110'} fill="url(#batteryFill)" stroke="none"/><polyline points={points} fill="none" stroke="#91eeff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg><div className="batteryNow"><span>At {String(hour).padStart(2,'0')}:00</span><b>{percent}%</b></div></div><div className="batteryAxis"><span>08:00</span><span>16:00</span><span>22:00</span></div><input type="range" min="8" max="22" value={hour} aria-label="Time of day" onChange={e=>setHour(Number(e.target.value))}/><div className="batteryScenario"><i/>{labels[scenario(hour)]}<span>Estimated usage · Simulated data</span></div></section>
 }
 
+export function ChargeDemo(){
+ const [elapsed,setElapsed]=React.useState(0),[running,setRunning]=React.useState(false),[startedAt,setStartedAt]=React.useState(null),[now,setNow]=React.useState(()=>new Date())
+ React.useEffect(()=>{if(!running)return;const timer=setInterval(()=>{setElapsed(v=>Math.min(15,v+.1));setNow(new Date())},100);return()=>clearInterval(timer)},[running])
+ React.useEffect(()=>{if(elapsed>=15&&running)setRunning(false)},[elapsed,running])
+ const progress=Math.min(1,elapsed/15),percent=Math.round(50*(1-Math.pow(1-progress,1.7))),radius=42,circ=2*Math.PI*radius
+ const finishAt=startedAt?new Date(startedAt.getTime()+15*60*1000):new Date(now.getTime()+15*60*1000)
+ const clock=d=>d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})
+ function play(){if(elapsed>=15){setElapsed(0);setStartedAt(new Date());setNow(new Date());setRunning(true);return}if(!startedAt){setStartedAt(new Date());setNow(new Date())}setRunning(v=>!v)}
+ return <section className="sxCharge" aria-label="65 watt charger speed simulation"><div className="sxChargeHead"><small>65W GAN · CHARGE SIMULATION</small><h3>Fifteen minutes.<br/>A lighter morning.</h3><p>Plug in to see a simulated 0 to 50% fast charge.</p></div><div className="sxChargeDemo"><div className={'sxChargeRing'+(running?' isCharging':'')}><svg viewBox="0 0 100 100" aria-hidden="true"><circle className="sxChargeTrack" cx="50" cy="50" r={radius}/><circle className="sxChargeProgress" cx="50" cy="50" r={radius} strokeDasharray={circ} strokeDashoffset={circ*(1-progress)}/></svg><div><b>{percent}%</b><small>{running?'Charging':elapsed>=15?'Ready':'Standby'}</small></div></div><div className="sxChargeTimeline"><span><small>START</small><b>{startedAt?clock(startedAt):clock(now)}</b></span><i aria-hidden="true">→</i><span><small>+15 MIN</small><b>{clock(finishAt)}</b></span></div><button type="button" className="sxChargeButton" onClick={play}>{running?'Pause charge':elapsed>=15?'Run again':elapsed?'Resume charge':'Plug in charger'} <span aria-hidden="true">{running?'Ⅱ':'↗'}</span></button><p className="sxChargeFoot">15 minutes are shown in 15 seconds · illustrative concept data</p></div></section>
+}
+
 export function NoiseReduction(){
  const [anc,setAnc]=React.useState(false)
  const [playing,setPlaying]=React.useState(false)
