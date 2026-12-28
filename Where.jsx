@@ -342,19 +342,19 @@ export default function WhereStudy(){
    <div className="chapter"><div className="label">01　 /　 THE PROBLEM</div><div>
     <h2>Two seconds at the door.</h2>
     <p>You walk in with your hands full. The keys go in a bowl. By the time you think to make a note, you’re already in the kitchen.</p>
-    <p>I designed for that brief pause at the door.</p>
+    <p>That gave me a design constraint. Someone standing in the hallway should be able to save a location without typing a full description.</p>
    </div></div>
    <div className="chapter"><div className="label">02　 /　 KEY DECISIONS</div><div>
     <h2>Photo first, words second.</h2>
     <p><b>One tap to save.</b> The shutter saves the photo, place and time together. You can add a name later.</p>
-    <p><b>Search like you think.</b> You remember “passport.” The photo reminds you which drawer.</p>
-    <p><b>What counts as a search?</b> Each time you open an item, Stats counts one lookup.</p>
-    <p><b>A change of place.</b> Save the same item somewhere new and you’ll see the move recorded.</p>
+    <p><b>Search like you think.</b> Try saying “keys” in Snap. A match opens the saved location. If voice recognition is unavailable, tap a sample phrase.</p>
+    <p><b>What counts as a lookup?</b> Opening a record counts once, even if you were just browsing. Stats uses those counts to suggest five things to check before leaving.</p>
+    <p><b>When a friend borrows it.</b> Mark an item as lent and enter a name. Stats shows who has it and since when. Mark it returned to take it off the list.</p>
    </div></div>
    <div className="chapter"><div className="label">03　 /　 WHAT I’D TEST NEXT</div><div>
     <h2>Would anyone snap twice?</h2>
     <p>I’d ask five people to try Whereabouts for a week. Do they take a second photo on a busy day? When they need something, do they search by name or place?</p>
-    <p>This study is planned. No results yet.</p>
+    <p>I’d also ask them to find a borrowed item. Do they notice who has it before walking to its last saved location? These are open questions for the first study.</p>
    </div></div>
   </article>
   <nav className="jlNext"><a href="./#work">← Selected work</a><a href="?project=luma">Next project · Luma ↗</a></nav>

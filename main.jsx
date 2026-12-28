@@ -335,7 +335,7 @@ function Store({close,initialColor,initialSize}){
 const projects = [
  ["Luma","E-commerce website"],
  ["Whereabouts","Mobile app concept","Where did I put it?","One photo when you put something down; one search when you need it back. Whereabouts remembers the place and time so you do not have to — no tags, no typing, no digging through your camera roll.",null,null,"Concept"],
- ["Speech Review","Research tool","Machine transcripts still need a human ear.","In the Ferreira Lab, Mandarin speech recordings are transcribed with Whisper, then checked by hand against the audio. Speech Review brings that whole loop into one workspace: review and correct the transcript, run MFA alignment, and adjust TextGrid boundaries directly — instead of bouncing between disconnected tools. Built from my own annotation work with 40+ study participants.","https://github.com/stardust5minus/speech-review","View on GitHub ↗","Real project"]
+ ["Speech Review","Research tool","Where does one word end?","While annotating Mandarin recordings from 40+ participants in the Ferreira Lab, I kept switching tools to check a single word. I built Speech Review so I could listen, correct the Whisper transcript, run Montreal Forced Aligner and refine the resulting TextGrid in one place.","https://github.com/stardust5minus/speech-review","View on GitHub ↗","Real project"]
 ]
 function SpeechCover(){
  return <div className="speech" aria-hidden="true">
@@ -373,19 +373,19 @@ function LumaStudy(){
    <div className="storyHero">
     <div><div className="label">LUMA　 /　 CONCEPT STORE</div>
     <h1>A closer look<br/>before you buy<i>.</i></h1>
-    <p>A concept store for choosing a phone, right down to the finish.</p>
+    <p>I designed a store where shoppers can inspect a phone, compare finishes and see what each upgrade costs.</p>
     <button className="demoLink" onClick={open}>Try the store ↗</button><a className="jlSkip" href="#interaction-preview">Jump to preview ↓</a></div>
     <Device id={0} interactive/>
    </div>
    <section className="lumaFilmSection" aria-labelledby="luma-film-heading"><div><span className="label">LUMA ONE / PRODUCT FILM</span><h2 id="luma-film-heading">A closer look at Luma One.</h2></div><video className="lumaFilm" controls playsInline preload="metadata" aria-label="Luma One product film" src={lumaFilm}/></section>`r`n   <div className="chapter"><div className="label">01　 /　 THE PROBLEM</div><div>
     <h2>What did I just pick?</h2>
     <p>You pick a blue phone. You scroll down to compare storage. By the time you see the price, the phone is out of sight.</p>
-    <p>I wanted the last glance before checkout to tell you everything you chose.</p>
+    <p>I designed the final review around three questions. Which finish did I pick? How much storage am I getting? What will I pay?</p>
    </div></div>
    <div className="chapter"><div className="label">02　 /　 INTERACTION DESIGN</div><div>
     <h2>Keep the phone in view.</h2>
     <p>I placed both sides of the phone next to the controls. Change the finish and the phone changes with it. Choose more storage and the price updates.</p>
-    <p>Try it below.</p>
+    <p>Switch from Studio to Night below, then change the storage. The lighting changes how the finish looks. Only the storage changes the price.</p>
    </div></div>
    <section className="studyShowcase" id="story-motion" aria-label="Scroll through the product interaction">
     <div className="showcaseBeats">
@@ -416,7 +416,7 @@ function LumaStudy(){
    <div className="chapter"><div className="label">04　 /　 NEXT TEST</div><div>
     <h2>Where do people hesitate?</h2>
     <p>I’d ask five people to choose a Glacier Luma One with 256 GB of storage. Before they open the bag, I’d ask them to name the finish and price, and note which details they go back to check.</p>
-    <p>On mobile, I’d compare tapping the phone to flip it with a labeled front/back control.</p>
+    <p>I’d also ask them to build a set on the About page and explain the discount before adding it to the bag. That would tell me whether the savings are clear when several products share one price.</p>
     <button className="demoLink" onClick={open}>Try the store ↗</button><p className="disclaimer">Concept store · No real payments</p>
    </div></div>
   </article>
@@ -540,7 +540,7 @@ function App(){
   <div className="stage"><Front/></div><div className="workHeading"><h2 id="work">Selected <em>work</em></h2><p>3 projects</p></div>
   <section className="portfolioProjects" aria-labelledby="work">{[0,1,2].map(n=>{
    const [name,type]=projects[n]
-   const descriptions=['Turn it around. Try a finish. See exactly what your choices cost.','One photo remembers where you left it. One search brings it back.','See where one word ends and the next begins. Adjust both with a single drag.']
+   const descriptions=['See a finish in four kinds of light. Choose storage and watch the price change.','Save a photo and a place. Ask for your keys by name.','Drag one boundary to correct the timing of two adjacent words in a Mandarin transcript.']
    function openProject(){
     if(n===0){store.current.showModal();return}
     if(n===1){location.href='?project=where#app';return}
@@ -574,7 +574,7 @@ function App(){
    </div>
    <div className="foot-line"><span>✳ Jane Lou</span><span>Davis, California</span></div>
   </footer>
-  <dialog className="shopDialog" aria-label="Luma demo store" ref={store} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}><Store initialColor={finish} close={()=>store.current.close()}/></dialog><dialog ref={dialog} className="jlDialog" aria-labelledby="reviewTitle" onClick={e=>{if(e.target===e.currentTarget){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}}}><button autoFocus onClick={()=>dialog.current.close()}>Close ×</button><div className="projectMeta">03 / Speech Review</div><h2 id="reviewTitle">{p[2]}</h2><p>Mandarin speech flows from one word into the next. Drag the boundary to see how one edit changes both words.</p><ReviewSample/>{p[4]&&<a className="dialog-link" href={p[4]} target="_blank" rel="noreferrer">{p[5]}</a>}</dialog>
+  <dialog className="shopDialog" aria-label="Luma demo store" ref={store} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}><Store initialColor={finish} close={()=>store.current.close()}/></dialog><dialog ref={dialog} className="jlDialog" aria-labelledby="reviewTitle" onClick={e=>{if(e.target===e.currentTarget){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}}}><button autoFocus onClick={()=>dialog.current.close()}>Close ×</button><div className="projectMeta">03 / Speech Review</div><h2 id="reviewTitle">{p[2]}</h2><p>Try moving the boundary between 记得 and 那天. As one word gets longer, its neighbor gets shorter. The rest of the timeline stays in place.</p><ReviewSample/>{p[4]&&<a className="dialog-link" href={p[4]} target="_blank" rel="noreferrer">{p[5]}</a>}</dialog>
  </main>
 }
 const route=new URLSearchParams(location.search).get('project')
