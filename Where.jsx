@@ -85,15 +85,16 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
  const [openId,setOpenId]=React.useState(null)
  const [snapKind,setSnapKind]=React.useState('keys')
  const [snapName,setSnapName]=React.useState('')
+ const [nameTag,setNameTag]=React.useState('')
  const [snapPlace,setSnapPlace]=React.useState(places[0])
  const [customPlace,setCustomPlace]=React.useState('')
+ const [placeTag,setPlaceTag]=React.useState('')
  const [flash,setFlash]=React.useState(false)
  const [saved,setSaved]=React.useState(null)
  const [toast,setToast]=React.useState('')
  const [snapPhoto,setSnapPhoto]=React.useState('')
  const [photoError,setPhotoError]=React.useState('')
  const [recognition,setRecognition]=React.useState({status:'idle',result:null})
- const [saveAsTag,setSaveAsTag]=React.useState(false)
  const [checkout,setCheckout]=React.useState(()=>{try{return JSON.parse(localStorage.getItem('whereabouts.checklist.v1'))||{}}catch{return {}}})
  const [room,setRoom]=React.useState('All places')
  const [loanForm,setLoanForm]=React.useState('')
@@ -128,12 +129,13 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
  React.useEffect(()=>{if(!openId)return;const close=e=>{if(e.key==='Escape')setOpenId(null)};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[openId])
  const open=items.find(x=>x.id===openId)
  React.useEffect(()=>{if(backRef)backRef.current=()=>{if(openId){setOpenId(null);return true}return false}},[openId,backRef])
- const results=items.filter(x=>(x.name+' '+x.place).toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>a.days-b.days)
+ const results=items.filter(x=>(x.name+' '+x.place+' '+(x.tag||'')+' '+(x.tags||[]).join(' ')).toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>a.days-b.days)
  const byLooked=[...items].sort((a,b)=>b.looked-a.looked).slice(0,5)
  const byMoved=[...items].sort((a,b)=>b.moved-a.moved).slice(0,5)
  const placeCounts=Object.entries(items.reduce((m,x)=>{const p=x.place.split(',')[0];m[p]=(m[p]||0)+1;return m},{})).sort((a,b)=>b[1]-a[1]).slice(0,5)
  const usualPlace=placeCounts[0]
  const maxLooked=Math.max(...byLooked.map(x=>x.looked),1),maxMoved=Math.max(...byMoved.map(x=>x.moved),1),maxPlace=Math.max(...placeCounts.map(x=>x[1]),1)
+ const tagCounts=Object.entries(items.reduce((m,x)=>{const tags=[x.tag||kinds.find(k=>k[0]===x.kind)?.[1]||'Item',...(x.tags||[]),x.place.split(',')[0]];for(const tag of new Set(tags.filter(Boolean))){m[tag]=(m[tag]||0)+1}return m},{})).sort((a,b)=>b[1]-a[1])
 
  function look(item){
   pulse(10)
@@ -156,11 +158,12 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
   const name=(snapName.trim()||kinds.find(k=>k[0]===snapKind)[1])
   const place=customPlace.trim()||snapPlace
   const kindLabel=kinds.find(k=>k[0]===snapKind)?.[1]||'Item'
+  const tags=[...new Set([kindLabel,...(snapName.trim()&&snapName.trim().toLowerCase()!==kindLabel.toLowerCase()?[snapName.trim()]:[]),place.split(',')[0]])]
   pulse([18,28,18]);setFlash(true);setTimeout(()=>setFlash(false),450)
   setItems(v=>{
    const hit=v.find(x=>x.name.toLowerCase()===name.toLowerCase())
-   if(hit)return [{...hit,name,kind:snapKind,tag:kindLabel,place,when:'Just now',days:0,looked:hit.looked||0,moved:(hit.moved||0)+1,hue:'#2b3a55',image:snapPhoto||hit.image,expiresAt:expiryDate||hit.expiresAt},...v.filter(x=>x.id!==hit.id)]
-   return [{id:'item-'+Date.now(),name,kind:snapKind,tag:kindLabel,place,when:'Just now',days:0,looked:0,moved:1,hue:'#2b3a55',image:snapPhoto||undefined,expiresAt:expiryDate||undefined},...v]
+   if(hit)return [{...hit,name,kind:snapKind,tag:kindLabel,tags,place,when:'Just now',days:0,looked:hit.looked||0,moved:(hit.moved||0)+1,hue:'#2b3a55',image:snapPhoto||hit.image,expiresAt:expiryDate||hit.expiresAt},...v.filter(x=>x.id!==hit.id)]
+   return [{id:'item-'+Date.now(),name,kind:snapKind,tag:kindLabel,tags,place,when:'Just now',days:0,looked:0,moved:1,hue:'#2b3a55',image:snapPhoto||undefined,expiresAt:expiryDate||undefined},...v]
   })
   setSaved(name+' · '+place);if(onSaved)onSaved(name,place);setToast(name+' saved to this device');setQuery('');setSnapPhoto('');setPhotoError('');setExpiryDate('')
  }
@@ -223,12 +226,13 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
      {recognition.status==='ready'&&recognition.result&&<div className="whRecognition" role="status"><span className="whRecognitionCheck" aria-hidden="true">✳</span><div><small>{recognition.result.kind?'SUGGESTED ITEM':'POSSIBLE MATCH'}</small><b>{recognition.result.label}</b><small>{Math.round(recognition.result.score*100)}% model score · tap to confirm or edit</small></div><button type="button" onClick={()=>{pulse(7);manualType.current=true;if(recognition.result.kind){setSnapKind(recognition.result.kind);setSnapName('')}else{setSnapKind('box');setSnapName(recognition.result.raw)}}}>{recognition.result.kind?'Use':'Name it'}</button></div>}
      {recognition.status==='error'&&<p className="whRecognitionFallback" role="status">Couldn’t run recognition this time. Choose the item below and continue.</p>}
      <p className="whFieldLabel">What is it?</p>
-    <div className="whChips">{kinds.map(([k,label])=><button key={k} aria-pressed={snapKind===k} onClick={()=>{pulse(7);manualType.current=true;setSnapKind(k);setSnapName('');setSaveAsTag(false);setSaved(null)}}>{label}</button>)}</div>
-     <input className="whInput" value={snapName} onChange={e=>setSnapName(e.target.value)} placeholder="Or name it yourself" aria-label="Item name"/>
-     {snapName.trim()&&snapName.trim().toLowerCase()!==kinds.find(k=>k[0]===snapKind)?.[1].toLowerCase()&&<div className="whTagChoice" role="group" aria-label="Item tag"><span>Tag</span><button type="button" aria-pressed={!saveAsTag} onClick={()=>setSaveAsTag(false)}>{kinds.find(k=>k[0]===snapKind)?.[1]}</button><button type="button" aria-pressed={saveAsTag} onClick={()=>setSaveAsTag(true)}>Save as “{snapName.trim()}”</button></div>}
+    <div className="whChips">{kinds.map(([k,label])=><button key={k} aria-pressed={snapKind===k} onClick={()=>{pulse(7);manualType.current=true;setSnapKind(k);setSnapName('');setNameTag('');setSaved(null)}}>{label}</button>)}</div>
+     <input className="whInput" value={snapName} onChange={e=>{setSnapName(e.target.value);setNameTag('')}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();const name=snapName.trim();if(name){setNameTag(name);setToast('Name tag added · '+name);doPulse(8)}}}} placeholder="Name it · press Enter to add tag" aria-label="Item name. Press Enter to add as a tag"/>
+     {nameTag&&<div className="whTagChoice" aria-label="Confirmed name tag"><span>TAG ADDED</span><button type="button" aria-pressed="true">{nameTag}</button><button type="button" aria-pressed="true">{kinds.find(k=>k[0]===snapKind)?.[1]}</button></div>}
      <p className="whFieldLabel">Where?</p>
-    <div className="whChips">{places.map(p=><button key={p} aria-pressed={snapPlace===p&&!customPlace} onClick={()=>{pulse(7);setSnapPlace(p);setCustomPlace('');setSaved(null)}}>{p}</button>)}</div>
-     <input className="whInput" value={customPlace} onChange={e=>setCustomPlace(e.target.value)} placeholder="Or describe the spot" aria-label="Place description"/>
+    <div className="whChips">{places.map(p=><button key={p} aria-pressed={snapPlace===p&&!customPlace} onClick={()=>{pulse(7);setSnapPlace(p);setCustomPlace('');setPlaceTag('');setSaved(null)}}>{p}</button>)}</div>
+     <input className="whInput" value={customPlace} onChange={e=>{setCustomPlace(e.target.value);setPlaceTag('')}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();const place=customPlace.trim();if(place){setPlaceTag(place);setSnapPlace(place);setToast('Place tag added · '+place);doPulse(8)}}}} placeholder="Type a place · press Enter to add tag" aria-label="Place. Press Enter to add as a tag"/>
+     {placeTag&&<div className="whTagChoice" aria-label="Confirmed place tag"><span>PLACE ADDED</span><button type="button" aria-pressed="true">{placeTag}</button></div>}
      <label className="whExpiryLabel" htmlFor="wh-expiry">Remind me on a date</label><input id="wh-expiry" className="whInput" type="date" value={expiryDate} onChange={e=>setExpiryDate(e.target.value)}/>
      <button className="whShutter" onClick={snap} aria-label="Take the photo and save it"><span/></button>
      <p className="whNote">{saved?'Saved — '+saved+'. Find it under Find, or search its name.':'Choose a photo or keep the illustration, then tap once to save it with a place and time. Re-snapping an item updates its place and counts as a move.'}<br/>Saved on this device only.</p>
@@ -246,6 +250,7 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
      {byMoved.map(x=><div className="whBar" key={x.id}><span>{x.name}</span><i><em style={{width:(x.moved/maxMoved*100)+'%'}}/></i><b>{x.moved}×</b></div>)}
      <p className="whFieldLabel">Places that hold the most</p>
      {placeCounts.map(([p,n])=><div className="whBar" key={p}><span>{p}</span><i><em style={{width:(n/maxPlace*100)+'%'}}/></i><b>{n}</b></div>)}
+     <p className="whFieldLabel">Saved tags · tap to find</p>{tagCounts.map(([tag,n])=><button className="whTagStat" key={tag} onClick={()=>{setTab('find');setQuery(tag);setOpenId(null)}}><span>{tag}</span><i><em style={{width:(n/Math.max(...tagCounts.map(x=>x[1]),1)*100)+'%'}}/></i><b>{n}</b></button>)}
      <p className="whNote">Counts start from the demo data above. Opening an item adds one “looked for”; snapping it again adds one “moved” — try it and watch the bars change.</p>
      <section className="whChecklist"><p className="whKicker">BEFORE YOU GO</p><h3>Got the essentials?</h3><p className="whNote">Your most looked for items, ready to check.</p>{[...items].sort((a,b)=>b.looked-a.looked).slice(0,5).map(item=><label key={item.id}><input type="checkbox" checked={Boolean(checkout[item.id])} onChange={e=>setCheckout(c=>({...c,[item.id]:e.target.checked}))}/><span>{item.name}</span><small>{item.place}</small></label>)}</section>
      {items.some(x=>x.loan?.active)&&<section className="whChecklist"><p className="whKicker">LENT ITEMS</p>{items.filter(x=>x.loan?.active).map(x=><button className="whTimeRow" key={x.id} onClick={()=>look(x)}><span className="whRowText"><b>{x.name}</b><small>With {x.loan.to}</small></span><small>Since {new Date(x.loan.since).toLocaleDateString()}</small></button>)}</section>}
