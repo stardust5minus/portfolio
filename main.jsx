@@ -333,7 +333,7 @@ function Store({close,initialColor,initialSize}){
  </div>
 }
 const projects = [
- ["Luma","E-commerce website"],
+ ["Luma","Brand ecosystem · E-commerce experience"],
  ["Whereabouts","Mobile app concept","Where did I put it?","One photo when you put something down; one search when you need it back. Whereabouts remembers the place and time so you do not have to — no tags, no typing, no digging through your camera roll.",null,null,"Concept"],
  ["Speech Review","Research tool","Where does one word end?","While annotating Mandarin recordings from 40+ participants in the Ferreira Lab, I kept switching tools to check a single word. I built Speech Review so I could listen, correct the Whisper transcript, run Montreal Forced Aligner and refine the resulting TextGrid in one place.","https://github.com/stardust5minus/speech-review","View on GitHub ↗","Real project"]
 ]
@@ -371,27 +371,28 @@ function LumaStudy(){
   <header><a className="jlHome" href="./">✳ Jane Lou</a><nav><a href="?project=luma-about">About Luma ↗</a><a href="./#work">← Selected work</a></nav></header>
   <article>
    <div className="storyHero">
-    <div><div className="label">LUMA　 /　 CONCEPT STORE</div>
-    <h1>A closer look<br/>before you buy<i>.</i></h1>
-    <p>I designed a store where shoppers can inspect a phone, compare finishes and see what each upgrade costs.</p>
+    <div><div className="label">LUMA　 /　 CONNECTED BRAND EXPERIENCE</div>
+    <h1>One ecosystem.<br/>Everyday, in sync<i>.</i></h1>
+    <p>From the first look to the final bag, explore a connected family of devices through product stories, 3D details and a store that keeps every choice in view.</p>
     <button className="demoLink" onClick={open}>Try the store ↗</button><a className="jlSkip" href="#interaction-preview">Jump to preview ↓</a></div>
     <Device id={0} interactive/>
    </div>
-   <section className="lumaFilmSection" aria-labelledby="luma-film-heading"><div><span className="label">LUMA ONE / PRODUCT FILM</span><h2 id="luma-film-heading">A closer look at Luma One.</h2></div><video className="lumaFilm" controls playsInline preload="metadata" aria-label="Luma One product film" src={lumaFilm}/></section>`r`n   <div className="chapter"><div className="label">01　 /　 THE PROBLEM</div><div>
-    <h2>What did I just pick?</h2>
-    <p>You pick a blue phone. You scroll down to compare storage. By the time you see the price, the phone is out of sight.</p>
-    <p>I designed the final review around three questions. Which finish did I pick? How much storage am I getting? What will I pay?</p>
+   <section className="lumaFilmSection" aria-labelledby="luma-film-heading"><div><span className="label">LUMA / BRAND FILM</span><h2 id="luma-film-heading">A connected family, made to feel simple.</h2></div><video className="lumaFilm" controls playsInline preload="metadata" aria-label="Luma brand product film" src={lumaFilm}/></section>
+   <div className="chapter"><div className="label">01　 /　 THE PROBLEM</div><div>
+    <h2>Many products. One connected experience.</h2>
+    <p>A premium device brand needs to do more than show a hero product. People move between phones, audio, wearables and accessories, then compare configurations, compatibility and price.</p>
+    <p>The challenge was to make the family feel coherent while giving each product enough room to explain what makes it useful.</p>
    </div></div>
    <div className="chapter"><div className="label">02　 /　 INTERACTION DESIGN</div><div>
-    <h2>Keep the phone in view.</h2>
-    <p>I placed both sides of the phone next to the controls. Change the finish and the phone changes with it. Choose more storage and the price updates.</p>
-    <p>Switch from Studio to Night below, then change the storage. The lighting changes how the finish looks. Only the storage changes the price.</p>
+    <h2>Let each product tell its story.</h2>
+    <p>The experience moves from a brand film and an orbiting device family into an interactive storefront. Product pages make room for 360° models, camera layers, finish and lighting controls, storage comparisons and clear pricing.</p>
+    <p>Across the store, shoppers can compare devices, explore accessories, build a bundle and try demonstrations for charging speed, battery life and noise control.</p>
    </div></div>
    <section className="studyShowcase" id="story-motion" aria-label="Scroll through the product interaction">
     <div className="showcaseBeats">
-     <article className={'showcaseBeat'+(storyBeat===0?' isActive':'')} data-beat="0" ref={el=>beatRefs.current[0]=el}><span>01 / FINISH</span><h3>See the color in context.</h3><p>The phone stays visible while the finish changes in place.</p></article>
-     <article className={'showcaseBeat'+(storyBeat===1?' isActive':'')} data-beat="1" ref={el=>beatRefs.current[1]=el}><span>02 / CAMERA</span><h3>Inspect the details.</h3><p>Tap Camera detail to see the layers inside.</p></article>
-     <article className={'showcaseBeat'+(storyBeat===2?' isActive':'')} data-beat="2" ref={el=>beatRefs.current[2]=el}><span>03 / CONFIGURATION</span><h3>See the total as you go.</h3><p>Choose a finish and storage size to see your price.</p></article>
+     <article className={'showcaseBeat'+(storyBeat===0?' isActive':'')} data-beat="0" ref={el=>beatRefs.current[0]=el}><span>01 / PRODUCT FAMILY</span><h3>Start with the whole system.</h3><p>Phones, wearables, audio and accessories share one visual language.</p></article>
+     <article className={'showcaseBeat'+(storyBeat===1?' isActive':'')} data-beat="1" ref={el=>beatRefs.current[1]=el}><span>02 / PRODUCT DETAIL</span><h3>Explore what’s inside.</h3><p>Turn the model and open the camera stack to understand the design.</p></article>
+     <article className={'showcaseBeat'+(storyBeat===2?' isActive':'')} data-beat="2" ref={el=>beatRefs.current[2]=el}><span>03 / CONFIGURATION</span><h3>Keep choices in view.</h3><p>Compare finishes, lighting and storage while the price responds.</p></article>
     </div>
     <div className={'showcaseDevice beat-'+storyBeat} data-beat={storyBeat}><Device id={color} interactive/><span className="showcaseMarker">LUMA ONE · {['FINISH','CAMERA','CONFIG'][storyBeat]}</span></div>
    </section>
@@ -401,7 +402,7 @@ function LumaStudy(){
      <button className="cameraHotspot" aria-expanded={cameraOpen} aria-label={cameraOpen?'Close camera detail':'Explore camera detail'} onClick={()=>setCameraOpen(!cameraOpen)}><i/>Camera detail</button>
      {cameraOpen&&<div className="cameraBreakdown" role="status"><span>CONCEPT CAMERA STACK</span><b>Cover glass</b><i/><b>Coated lens</b><i/><b>Image sensor</b><small>Tap the hotspot again to close.</small></div>}
     </div>
-    <div><div className="label">INTERACTIVE PREVIEW</div><h2>Luma One</h2>
+    <div><div className="label">PHONE CONFIGURATOR / ONE PART OF THE ECOSYSTEM</div><h2>Luma One</h2>
      <p>Finish · {finishes[color][0]}</p>
      <div className="colors">{finishes.map(([name,light],n)=><button key={name} aria-label={name} aria-pressed={color===n} style={{background:light}} onClick={()=>tint(n)}/>)}</div>
       <h3>Lighting. <span className="cfgHint">See how the color changes.</span></h3>
@@ -412,11 +413,11 @@ function LumaStudy(){
      <button className="demoLink configStoreLink" onClick={open}>Try this configuration in the store ↗</button>
     </div>
    </div>
-   <section className="studyPrinciples" id="design-principles"><div className="label">03　 /　 DESIGN PRINCIPLES</div><h2>Three rules behind the experience.</h2><div className="principleCards"><a href="#interaction-preview"><small>01 / PRODUCT FIRST</small><b>Keep the phone in view.</b><span>Finish, storage and price stay beside the product as the configuration changes.</span><i>Try the configurator ↘</i></a><a href="#story-motion"><small>02 / MOTION WITH PURPOSE</small><b>Let motion explain.</b><span>Scroll through the story to see the device turn as each interaction comes into focus.</span><i>Explore the scroll sequence ↘</i></a><a href="#interaction-preview"><small>03 / INFORMATION WITHOUT NOISE</small><b>Reveal detail on demand.</b><span>Camera notes and plain language appear when someone asks for them.</span><i>Open camera detail ↘</i></a></div></section>
+   <section className="studyPrinciples" id="design-principles"><div className="label">03　 /　 DESIGN PRINCIPLES</div><h2>Three rules behind the experience.</h2><div className="principleCards"><a href="?project=luma-about#ecosystem"><small>01 / ONE FAMILY</small><b>Make the ecosystem visible.</b><span>Move from the brand story to a shared product stage and configurable bundle.</span><i>Explore the family ↘</i></a><a href="#story-motion"><small>02 / MOTION WITH PURPOSE</small><b>Let motion explain.</b><span>Use 360° product turns and camera layers to make design details tangible.</span><i>Explore product detail ↘</i></a><a href="#interaction-preview"><small>03 / CHOICES WITH CONTEXT</small><b>Keep decisions connected.</b><span>Finish, lighting, storage and price stay together as the configuration changes.</span><i>Try the configurator ↘</i></a></div></section>
    <div className="chapter"><div className="label">04　 /　 NEXT TEST</div><div>
-    <h2>Where do people hesitate?</h2>
-    <p>I’d ask five people to choose a Glacier Luma One with 256 GB of storage. Before they open the bag, I’d ask them to name the finish and price, and note which details they go back to check.</p>
-    <p>I’d also ask them to build a set on the About page and explain the discount before adding it to the bag. That would tell me whether the savings are clear when several products share one price.</p>
+    <h2>Does the whole system make sense?</h2>
+    <p>I’d ask people to move between a phone, earbuds and a watch, then build a student or travel set. Can they explain which devices work together, what changes with each finish and how the bundle price is calculated?</p>
+    <p>I’d also check whether the product demos help people understand the benefit, or simply add motion without helping them decide.</p>
     <button className="demoLink" onClick={open}>Try the store ↗</button><p className="disclaimer">Concept store · No real payments</p>
    </div></div>
   </article>

@@ -93,8 +93,8 @@ export default function About(){
   <section className="aboutHero" id="top" ref={hero} aria-labelledby="aboutHeroTitle">
    <div className="aboutHeroCopy aboutReveal">
     <div className="aboutEyebrow"><span>01</span><i/> BRAND INTRODUCTION</div>
-    <h1 id="aboutHeroTitle">Technology,<br/>made more human.</h1>
-    <p>A call on your wrist. A song in your ears. Your day, connected.</p>
+    <h1 id="aboutHeroTitle">Devices that work<br/>better together.</h1>
+    <p>Phones, audio, wearables and accessories, designed as one concept brand ecosystem.</p>
     <a className="aboutTextLink" href="#philosophy">Discover Luma <span aria-hidden="true">↓</span></a>
    </div>
    <div className={'heroOrbit aboutReveal'+(orbitFocus?' hasOrbitFocus':'')} data-focus={orbitFocus||''} onPointerMove={parallax} onPointerLeave={e=>{e.currentTarget.style.setProperty('--pointer-x',0);e.currentTarget.style.setProperty('--pointer-y',0)}} aria-label="Interactive Luma product orbit">
@@ -136,7 +136,7 @@ export default function About(){
   </section>
 
   <section className="aboutSection ecosystem" id="ecosystem" aria-labelledby="ecosystemTitle">
-   <div className="sectionHead aboutReveal"><div className="aboutEyebrow"><span>04</span><i/> OUR ECOSYSTEM</div><h2 id="ecosystemTitle">Better together.</h2><p>Start with your phone. Add a watch and earbuds in a matching finish.</p></div>
+   <div className="sectionHead aboutReveal"><div className="aboutEyebrow"><span>04</span><i/> OUR ECOSYSTEM</div><h2 id="ecosystemTitle">Better together.</h2><p>Explore the device family, then build a student or travel set with a shared finish and a clear combined price.</p></div>
    <div className="ecosystemStage aboutReveal">
     <div className="ecosystemFloor"/>
     {lineup.map((item,i)=><button className={'ecosystemProduct ecosystem-'+item.kind} key={item.name} style={{'--product-index':i}} onClick={()=>openCategory(item.category)} aria-label={'Explore '+item.name+' in the store'}>
@@ -151,7 +151,7 @@ export default function About(){
   </section>
 
   <section className="aboutSection responsibility" id="responsibility" aria-labelledby="responsibilityTitle">
-   <div className="responsibilityCopy aboutReveal"><div className="aboutEyebrow"><span>05</span><i/> CONCEPT DIRECTION</div><h2 id="responsibilityTitle">Made to stay.</h2><p>Our goal is a phone you can repair and a box that uses less material.</p><a className="aboutButton" href="?project=luma&store=1">Explore the collection <span aria-hidden="true">→</span></a><small className="conceptNote">Repair and packaging are concept proposals.</small></div>
+   <div className="responsibilityCopy aboutReveal"><div className="aboutEyebrow"><span>05</span><i/> CONCEPT DIRECTION</div><h2 id="responsibilityTitle">Made to stay.</h2><p>Our concept direction pairs durable devices with repairable design and packaging that uses less material.</p><a className="aboutButton" href="?project=luma&store=1">Explore the collection <span aria-hidden="true">→</span></a><small className="conceptNote">Repair and packaging are concept proposals.</small></div>
    <div className="packageScene aboutReveal" aria-label="Concept packaging render"><div className="packageGlow"/><div className="packageBox"><b>Luma</b><i/><span>DESIGNED TO STAY</span></div><div className="packageSleeve"/></div>
   </section>
 
