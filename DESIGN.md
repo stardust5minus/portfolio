@@ -47,3 +47,10 @@ respect prefers-reduced-motion; every looping motion gets a pause.
 - Concepts are labeled Concept; real projects are labeled Real project.
 - No invented user-testing results — "what I'd test next" stays a plan.
 - Demo boundaries stay visible ("Concept store / No real payments").
+
+## About Luma
+Standalone brand narrative at ?project=luma-about: restrained scroll reveals, layered device hero, interactive material notes, connected product lineup, and clearly labeled concept direction. Keep a reduced-motion path and avoid presenting sustainability or repairability as verified company claims.
+
+Orbital hero interaction: product models travel at a slow, restrained pace around the Luma One centerpiece. Hover or keyboard focus pauses motion; click pins a product and reveals a short description plus a direct store link. The motion toggle pauses the entire orbit, and reduced-motion disables orbital animation.
+
+Case Study interactions: scroll-linked sticky phone scene, tappable camera-stack explainer, and a finish/storage selector whose current state is passed into the concept store. The active configuration updates price and summary together.

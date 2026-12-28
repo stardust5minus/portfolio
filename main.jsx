@@ -1,5 +1,7 @@
 import {useSpin} from './useSpin.jsx'
 import {Gear,ProductArt} from './Gear.jsx'
+import About from './About.jsx'
+import {Device,finishes} from './LumaProducts.jsx'
 import {ShopTabs,Pairing,TradeIn,Quiz,Financing,stockFor,UnboxingTracking} from './ShopExtras.jsx'
 import React from "react"
 
@@ -112,35 +114,6 @@ function Orbit(){
 import {createRoot} from "react-dom/client"
 
 
-const finishes=[
- ["Glacier","#cee2f5","#586f94"],
- ["Apricot","#ffcdad","#ad563c"],
- ["Graphite","#696974","#191922"]
-]
-function Camera({model=0,studio=false}){
- const triple=model===1||model===3
- return <div aria-hidden="true" className={'opticsPack'+(triple?' triple':'')}>
-  {Array.from({length:triple?3:2},(_,i)=><div key={i} className="barrel">
-   {studio&&<><div className="opticPart sensor"/><div className="opticPart iris"/><div className="opticPart convex"/><div className="opticPart coated"/></>}
-   <div className="glass"/>
-   {studio&&<><div className="opticPart bezel"/><div className="opticPart shield"/></>}
-  </div>)}
-  <div className="led"/><div className="micPort"/>
- </div>
-}
-function Device({id,interactive=false,model=0,studio=false,turning=false}){
- const [,light,dark]=finishes[id]
- const {resetSpin,...spin}=useSpin()
- const back=<div className="rear"><Camera model={model} studio={studio}/><div className="logo">◒</div></div>
- const front=<div className="screen"><div className="island"/></div>
- return <div {...(studio?{}:spin)} className={studio?"device":"device turnPhone"} style={{'--light':light,'--dark':dark}}>
-  {!studio||turning ? ['left','right'].map(side=>
-   <div className={'handset '+side+(interactive?' flipPhone':'')} key={side}>
-    <div className="rotor">{back}{front}<div className="rim rim-l"/><div className="rim rim-r"/></div>
-   </div>
-  ) : <>{back}{front}</>}
- </div>
-}
 const hotspots=[
  {id:'camera',x:39,y:22,label:'Camera',title:'Dual camera. Sees in the dark.',rows:[['48 MP','Main · ƒ/1.6 · 1/1.28″ sensor'],['12 MP','Ultrawide · 120° field of view'],['OIS','Sensor-shift · 5,000 micro-adjustments/s'],['0.3 lux','Night Sight still finds the scene']]},
  {id:'display',x:50,y:36,label:'Display',title:'A screen that outshines noon.',rows:[['6.3″ OLED','2622 × 1206 · 460 ppi'],['120 Hz','Adaptive 1–120 Hz refresh'],['2,600 nits','Peak outdoor brightness'],['1.5 mm','Bezel, all the way around']]},
@@ -198,6 +171,19 @@ function StudioDevice({color,model}){
  const [mode,setMode]=React.useState('Explore')
  const [part,setPart]=React.useState(null)
  const [explode,setExplode]=React.useState(1)
+ const detailRef=React.useRef(null)
+
+ React.useEffect(()=>{
+  if(mode!=='Detail'||!active)return
+  const dismiss=e=>{
+   if(e.type==='pointerdown'&&(detailRef.current?.contains(e.target)||e.target.closest?.('.zone,.featureBar,.modeBar')))return
+   setActive(null);preview(null)
+  }
+  document.addEventListener('pointerdown',dismiss)
+  const escape=e=>{if(e.key==='Escape')dismiss(e)}
+  document.addEventListener('keydown',escape)
+  return()=>{document.removeEventListener('pointerdown',dismiss);document.removeEventListener('keydown',escape)}
+ },[mode,active])
 
  const {resetSpin,...spin}=useSpin(deg=>{preview(null);setActive(null);setTurned(deg%360!==0)})
  function home(){
@@ -237,7 +223,7 @@ function StudioDevice({color,model}){
  }
  return <div className="studio twin" data-mode={mode} data-feature={feature} data-lens={lens} data-explode={hover==='camera'||(!hover&&active==='camera'&&matchMedia('(hover:none)').matches)}>
   <div className="modeBar" role="tablist" aria-label="Viewing mode">{['Explore','Detail','Inside','Scale'].map((name,i)=>
-   <button key={name} role="tab" aria-selected={mode===name} onClick={()=>{setMode(name);setPart(null);if(name!=='Explore')home()}}><small>0{i+1}</small>{name}</button>)}</div>
+   <button key={name} role="tab" aria-selected={mode===name} onClick={()=>{setMode(name);setActive(null);preview(null);setPart(null);if(name!=='Explore')home()}}><small>0{i+1}</small>{name}</button>)}</div>
   {mode==='Inside'?<InsideView color={color} model={model} part={part} setPart={setPart} explode={explode}/>:
    mode==='Scale'?<ScaleView model={model} name={phone.name}/>:
   <div ref={pair} className="pair" {...spin} tabIndex={0} aria-label="Scroll or drag to rotate both phones">
@@ -255,7 +241,7 @@ function StudioDevice({color,model}){
   {(mode==='Explore'||mode==='Detail')&&<div className="featureBar">{turned&&<button onClick={home}>Reset ↺</button>}
    {details.map(h=><button key={h.id} aria-pressed={feature===h.id} onClick={()=>toggle(h.id)}>{h.label}</button>)}
   </div>}
-  {spot?<div className="featureDetail" key={spot.id}>
+  {spot?<div className="featureDetail" key={spot.id} ref={detailRef}>
    <div className="spec-kicker">{phone.name.toUpperCase()} / {spot.label.toUpperCase()}</div>
    <h3>{spot.title}</h3>
    <div className="detailGrid">
@@ -289,12 +275,15 @@ const phoneModels=[
  {name:'Luma One Mini',tag:'Small hand. Big day.',base:649,spec:'5.8″ OLED · 48 MP dual camera · 148 g',finish:1},
  {name:'Luma One Fold',tag:'Opens like a book.',base:1499,spec:'7.6″ folding OLED · 50 MP triple camera',finish:0}
 ]
-function Store({close}){
+function Store({close,initialColor=0,initialSize=0}){
  const [cart,update]=React.useState([])
  const [page,go]=React.useState('shop')
- const [cat,setCat]=React.useState('SmartPhone')
- const [color,tint]=React.useState(0)
- const [size,choose]=React.useState(0)
+ const [cat,setCat]=React.useState(()=>{
+  const requested=new URLSearchParams(location.search).get('cat')
+  return ['SmartPhone','SmartWatch','Earphones','Headphones','Accessories'].includes(requested)?requested:'SmartPhone'
+ })
+ const [color,tint]=React.useState(initialColor)
+ const [size,choose]=React.useState(initialSize)
  const [model,setModel]=React.useState(0)
  const [credit,setCredit]=React.useState(0)
  const [wish,setWish]=React.useState([])
@@ -309,6 +298,7 @@ function Store({close}){
  const appliedCredit=cart.some(i=>i.model!==undefined)?credit:0
  const total=Math.max(0,cart.reduce((sum,item)=>sum+item.price,0)-appliedCredit)
  const price=phone.base+size*150
+ React.useEffect(()=>{tint(initialColor);choose(initialSize)},[initialColor,initialSize])
  const specs=['128 GB','256 GB','512 GB']
  const storageGuide=[['For everyday essentials.','Social media, streaming and casual photography.'],['Room for more.','More photos, videos, apps and games.'],['Made for creators.','Large files, 4K videos and offline content.']]
  const cats=['SmartPhone','SmartWatch','Earphones','Headphones','Accessories']
@@ -343,7 +333,7 @@ function Store({close}){
   <div className="bar">
    <button onClick={close}>← Portfolio</button>
    <button className="logoBtn" onClick={()=>{setCat('SmartPhone');go('shop')}}><LumaMark/> Luma</button>
-   <nav className="cats">{cats.map(c=><button key={c} aria-pressed={cat===c&&page==='shop'} onClick={()=>{setCat(c);go('shop')}}>{{SmartPhone:'Phones',SmartWatch:'Watches',Earphones:'Earbuds',Headphones:'Headphones',Accessories:'Accessories'}[c]}</button>)}</nav>
+   <nav className="cats">{cats.map(c=><button key={c} aria-pressed={cat===c&&page==='shop'} onClick={()=>{setCat(c);go('shop')}}>{{SmartPhone:'Phones',SmartWatch:'Watches',Earphones:'Earbuds',Headphones:'Headphones',Accessories:'Accessories'}[c]}</button>)}<a className="aboutStoreLink" href="?project=luma-about">About</a></nav>
    <button onClick={()=>go('cart')}>Bag ({cart.length}){wish.length?' · ♥ '+wish.length:''}</button>
   </div>
   <div className="shelf" key={page+cat}>
@@ -414,13 +404,24 @@ function SpeechCover(){
 }
 function LumaStudy(){
  const store=React.useRef(null)
- const [color,tint]=React.useState(0)
- const [size,choose]=React.useState(0)
+ const params=new URLSearchParams(location.search)
+ const requestedFinish=finishes.findIndex(([name])=>name.toLowerCase()===params.get('finish')?.toLowerCase())
+ const [color,tint]=React.useState(requestedFinish>=0?requestedFinish:0)
+ const [size,choose]=React.useState(({128:0,256:1,512:2})[params.get('storage')]??1)
  const [light,setLight]=React.useState('Studio')
+ const [cameraOpen,setCameraOpen]=React.useState(false)
+ const [storyBeat,setStoryBeat]=React.useState(0)
+ const beatRefs=React.useRef([])
  const open=()=>store.current.showModal()
- React.useEffect(()=>{document.title="Luma — Case Study · Jane Lou"},[])
+ React.useEffect(()=>{
+  document.title="Luma — Case Study · Jane Lou"
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)setStoryBeat(Number(entry.target.dataset.beat))}),{threshold:.55})
+  beatRefs.current.filter(Boolean).forEach(el=>observer.observe(el))
+  if(new URLSearchParams(location.search).get('store')==='1')store.current?.showModal()
+  return()=>observer.disconnect()
+ },[])
  return <main className="study">
-  <header><b>✳ &nbsp; Jane Lou</b><a href="./#work">← Selected work</a></header>
+  <header><b>✳ &nbsp; Jane Lou</b><nav><a href="?project=luma-about">About Luma ↗</a><a href="./#work">← Selected work</a></nav></header>
   <article>
    <div className="storyHero">
     <div><div className="label">LUMA　 /　 CONCEPT STORE</div>
@@ -439,15 +440,29 @@ function LumaStudy(){
     <p>In the store, you can inspect the front and back together and explore the camera lenses. The finish updates in place, and the purchase button shows the price of your configuration.</p>
     <p>Try changing the finish and storage in this smaller version of the configurator.</p>
    </div></div>
+   <section className="studyShowcase" aria-label="Scroll through the product interaction">
+    <div className="showcaseBeats">
+     <article className={'showcaseBeat'+(storyBeat===0?' isActive':'')} data-beat="0" ref={el=>beatRefs.current[0]=el}><span>01 / FINISH</span><h3>See the color in context.</h3><p>The phone stays visible while the finish changes in place.</p></article>
+     <article className={'showcaseBeat'+(storyBeat===1?' isActive':'')} data-beat="1" ref={el=>beatRefs.current[1]=el}><span>02 / CAMERA</span><h3>Inspect the details.</h3><p>Open the camera note to see a concept lens stack.</p></article>
+     <article className={'showcaseBeat'+(storyBeat===2?' isActive':'')} data-beat="2" ref={el=>beatRefs.current[2]=el}><span>03 / CONFIGURATION</span><h3>Keep the choice together.</h3><p>Finish, storage and price update as one configuration.</p></article>
+    </div>
+    <div className={'showcaseDevice beat-'+storyBeat} data-beat={storyBeat}><Device id={color} interactive/><span className="showcaseMarker">LUMA ONE · {['FINISH','CAMERA','CONFIG'][storyBeat]}</span></div>
+   </section>
    <div className="sample" data-light={light}>
-    <Device id={color}/>
+    <div className="sampleDeviceWrap">
+     <Device id={color} interactive/>
+     <button className="cameraHotspot" aria-expanded={cameraOpen} aria-label={cameraOpen?'Close camera detail':'Explore camera detail'} onClick={()=>setCameraOpen(!cameraOpen)}><i/>Camera detail</button>
+     {cameraOpen&&<div className="cameraBreakdown" role="status"><span>CONCEPT CAMERA STACK</span><b>Cover glass</b><i/><b>Coated lens</b><i/><b>Image sensor</b><small>Tap the hotspot again to close.</small></div>}
+    </div>
     <div><div className="label">INTERACTIVE PREVIEW</div><h2>Luma One</h2>
      <p>Finish · {finishes[color][0]}</p>
      <div className="colors">{finishes.map(([name,light],n)=><button key={name} aria-label={name} aria-pressed={color===n} style={{background:light}} onClick={()=>tint(n)}/>)}</div>
       <h3>Light. <span className="cfgHint">See the finish where you live.</span></h3>
       <div className="sxChips lightChips">{['Studio','Daylight','Warm','Night'].map(name=><button key={name} aria-pressed={light===name} onClick={()=>setLight(name)}>{name}</button>)}</div>
      <p>Storage</p><div className="storage">{[128,256,512].map((gb,n)=><button key={gb} aria-pressed={size===n} onClick={()=>choose(n)}>{gb} GB</button>)}</div>
-     <div className="estimate" aria-live="polite">${799+size*150} USD</div>
+     <div className="estimate" aria-live="polite" key={color+'-'+size}>${799+size*150} USD</div>
+     <p className="configSummary">Selected · {finishes[color][0]} · {[128,256,512][size]} GB</p>
+     <button className="demoLink configStoreLink" onClick={open}>Try this configuration in the store ↗</button>
     </div>
    </div>
    <div className="chapter"><div className="label">03　 /　 NEXT TEST</div><div>
@@ -458,7 +473,7 @@ function LumaStudy(){
    </div></div>
   </article>
   <a className="returnLink" href="./#work">← Back to selected work</a>
-  <dialog className="shopDialog" aria-label="Luma demo store" ref={store}><Store close={()=>store.current.close()}/></dialog>
+  <dialog className="shopDialog" aria-label="Luma demo store" ref={store}><Store close={()=>store.current.close()} initialColor={color} initialSize={size}/></dialog>
  </main>
 }
 function App(){
@@ -505,6 +520,7 @@ function App(){
   <dialog className="shopDialog" aria-label="Luma demo store" ref={store}><Store close={()=>store.current.close()}/></dialog><dialog ref={dialog}><button autoFocus onClick={()=>dialog.current.close()}>Close ×</button><p>{p[6]} / {p[0]}</p><h2>{p[2]}</h2><p>{p[3]}</p>{p[4]&&<a className="dialog-link" href={p[4]} target="_blank" rel="noreferrer">{p[5]}</a>}</dialog>
  </main>
 }
-createRoot(document.getElementById('root')).render(new URLSearchParams(location.search).get("project")==="luma"?<LumaStudy/>:<App/>)
+const route=new URLSearchParams(location.search).get('project')
+createRoot(document.getElementById('root')).render(route==='luma-about'?<About/>:route==='luma'?<LumaStudy/>:<App/>)
 
 
