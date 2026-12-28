@@ -94,11 +94,20 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
  const [photoError,setPhotoError]=React.useState('')
  const [recognition,setRecognition]=React.useState({status:'idle',result:null})
  const [saveAsTag,setSaveAsTag]=React.useState(false)
+ const [checkout,setCheckout]=React.useState(()=>{try{return JSON.parse(localStorage.getItem('whereabouts.checklist.v1'))||{}}catch{return {}}})
+ const [room,setRoom]=React.useState('All places')
+ const [loanForm,setLoanForm]=React.useState('')
+ const [shareCard,setShareCard]=React.useState('')
+ const [voice,setVoice]=React.useState(false)
+ const [expiry,setExpiry]=React.useState('')
+ const [expiryDate,setExpiryDate]=React.useState('')
+ const [haptics,setHaptics]=React.useState(()=>{try{return localStorage.getItem('whereabouts.haptics.v1')!=='off'}catch{return true}})
  const photoInput=React.useRef(null)
  const photoPreview=React.useRef(null)
  const manualType=React.useRef(false)
  const touchStart=React.useRef(null)
  React.useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(''),1900);return()=>clearTimeout(timer)},[toast])
+ React.useEffect(()=>{try{localStorage.setItem('whereabouts.checklist.v1',JSON.stringify(checkout));localStorage.setItem('whereabouts.haptics.v1',haptics?'on':'off')}catch{}},[checkout,haptics])
  React.useEffect(()=>{
   if(!snapPhoto){setRecognition({status:'idle',result:null});return}
   let active=true
@@ -131,6 +140,18 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
   setItems(v=>v.map(x=>x.id===item.id?{...x,looked:x.looked+1}:x))
   setOpenId(item.id)
  }
+ function doPulse(pattern){if(haptics)pulse(pattern)}
+ function shareItem(item){
+  const text=`${item.name} · ${item.place}`
+  const url=`${location.origin}${location.pathname}?project=where#app`
+  setShareCard(`${text}\nSaved in Whereabouts · ${url}`)
+  if(navigator.share)navigator.share({title:item.name,text:`${item.name} is in ${item.place}.`,url}).catch(()=>{})
+  else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(`${text} — ${url}`).catch(()=>{})
+ }
+ function toggleLoan(item){
+  const next=item.loan?.active?{...item.loan,active:false,returnedAt:new Date().toISOString()}:{active:true,to:loanForm.trim()||'Someone',since:new Date().toISOString()}
+  setItems(v=>v.map(x=>x.id===item.id?{...x,loan:next}:x));setLoanForm('')
+ }
  function snap(){
   const name=(snapName.trim()||kinds.find(k=>k[0]===snapKind)[1])
   const place=customPlace.trim()||snapPlace
@@ -138,10 +159,10 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
   pulse([18,28,18]);setFlash(true);setTimeout(()=>setFlash(false),450)
   setItems(v=>{
    const hit=v.find(x=>x.name.toLowerCase()===name.toLowerCase())
-   if(hit)return [{...hit,name,kind:snapKind,tag:kindLabel,place,when:'Just now',days:0,moved:hit.moved+1,hue:'#2b3a55',image:snapPhoto||hit.image},...v.filter(x=>x.id!==hit.id)]
-   return [{id:'item-'+Date.now(),name,kind:snapKind,tag:kindLabel,place,when:'Just now',days:0,looked:0,moved:1,hue:'#2b3a55',image:snapPhoto||undefined},...v]
+   if(hit)return [{...hit,name,kind:snapKind,tag:kindLabel,place,when:'Just now',days:0,looked:hit.looked||0,moved:(hit.moved||0)+1,hue:'#2b3a55',image:snapPhoto||hit.image,expiresAt:expiryDate||hit.expiresAt},...v.filter(x=>x.id!==hit.id)]
+   return [{id:'item-'+Date.now(),name,kind:snapKind,tag:kindLabel,place,when:'Just now',days:0,looked:0,moved:1,hue:'#2b3a55',image:snapPhoto||undefined,expiresAt:expiryDate||undefined},...v]
   })
-  setSaved(name+' · '+place);if(onSaved)onSaved(name,place);setToast(name+' saved to this device');setQuery('');setSnapPhoto('');setPhotoError('')
+  setSaved(name+' · '+place);if(onSaved)onSaved(name,place);setToast(name+' saved to this device');setQuery('');setSnapPhoto('');setPhotoError('');setExpiryDate('')
  }
  async function choosePhoto(e){const file=e.target.files?.[0];if(!file)return;manualType.current=false;setPhotoError('');try{setSnapPhoto(await compressPhoto(file));pulse(8)}catch{setPhotoError('That image could not be opened. Try another photo.')}e.target.value=''}
  function resnap(item){setSnapKind(item.kind);setSnapName(item.name);setOpenId(null);setSaved(null);setTab('snap')}
@@ -154,7 +175,14 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
      <h3>{open.name}</h3>
      <p className="whPlace">{open.place}</p>
      <p className="whWhen">Put there {open.when.toLowerCase()}</p>
-     <div className="whCounts"><span>Looked for <b>{open.looked}×</b></span><span>Moved <b>{open.moved}×</b></span></div>
+    <div className="whCounts"><span>Looked for <b>{open.looked}×</b></span><span>Moved <b>{open.moved}×</b></span></div>
+    {open.expiresAt&&<p className="whWhen">Reminder date · {new Date(open.expiresAt+'T12:00:00').toLocaleDateString()}</p>}
+    <section className="whDetailTools" aria-label="Item actions"><h4>Item actions</h4>
+     {open.loan?.active?<p className="whNote">With {open.loan.to} · since {new Date(open.loan.since).toLocaleDateString()}</p>:<input className="whInput" value={loanForm} onChange={e=>setLoanForm(e.target.value)} placeholder="Lent to…" aria-label="Person who borrowed this item"/>}
+     <button className="whSecondary" onClick={()=>toggleLoan(open)}>{open.loan?.active?'Mark as returned':'Mark as lent'}</button>
+     <button className="whSecondary" onClick={()=>shareItem(open)}>Share location</button>
+     {shareCard&&<pre className="whShareCard" role="status">{shareCard}</pre>}
+    </section>
      <button className="whPrimary" onClick={()=>resnap(open)}>I moved it — snap again</button>
      <p className="whNote">Opening an item counts as looking for it. That is the number Stats uses.</p>
     </div>
@@ -163,8 +191,10 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
      <h3>Find</h3>
      <div className="whSearch"><label htmlFor="wh-search"><span aria-hidden="true">⌕</span><input id="wh-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Try “passport”" aria-label="Search saved items"/></label>{query&&<button className="whClear" type="button" onClick={()=>setQuery('')} aria-label="Clear search">×</button>}</div>
      <div className="whFilterChips">{[['all','All'],['recent','Recent'],['frequent','Often misplaced']].map(([id,label])=><button key={id} aria-pressed={id==='all'&&!query} onClick={()=>setQuery('')}>{label}</button>)}</div>
+     {usualPlace&&<button className="whPrediction" onClick={()=>setQuery(usualPlace[0])}><b>{usualPlace[0]}</b><span>Most saved items are here · {usualPlace[1]} items</span><i>See items ↗</i></button>}
+     <div className="whRoomPicker"><label htmlFor="wh-room">Browse a place</label><select id="wh-room" value={room} onChange={e=>setRoom(e.target.value)}><option>All places</option>{[...new Set(items.map(x=>x.place))].map(p=><option key={p}>{p}</option>)}</select></div>
      <p className="whCount" role="status">{query?results.length+' of '+items.length+' items match':results.length>1?'More saved items':''}</p>
-     <div className={'whList'+(expandedRecents?' expanded':'')}>{(query?results:(expandedRecents?results:results.slice(0,6))).map(x=><button key={x.id} className="whRow" onClick={()=>look(x)}>
+     <div className={'whList'+(expandedRecents?' expanded':'')}>{(query?results:(room!=='All places'?results.filter(x=>x.place===room):(expandedRecents?results:results.slice(0,6)))).map(x=><button key={x.id} className="whRow" onClick={()=>look(x)}>
        <span className="whThumb"><ItemVisual item={x} label=""/></span>
        <span className="whRowText"><b>{x.name}</b><small>{x.place}</small><small>{x.when}</small></span>
        <span className="whChev" aria-hidden="true">›</span></button>)}
@@ -174,6 +204,13 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
     </div>
    :tab==='snap'?<div>
      <p className="whKicker">SNAP</p><h3>Putting it down?</h3>
+     <button className={'whVoice'+(voice?' active':'')} onClick={()=>{
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition
+      if(!SR){setVoice(false);setToast('Voice input is not available in this browser');return}
+      const rec=new SR();rec.lang='en-US';rec.interimResults=false;setVoice(true)
+      rec.onresult=e=>{const phrase=e.results[0][0].transcript;setSnapName(phrase);const match=items.find(x=>(x.name+' '+x.place).toLowerCase().includes(phrase.toLowerCase()));if(match)look(match);else setToast('Heard “'+phrase+'” · Add it below')}
+      rec.onerror=()=>{setVoice(false);setToast('Could not hear that. Try again.')};rec.onend=()=>setVoice(false);rec.start()
+     }}>{voice?'Listening…':'Search by voice'}　◉</button>
      <div className={'whFinder'+(flash?' flash':'')+(recognition.status==='loading'?' scanning':'')}>
        {snapPhoto?<img ref={photoPreview} className="whPhoto" src={snapPhoto} alt="Selected photo preview"/>:<Scene kind={snapKind} hue="#2b3a55" label="Illustrated camera placeholder"/>}
        <span className="whCorner tl"/><span className="whCorner tr"/><span className="whCorner bl"/><span className="whCorner br"/>
@@ -192,6 +229,7 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
      <p className="whFieldLabel">Where?</p>
     <div className="whChips">{places.map(p=><button key={p} aria-pressed={snapPlace===p&&!customPlace} onClick={()=>{pulse(7);setSnapPlace(p);setCustomPlace('');setSaved(null)}}>{p}</button>)}</div>
      <input className="whInput" value={customPlace} onChange={e=>setCustomPlace(e.target.value)} placeholder="Or describe the spot" aria-label="Place description"/>
+     <label className="whExpiryLabel" htmlFor="wh-expiry">Remind me on a date</label><input id="wh-expiry" className="whInput" type="date" value={expiryDate} onChange={e=>setExpiryDate(e.target.value)}/>
      <button className="whShutter" onClick={snap} aria-label="Take the photo and save it"><span/></button>
      <p className="whNote">{saved?'Saved — '+saved+'. Find it under Find, or search its name.':'Choose a photo or keep the illustration, then tap once to save it with a place and time. Re-snapping an item updates its place and counts as a move.'}<br/>Saved on this device only.</p>
     </div>
@@ -209,16 +247,19 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
      <p className="whFieldLabel">Places that hold the most</p>
      {placeCounts.map(([p,n])=><div className="whBar" key={p}><span>{p}</span><i><em style={{width:(n/maxPlace*100)+'%'}}/></i><b>{n}</b></div>)}
      <p className="whNote">Counts start from the demo data above. Opening an item adds one “looked for”; snapping it again adds one “moved” — try it and watch the bars change.</p>
+     <section className="whChecklist"><p className="whKicker">BEFORE YOU GO</p><h3>Got the essentials?</h3><p className="whNote">Your most looked for items, ready to check.</p>{[...items].sort((a,b)=>b.looked-a.looked).slice(0,5).map(item=><label key={item.id}><input type="checkbox" checked={Boolean(checkout[item.id])} onChange={e=>setCheckout(c=>({...c,[item.id]:e.target.checked}))}/><span>{item.name}</span><small>{item.place}</small></label>)}</section>
+     {items.some(x=>x.loan?.active)&&<section className="whChecklist"><p className="whKicker">LENT ITEMS</p>{items.filter(x=>x.loan?.active).map(x=><button className="whTimeRow" key={x.id} onClick={()=>look(x)}><span className="whRowText"><b>{x.name}</b><small>With {x.loan.to}</small></span><small>Since {new Date(x.loan.since).toLocaleDateString()}</small></button>)}</section>}
+     {items.some(x=>x.expiresAt)&&<section className="whChecklist"><p className="whKicker">REMINDERS</p>{items.filter(x=>x.expiresAt).map(x=><button className="whTimeRow" key={x.id} onClick={()=>look(x)}><span className="whRowText"><b>{x.name}</b><small>Reminder date</small></span><small>{new Date(x.expiresAt+'T12:00:00').toLocaleDateString()}</small></button>)}</section>}
     </div>:<div className="whSettings">
      <p className="whKicker">SETTINGS</p><h3>Your memory,<br/>your way.</h3>
      <div className="whSettingRow"><span><b>Keep photos on this device</b><small>Saved images stay in this browser.</small></span><i>ON</i></div>
-     <div className="whSettingRow"><span><b>Haptic feedback</b><small>Short taps confirm your actions.</small></span><i>ON</i></div>
+     <button className="whSettingRow whSettingButton" aria-pressed={haptics} onClick={()=>setHaptics(x=>!x)}><span><b>Haptic feedback</b><small>Short taps confirm your actions.</small></span><i>{haptics?'ON':'OFF'}</i></button>
      <p className="whNote">Whereabouts is a local concept prototype. It does not sync between devices.</p>
     </div>}
    {toast&&<div className="whToast" role="status"><span aria-hidden="true">✓</span>{toast}</div>}
   </div>
   <nav className="whTabs" aria-label="App sections">
-   {[['find','⌕','Find'],['snap','◎','Snap'],['stats','▥','Stats'],['settings','⚙','Settings']].map(([id,icon,label])=>
+  {[['find','⌕','Find'],['snap','◎','Snap'],['timeline','◷','Timeline'],['stats','▥','Stats'],['settings','⚙','Settings']].map(([id,icon,label])=>
     <button key={id} aria-pressed={tab===id&&!open} onClick={()=>{if(tab!==id||open)pulse(7);setTab(id);setOpenId(null)}}><span aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d={{find:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',snap:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',stats:'M4 20v-7h3v7z M11 20V4h3v16z M18 20V9h3v11z',settings:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0'}[id]}/></svg></span>{label}</button>)}
   </nav>
  </div>
