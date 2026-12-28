@@ -10,19 +10,24 @@ const rows=[['From','base',v=>'$'+v],['Display','display'],['Camera','camera'],[
 
 export function Compare({models,current,pick}){
  const [sel,setSel]=React.useState(()=>[current,current===0?1:0])
+ const [diffOnly,setDiffOnly]=React.useState(false)
+ const meaning=['Everyday essentials, light in hand.','For creators and power users.','Small hand. Big day.','A tablet that folds into a phone.']
  const toggle=n=>setSel(s=>s.includes(n)?s.filter(x=>x!==n):s.length<2?[...s,n]:s)
  return <section className="sx sxCompare">
   <h3>Compare. <span>Pick two.</span></h3>
   <div className="sxChips">{models.map((m,n)=><button key={m.name} disabled={sel.length===2&&!sel.includes(n)} aria-pressed={sel.includes(n)} onClick={()=>toggle(n)}>{m.name}</button>)}</div>
+  <label className="diffToggle"><input type="checkbox" checked={diffOnly} onChange={e=>setDiffOnly(e.target.checked)}/> Highlight differences only</label>
   <p className="compareStatus" role="status">{sel.length<2?"Select two models to compare.":"Two selected. Remove one to compare another."}</p>
   {sel.length>1&&<div className="sxTable" style={{'--cols':sel.length}}>
    <div className="sxRow sxHead"><span/>{sel.map(n=><b key={n}>{models[n].name}</b>)}</div>
    {rows.map(([label,key,fmt])=>{
     const vals=sel.map(n=>key==='base'?models[n].base:phoneSpecs[n][key])
     const diff=new Set(vals).size>1
+    if(diffOnly&&!diff)return null
     return <div className={'sxRow'+(diff?' sxDiff':'')} key={key}><span>{label}</span>
      {vals.map((v,i)=><span key={i}>{fmt?fmt(v):v}</span>)}</div>
    })}
+   <div className="sxRow sxMeaning"><span>Best for</span>{sel.map(n=><span key={n}>{meaning[n]}</span>)}</div>
    <div className="sxRow"><span/>{sel.map(n=><button key={n} className="sxPick" onClick={()=>pick(n)}>{n===current?'Viewing':'View '+models[n].name}</button>)}</div>
   </div>}
  </section>

@@ -234,6 +234,8 @@ function Store({close}){
  const [wish,setWish]=React.useState([])
  const [recent,setRecent]=React.useState([])
  const [order,setOrder]=React.useState([])
+ const [light,setLight]=React.useState('Studio')
+ const [copied,setCopied]=React.useState(false)
  const phone=phoneModels[model]
  const appliedCredit=cart.some(i=>i.model!==undefined)?credit:0
  const total=Math.max(0,cart.reduce((sum,item)=>sum+item.price,0)-appliedCredit)
@@ -267,12 +269,14 @@ function Store({close}){
       <Device id={m.finish} model={n}/><b>{m.name}</b><small>{m.tag}</small><span>From ${m.base}</span>
      </div>)}</div>
     {!!recent.length&&<div className="sxRecent">Recently viewed {recent.map(n=><button key={n} onClick={()=>pickModel(n)}>{phoneModels[n].name}</button>)}</div>}
-    <div className="product" style={{'--ambience':finishes[color][1],'--ambience-dark':finishes[color][2]}}>
+    <div className="product" style={{'--ambience':finishes[color][1],'--ambience-dark':finishes[color][2]}} data-light={light}>
      <StudioDevice key={model} color={color} model={model}/>
      <div className="config">
       <h2>{phone.name}</h2><p>{phone.spec}</p>
       <h3>Finish. {finishes[color][0]}</h3>
       <div className="colors">{finishes.map(([name,light],n)=><button key={name} aria-label={name} aria-pressed={color===n} style={{background:light}} onClick={()=>tint(n)}/>)}</div>
+      <h3>Light. <span className="cfgHint">See the finish where you live.</span></h3>
+      <div className="sxChips lightChips">{['Studio','Daylight','Warm','Night'].map(name=><button key={name} aria-pressed={light===name} onClick={()=>setLight(name)}>{name}</button>)}</div>
       <h3>Storage. <span className="cfgHint">How much space do you need?</span></h3>
       {specs.map((name,n)=><button key={name} className="option storageOption" aria-pressed={size===n} onClick={()=>choose(n)}><span className="storageMain"><b>{name}</b><small className="storageGuide">{storageGuide[n][0]} {storageGuide[n][1]}</small></span><small>${phone.base+n*150}</small></button>)}
       <p className={'sxStock '+stockKind}><i/>{stockLabel}{stockKind==='out'?' — try another finish or storage.':''}</p>
@@ -283,6 +287,7 @@ function Store({close}){
      </div></div>
     <ShopTabs models={phoneModels} current={model} pick={pickModel} model={model} name={phone.name}/>
     <div className="buyBar"><div><b>{phone.name}</b><small>{finishes[color][0]} · {specs[size]}</small></div>
+     <button className="copyCfg" onClick={()=>{navigator.clipboard?.writeText(phone.name+' · '+finishes[color][0]+' · '+specs[size]+' · $'+price);setCopied(true);setTimeout(()=>setCopied(false),1800)}}>{copied?'Copied ✓':'Copy configuration'}</button>
      <span className="buyBarPrice">${price}</span>
      <button className="buy" disabled={stockKind==='out'} onClick={addPhone}>{stockKind==='out'?'Sold out':'Add to bag'}</button></div>
     </>:
@@ -349,6 +354,8 @@ function LumaStudy(){
     <div><div className="label">INTERACTIVE PREVIEW</div><h2>Luma One</h2>
      <p>Finish · {finishes[color][0]}</p>
      <div className="colors">{finishes.map(([name,light],n)=><button key={name} aria-label={name} aria-pressed={color===n} style={{background:light}} onClick={()=>tint(n)}/>)}</div>
+      <h3>Light. <span className="cfgHint">See the finish where you live.</span></h3>
+      <div className="sxChips lightChips">{['Studio','Daylight','Warm','Night'].map(name=><button key={name} aria-pressed={light===name} onClick={()=>setLight(name)}>{name}</button>)}</div>
      <p>Storage</p><div className="storage">{[128,256,512].map((gb,n)=><button key={gb} aria-pressed={size===n} onClick={()=>choose(n)}>{gb} GB</button>)}</div>
      <div className="estimate" aria-live="polite">${799+size*150} USD</div>
     </div>
