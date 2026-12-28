@@ -60,7 +60,7 @@ function pulse(duration=9){try{if(typeof navigator!=='undefined'&&typeof navigat
 function compressPhoto(file){
  return new Promise((resolve,reject)=>{
   const url=URL.createObjectURL(file),image=new Image()
-  image.onload=()=>{const scale=Math.min(1,800/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);resolve(canvas.toDataURL('image/jpeg',.76))}
+  image.onload=()=>{const scale=Math.min(1,640/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);resolve(canvas.toDataURL('image/jpeg',.66))}
   image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Could not open this image'))}
   image.src=url
  })
