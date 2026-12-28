@@ -222,3 +222,4 @@
 .whFilmCaption{margin:13px 2px 48px;color:#9aa69d;font-size:12px}
 .whFilmLoopHeading{margin-top:35px}
 .whFilmLoopHeading h3{font-size:clamp(25px,4vw,42px);font-weight:450;letter-spacing:-.05em}
+.whTagChoice{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px;color:#a9adba;font-size:12px}.whTagChoice>span{margin:0;padding:0;background:none;color:inherit;font:inherit}.whTagChoice button{border:1px solid #ffffff2c;border-radius:20px;padding:6px 10px;color:#c9cad1;font-size:12px}.whTagChoice button[aria-pressed=true]{background:#e4ebd9;border-color:#e4ebd9;color:#1b241b}

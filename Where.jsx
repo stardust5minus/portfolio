@@ -93,6 +93,7 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
  const [snapPhoto,setSnapPhoto]=React.useState('')
  const [photoError,setPhotoError]=React.useState('')
  const [recognition,setRecognition]=React.useState({status:'idle',result:null})
+ const [saveAsTag,setSaveAsTag]=React.useState(false)
  const photoInput=React.useRef(null)
  const photoPreview=React.useRef(null)
  const manualType=React.useRef(false)
@@ -133,11 +134,12 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
  function snap(){
   const name=(snapName.trim()||kinds.find(k=>k[0]===snapKind)[1])
   const place=customPlace.trim()||snapPlace
+  const kindLabel=kinds.find(k=>k[0]===snapKind)?.[1]||'Item'
   pulse([18,28,18]);setFlash(true);setTimeout(()=>setFlash(false),450)
   setItems(v=>{
    const hit=v.find(x=>x.name.toLowerCase()===name.toLowerCase())
-   if(hit)return [{...hit,name,kind:snapKind,place,when:'Just now',days:0,moved:hit.moved+1,hue:'#2b3a55',image:snapPhoto||hit.image},...v.filter(x=>x.id!==hit.id)]
-   return [{id:'item-'+Date.now(),name,kind:snapKind,place,when:'Just now',days:0,looked:0,moved:1,hue:'#2b3a55',image:snapPhoto||undefined},...v]
+   if(hit)return [{...hit,name,kind:snapKind,tag:kindLabel,place,when:'Just now',days:0,moved:hit.moved+1,hue:'#2b3a55',image:snapPhoto||hit.image},...v.filter(x=>x.id!==hit.id)]
+   return [{id:'item-'+Date.now(),name,kind:snapKind,tag:kindLabel,place,when:'Just now',days:0,looked:0,moved:1,hue:'#2b3a55',image:snapPhoto||undefined},...v]
   })
   setSaved(name+' · '+place);if(onSaved)onSaved(name,place);setToast(name+' saved to this device');setQuery('');setSnapPhoto('');setPhotoError('')
  }
@@ -184,8 +186,9 @@ export function WhereApp({items,setItems,onSaved,backRef,initialTab}){
      {recognition.status==='ready'&&recognition.result&&<div className="whRecognition" role="status"><span className="whRecognitionCheck" aria-hidden="true">✳</span><div><small>{recognition.result.kind?'SUGGESTED ITEM':'POSSIBLE MATCH'}</small><b>{recognition.result.label}</b><small>{Math.round(recognition.result.score*100)}% model score · tap to confirm or edit</small></div><button type="button" onClick={()=>{pulse(7);manualType.current=true;if(recognition.result.kind){setSnapKind(recognition.result.kind);setSnapName('')}else{setSnapKind('box');setSnapName(recognition.result.raw)}}}>{recognition.result.kind?'Use':'Name it'}</button></div>}
      {recognition.status==='error'&&<p className="whRecognitionFallback" role="status">Couldn’t run recognition this time. Choose the item below and continue.</p>}
      <p className="whFieldLabel">What is it?</p>
-    <div className="whChips">{kinds.map(([k,label])=><button key={k} aria-pressed={snapKind===k} onClick={()=>{pulse(7);manualType.current=true;setSnapKind(k);setSnapName('');setSaved(null)}}>{label}</button>)}</div>
+    <div className="whChips">{kinds.map(([k,label])=><button key={k} aria-pressed={snapKind===k} onClick={()=>{pulse(7);manualType.current=true;setSnapKind(k);setSnapName('');setSaveAsTag(false);setSaved(null)}}>{label}</button>)}</div>
      <input className="whInput" value={snapName} onChange={e=>setSnapName(e.target.value)} placeholder="Or name it yourself" aria-label="Item name"/>
+     {snapName.trim()&&snapName.trim().toLowerCase()!==kinds.find(k=>k[0]===snapKind)?.[1].toLowerCase()&&<div className="whTagChoice" role="group" aria-label="Item tag"><span>Tag</span><button type="button" aria-pressed={!saveAsTag} onClick={()=>setSaveAsTag(false)}>{kinds.find(k=>k[0]===snapKind)?.[1]}</button><button type="button" aria-pressed={saveAsTag} onClick={()=>setSaveAsTag(true)}>Save as “{snapName.trim()}”</button></div>}
      <p className="whFieldLabel">Where?</p>
     <div className="whChips">{places.map(p=><button key={p} aria-pressed={snapPlace===p&&!customPlace} onClick={()=>{pulse(7);setSnapPlace(p);setCustomPlace('');setSaved(null)}}>{p}</button>)}</div>
      <input className="whInput" value={customPlace} onChange={e=>setCustomPlace(e.target.value)} placeholder="Or describe the spot" aria-label="Place description"/>
