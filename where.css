@@ -218,3 +218,7 @@
 .whFilmStage>p{margin:17px 0 0;color:#aab9ae;font:9px monospace;letter-spacing:.15em}
 @media(max-width:700px){.whFeatureGrid{grid-template-columns:1fr}.whFeatureCard{min-height:275px}.whFeatureFrame{width:118px;right:20px;bottom:20px}.whFilmStage{padding-inline:8px}.whFilmPhone{width:min(100%,315px)}}
 @media(prefers-reduced-motion:reduce){.whFilmShot{animation:none;opacity:0}.whFilmShot:first-of-type{opacity:1}}
+.whFilmVideo{display:block;width:100%;max-height:680px;aspect-ratio:16/9;object-fit:cover;background:#050706;border:1px solid #ffffff20;border-radius:22px;box-shadow:0 25px 70px #0008}
+.whFilmCaption{margin:13px 2px 48px;color:#9aa69d;font-size:12px}
+.whFilmLoopHeading{margin-top:35px}
+.whFilmLoopHeading h3{font-size:clamp(25px,4vw,42px);font-weight:450;letter-spacing:-.05em}

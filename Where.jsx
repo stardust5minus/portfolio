@@ -2,6 +2,7 @@ import React from "react"
 import './where.css'
 import appIcon from './whereabouts-icon.svg'
 import Phone from './Phone.jsx'
+import filmPoster from './film-poster.jsx'
 
 let visionModelPromise
 function getVisionModel(){
@@ -252,8 +253,14 @@ export default function WhereStudy(){
     </div>
     <p className="whFeatureFootnote">Concept prototype · Recognition and records run in this browser · No real account or cloud sync</p>
    </section>
-   <section className="whFilm" aria-label="Whereabouts product preview">
-    <div className="whFilmHeading"><span>WHEREABOUTS / IN MOTION</span><h2>A little less looking.<br/>A little more living.</h2></div>
+   <section className="whFilm" aria-label="Whereabouts product film">
+    <div className="whFilmHeading"><span>WHEREABOUTS / PRODUCT FILM</span><h2>A little less looking.<br/>A little more living.</h2></div>
+    <video className="whFilmVideo" controls playsInline preload="metadata" poster={filmPoster} aria-label="Whereabouts product film">
+     <source src="./whereabouts-film-edit.mp4" type="video/mp4"/>
+     Your browser does not support embedded video.
+    </video>
+    <p className="whFilmCaption">A small memory for the things that make up a day.</p>
+    <div className="whFilmHeading whFilmLoopHeading"><span>PRODUCT FLOW / LOOP</span><h3>Find · Snap · Remember</h3></div>
     <div className="whFilmStage"><div className="whFilmPhone"><div className="whFilmScreen"><div className="whFilmStatus">9:41 <i>●●● ▰</i></div><div className="whFilmShot shotFind"><small>WHEREABOUTS</small><b>Find</b><div className="whFilmSearch">⌕ &nbsp; passport</div><div className="whFilmRow"><i>▱</i><span><b>Keys</b><small>Entryway bowl · Just now</small></span></div><div className="whFilmRow"><i>◉</i><span><b>Glasses</b><small>Bedside table · Yesterday</small></span></div></div><div className="whFilmShot shotSnap"><small>02 / SNAP</small><b>Put it down.<br/>Keep the place.</b><div className="whFilmCamera"><Scene kind="keys" hue="#3b4037" label="Keys in the camera preview"/><i/></div><span>Saved · Entryway bowl</span></div><div className="whFilmShot shotStats"><small>04 / STATS</small><b>Patterns,<br/>remembered.</b><div className="whFilmBars"><i/><i/><i/></div><span>Keys are looked for most.</span></div><div className="whFilmNav"><i>⌕</i><i>◎</i><i>▥</i><i>⚙</i></div></div></div><p>FIND&nbsp; → &nbsp;SNAP&nbsp; → &nbsp;REMEMBER</p></div>
    </section>
    <div className="chapter"><div className="label">01　 /　 THE PROBLEM</div><div>
