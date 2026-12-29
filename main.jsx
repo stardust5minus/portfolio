@@ -204,6 +204,7 @@ function Store({close,initialColor,initialSize}){
  const [color,tint]=React.useState(initialColor??initial.color)
  React.useEffect(()=>{if(initialColor!=null)tint(initialColor)},[initialColor])
  const [size,choose]=React.useState(initialSize??initial.size)
+ React.useEffect(()=>{if(initialSize!=null)choose(initialSize)},[initialSize])
  const [model,setModel]=React.useState(initial.model)
  const [credit,setCredit]=React.useState(0)
  const [wish,setWish]=React.useState([])
@@ -380,13 +381,14 @@ function LumaStudy(){
    <section className="lumaFilmSection" aria-labelledby="luma-film-heading"><div><span className="label">LUMA / BRAND FILM</span><h2 id="luma-film-heading">A connected family, made to feel simple.</h2></div><video className="lumaFilm" controls playsInline preload="metadata" aria-label="Luma brand product film" src={lumaFilm}/></section>
    <div className="chapter"><div className="label">01　 /　 THE PROBLEM</div><div>
     <h2>Many products. One connected experience.</h2>
-    <p>A premium device brand needs to do more than show a hero product. People move between phones, audio, wearables and accessories, then compare configurations, compatibility and price.</p>
-    <p>The challenge was to make the family feel coherent while giving each product enough room to explain what makes it useful.</p>
+    <p>Shopping for a phone online removes a physical experience: you cannot hold it, compare its finishes in different light, or see how it fits into a wider device ecosystem. Product specifications on their own do not answer those questions.</p>
+    <p>The design question: how might a first-time visitor move from discovering the brand to choosing a device and configuration, without losing track of what they have selected or how much it costs?</p>
+    <p><strong>Role &amp; scope:</strong> Self-directed product and interaction design concept, explored through AI-assisted web prototyping, visual iteration and interactive demos. Luma is a fictional brand; the design hypothesis has not been validated with users.</p>
    </div></div>
    <div className="chapter"><div className="label">02　 /　 INTERACTION DESIGN</div><div>
     <h2>Let each product tell its story.</h2>
-    <p>The experience moves from a brand film and an orbiting device family into an interactive storefront. Product pages make room for 360° models, camera layers, finish and lighting controls, storage comparisons and clear pricing. On small screens, the camera story becomes a short, non-sticky sequence so the product, labels and next section stay in their own space. In the store, product details stay readable and the checkout action stays within easy reach.</p>
-    <p>Across the store, shoppers can compare devices, explore accessories, build a bundle and try demonstrations for charging speed, battery life and noise control. Cart rows keep the selected device, configuration and price together through review.</p>
+    <p>I organized the experience around three decisions a shopper needs to make: understand the product family, inspect an individual device, and choose a configuration. The brand film and orbit establish the family; the product stage then reveals detail; the store keeps configuration and price together.</p>
+    <p>On desktop, the story uses a sticky product stage so the device remains in view while the explanation changes. On small screens, I chose a shorter, non-sticky sequence to give text and controls their own space. The trade-off is less cinematic motion in exchange for a layout designed to be easier to read and navigate.</p>
    </div></div>
    <section className="studyShowcase" id="story-motion" aria-label="Scroll through the product interaction">
     <div className="showcaseBeats">
@@ -413,11 +415,11 @@ function LumaStudy(){
      <button className="demoLink configStoreLink" onClick={open}>Try this configuration in the store ↗</button>
     </div>
    </div>
-   <section className="studyPrinciples" id="design-principles"><div className="label">03　 /　 DESIGN PRINCIPLES</div><h2>Three rules behind the experience.</h2><div className="principleCards"><a href="?project=luma-about#ecosystem"><small>01 / ONE FAMILY</small><b>Make the ecosystem visible.</b><span>Move from the brand story to a shared product stage and configurable bundle.</span><i>Explore the family ↘</i></a><a href="#story-motion"><small>02 / MOTION WITH PURPOSE</small><b>Let motion explain.</b><span>Use 360° product turns and camera layers to make design details tangible.</span><i>Explore product detail ↘</i></a><a href="#interaction-preview"><small>03 / CHOICES WITH CONTEXT</small><b>Keep decisions connected.</b><span>Finish, lighting, storage and price stay together as the configuration changes.</span><i>Try the configurator ↘</i></a></div></section>
+   <section className="studyPrinciples" id="design-principles"><div className="label">03　 /　 DESIGN DECISIONS</div><h2>Three choices, and why they matter.</h2><div className="principleCards"><a href="?project=luma-about#ecosystem"><small>01 / ONE FAMILY</small><b>Make the ecosystem visible.</b><span>Instead of isolated product pages, I used the device orbit and bundle builder to show how the family fits together. The product links keep that story connected to the store.</span><i>Explore the family ↘</i></a><a href="#story-motion"><small>02 / MOTION WITH PURPOSE</small><b>Let motion explain.</b><span>Instead of relying only on a film or specification list, I made rotation and camera layers interactive. Motion is a way to inspect a detail, not a requirement for reading the product story.</span><i>Explore product detail ↘</i></a><a href="#interaction-preview"><small>03 / CHOICES WITH CONTEXT</small><b>Keep decisions connected.</b><span>Instead of asking shoppers to remember earlier choices, I paired the model with live finish, storage and price feedback. A summary carries the selected configuration into the demo store.</span><i>Try the configurator ↘</i></a></div></section>
    <div className="chapter"><div className="label">04　 /　 NEXT TEST</div><div>
     <h2>Does the whole system make sense?</h2>
-    <p>I’d ask people to move between a phone, earbuds and a watch, then build a student or travel set. Can they explain which devices work together, what changes with each finish and how the bundle price is calculated?</p>
-    <p>I’d also check whether the product demos help people understand the benefit, or simply add motion without helping them decide.</p>
+    <p>Next, I would observe first-time visitors choosing a phone finish and storage, explaining the price difference, and building a student or travel set. I would record whether they can finish without help, any backtracking or misselections, and whether they can explain the final price.</p>
+    <p>I would repeat the same tasks on a narrow phone viewport and with reduced motion. The goal is to see whether the interactive demos actually support decisions without obscuring controls. These are proposed tests, not measured results.</p>
     <button className="demoLink" onClick={open}>Try the store ↗</button><p className="disclaimer">Concept store · No real payments</p>
    </div></div>
   </article>
