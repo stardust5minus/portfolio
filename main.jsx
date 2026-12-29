@@ -9,6 +9,7 @@ import React from "react"
 import filmPoster from './film-poster.jsx'
 import productFilm from './whereabouts-film-edit.mp4?url'
 import lumaFilm from './luma-one-film.mp4?url'
+import lumaFilmPoster from './luma-film-poster.jpg'
 import './motion.css'
 import './type.css'
 import Front from './Front.jsx'
@@ -427,7 +428,8 @@ function LumaStudy(){
     <div><small>PRODUCT</small><b>Connected device ecosystem</b></div>
     <div><small>TOOLS</small><b>React · Three.js · CSS</b></div><div><small>STATUS</small><b>Concept store · No real payments</b></div>
    </section>
-   <section className="lumaFilmSection" aria-labelledby="luma-film-heading"><div><span className="label">LUMA / BRAND FILM</span><h2 id="luma-film-heading">A connected family, made to feel simple.</h2></div><video className="lumaFilm" controls playsInline preload="metadata" aria-label="Luma brand product film" src={lumaFilm}/></section>
+   <section className="caseAtGlance" aria-label="Luma case study at a glance"><div><small>THE CHALLENGE</small><b>Help people understand a connected device family and choose a configuration with confidence.</b></div><div><small>DESIGN RESPONSE</small><b>Keep product details, finish, storage and price visible in one continuous journey.</b></div><div><small>WHAT EXISTS</small><b>Interactive product family, 3D inspection, configurator and concept checkout.</b></div></section>
+   <section className="lumaFilmSection" aria-labelledby="luma-film-heading"><div><span className="label">LUMA / BRAND FILM</span><h2 id="luma-film-heading">A connected family, made to feel simple.</h2></div><video className="lumaFilm" controls playsInline preload="metadata" aria-label="Luma brand product film" poster={lumaFilmPoster} src={lumaFilm}/></section>
    <div className="chapter"><div className="label">01　 /　 THE PROBLEM</div><div>
     <h2>Many products. One connected experience.</h2>
     <p>Shopping for a phone online removes a physical experience: you cannot hold it, compare its finishes in different light, or see how it fits into a wider device ecosystem. Product specifications on their own do not answer those questions.</p>
@@ -438,6 +440,7 @@ function LumaStudy(){
     <h2>Keep the product and the decision together.</h2>
     <p>The journey starts with the full device family, then moves into 360° product details, camera layers and configuration. Finish, lighting, storage and price stay visible as a choice changes. On small screens, the camera story becomes a short, non-sticky sequence so the product, labels and next section keep their own space.</p>
     <p>The store extends the phone into a system: compare devices, explore accessories, build a bundle and try charging, battery and noise-control demonstrations. The bag carries the selected product, configuration and total into order review.</p>   </div></div>
+   <section className="decisionPath" aria-label="Luma experience design process"><div className="label">HOW THE EXPERIENCE TAKES SHAPE</div><h2>From discovery to a clear decision.</h2><div className="decisionPathTrack"><article><span>01</span><b>Discover</b><p>See the device family and how products connect.</p></article><i aria-hidden="true">→</i><article><span>02</span><b>Inspect</b><p>Turn the product and explore the camera detail.</p></article><i aria-hidden="true">→</i><article><span>03</span><b>Configure</b><p>Change finish and storage with price in view.</p></article><i aria-hidden="true">→</i><article><span>04</span><b>Review</b><p>Carry the selected configuration into the demo bag.</p></article></div><p className="decisionPathNote">This is the implemented concept flow. It has not been validated with shoppers.</p></section>
    <section className="studyShowcase" id="story-motion" aria-label="Scroll through the product interaction">
     <div className="showcaseBeats">
      <article className={'showcaseBeat'+(storyBeat===0?' isActive':'')} data-beat="0" ref={el=>beatRefs.current[0]=el}><span>01 / PRODUCT FAMILY</span><h3>Start with the whole system.</h3><p>Phones, wearables, audio and accessories share one visual language.</p></article>
@@ -522,7 +525,7 @@ function LumaFlipBook({finish,setFinish}){
  React.useEffect(()=>{const node=ref.current;if(!node)return;const io=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){setOpened(true);io.disconnect()}},{threshold:.22});io.observe(node);return()=>io.disconnect()},[])
  return <div ref={ref} className={'lumaFlipBook'+(opened?' isOpened':'')} data-side={productSide?'product':'film'}>
   <div className="lumaBookSpine" aria-hidden="true"/>
-  <div className="lumaBookSheet lumaBookFilm"><FilmPreview src={lumaFilm} poster={undefined} label="Luma One product film" className="lumaPromo" active={!productSide}/></div>
+  <div className="lumaBookSheet lumaBookFilm"><FilmPreview src={lumaFilm} poster={lumaFilmPoster} label="Luma One product film" className="lumaPromo" active={!productSide}/></div>
   <div className="lumaBookSheet lumaBookProduct"><div className="lumaBookProductInner"><span className="lumaBookLabel">LUMA ONE / PRODUCT VIEW</span><Device id={finish} interactive/><div className="lumaBookFinishes" role="group" aria-label="Phone finish">{finishes.map(([name,light],i)=><button key={name} aria-label={name} aria-pressed={finish===i} style={{'--finish':light}} onClick={()=>setFinish(i)}/>)}</div><b>{finishes[finish][0]}</b><small>Drag to turn the phone</small></div></div>
   <div className="lumaBookTabs" role="group" aria-label="Luma showcase pages"><button type="button" aria-pressed={!productSide} onClick={()=>setProductSide(false)}>Film</button><button type="button" aria-pressed={productSide} onClick={()=>setProductSide(true)}>Phone</button></div>
  </div>
@@ -566,7 +569,7 @@ function DesignLens(){
  },[active])
  return <>
  {active&&<div className="lensGrid" aria-hidden="true"/>}
- <button className="lensToggle" aria-pressed={active} aria-keyshortcuts="D" onClick={()=>setActive(v=>!v)}>
+ <button className="lensToggle" title="Toggle the subtle pointer light and interaction preview" aria-label={active?"Turn off design preview effects":"Turn on design preview effects"} aria-pressed={active} aria-keyshortcuts="D" onClick={()=>setActive(v=>!v)}>
  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 5h12M2 11h12M5 2v12M11 2v12"/></svg>
  {active?'Exit design mode':'Design mode'}<kbd>D</kbd></button>
  </>
