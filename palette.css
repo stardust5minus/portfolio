@@ -1,0 +1,74 @@
+:root{
+ --portfolio-bg:#0b0d11;
+ --portfolio-panel:#141a22;
+ --portfolio-ink:#edf0f3;
+ --portfolio-muted:#aeb7c1;
+ --portfolio-accent:#aebfce;
+ --portfolio-accent-bright:#d4dce3;
+ --portfolio-line:#ffffff24;
+}
+html,body{background:var(--portfolio-bg);color:var(--portfolio-ink)}
+.portfolioHome{color:var(--portfolio-ink)}
+.portfolioHome>header{border-color:var(--portfolio-line)}
+.portfolioHome header a:hover,.portfolioHome .jlWords a span{color:var(--portfolio-accent)}
+.portfolioHome .jlRole{color:#b9c3ce}
+.portfolioHome .jlRole:before{background:var(--portfolio-accent);box-shadow:0 0 12px #aebfce55}
+.portfolioHome .jlWords h1 em,.portfolioHome :is(#work,#about h2) em{color:#cbd3db}
+#root .portfolioHome .jlWords h1 em,#root .portfolioHome :is(#work,#about h2) em,#root .portfolioHome .jlSkills em{color:#cbd3db}
+.portfolioHome .jlWords a{border-color:#ffffff55}
+.portfolioHome .jlWords a:hover{color:var(--portfolio-ink)}
+.portfolioHome .jlWords a:hover span{color:#e1e6eb}
+.portfolioHome .projectMeta{color:#aab8c5}
+.portfolioHome .projectCaption p{color:#b8c0c9}
+.portfolioHome .projectActions a{background:#e1e6eb;color:#151a20}
+.portfolioHome .projectActions :is(a,button):hover{background:#aebdca;color:#10151a}
+.portfolioHome :is(a,button):focus-visible{outline-color:#b7c6d2}
+.portfolioHome .project-2 .cover{background:radial-gradient(ellipse at 42% 80%,#34465a,#1b2531 66%,#11161d)}
+.portfolioHome .jlSkills>h2 em{color:#cad2da}
+.portfolioHome .jlSkills summary i{color:#aebfce}
+.portfolioHome .jlSkills details[open]{border-color:#aebfce55}
+#root .portfolioHome .jlSkills summary:hover,#root .portfolioHome .jlSkills details[open] summary,#root .portfolioHome .jlSkills summary:after{color:#aebfce}
+.portfolioHome .contact a{color:#c4ced7}
+.portfolioHome .foot-line span{color:#aeb7c1}
+.study{color:var(--portfolio-ink)}
+.study>header{border-color:var(--portfolio-line)}
+.study>header a:hover,.jlNext a:hover,.jlSkip:hover{color:var(--portfolio-accent-bright)}
+.study .label,.studyFacts small,.showcaseBeat span,.showcaseMarker,.principleCards small{color:#afc0ce}
+.study .storyHero{background:radial-gradient(ellipse 32% 56% at 79% 49%,#aebfce12,transparent)}
+.study .demoLink,.study .jlLinks a:first-child{background:#e1e6eb;color:#14191f}
+.study .demoLink:hover,.study .jlLinks a:first-child:hover{background:#b7c4cf;color:#11161b}
+.study .chapter p,.study .storyHero p{color:#c0c6ce}
+.studyFacts{border-color:#ffffff25}
+.studyFacts b{color:#dce1e6}
+.showcaseDevice{background:radial-gradient(ellipse at 50% 54%,#26313d 0,transparent 58%),linear-gradient(150deg,#151b23,#0b0d11)}
+.studyPrinciples .principleCards a{background:linear-gradient(145deg,#171d25,#0d1015)}
+.studyPrinciples .principleCards a:hover{border-color:#aebfce70;background:linear-gradient(145deg,#202a35,#0d1015)}
+.cameraHotspot{background:#e1e6eb;color:#17212b}
+.cameraHotspot i{background:#748da3;box-shadow:0 0 0 4px #748da325}
+.cameraBreakdown>span{color:#b6c3ce}
+.jlNext{border-color:#ffffff28}
+.jlDialog{background:linear-gradient(150deg,#1d242d,#101318 70%)}
+.jlDialog::backdrop{background:#06080bd9}
+.jlReview input{accent-color:#aebfce}
+.jlDialogMeta{font:10px monospace!important;letter-spacing:.055em;color:#aebbc7!important}
+.study.whStudy .whHero h1 i,.study.whStudy .whHero .label{color:#b4c2ce}
+.study.whStudy .whFeatureHeader>span,.study.whStudy .whFeatureCard>span{color:#b4c2ce}
+.shopDialog .store .bar .cats button[aria-pressed=true]{background:#e1e6eb;color:#151a20}
+.store .cats button::after{background:#aebfce}
+.store .bagFeedback{border-color:#aebfce55;background:#aebfce12;color:#d0d9e0}
+.store .sxChargeProgress,.store .ancWave .hot,.store .ancToggle[aria-pressed=true] i{stroke:#aebfce;background:#aebfce;box-shadow:0 0 10px #aebfce55}
+.store .ancPlay{border-color:#aebfce66;color:#d4dce3;background:#aebfce12}
+.store .ancPlay:hover{background:#aebfce22}
+.store .sxChargeHead>small,.store .spec-kicker{color:#afc0ce}
+.lumaAbout{--bg:#0b0d11;--panel:#141a22;--ink:#edf0f3;--muted:#aeb7c1;--line:#ffffff24;--ice:#b8c8d4;--violet:#9eacba}
+.lumaAbout .aboutButton{background:#e1e6eb;color:#151a20!important}
+.lumaAbout .aboutButton:hover{background:#b8c5cf}
+.lumaAbout .aboutEyebrow,.lumaAbout .materialNote span{color:#b3c0cb}
+.lumaAbout .ecosystemInfo i{color:#c4ced7}
+@media(max-width:767px){.studyFacts{grid-template-columns:1fr}}
+@media(min-width:768px) and (max-width:1040px){.studyFacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#project-2 .cover.c2{display:grid;place-items:center;background:radial-gradient(ellipse at 32% 48%,#20364b,transparent 60%),linear-gradient(120deg,#0b1320,#191920)}
+#project-2 .speechArt{display:grid;place-items:center;width:100%;height:100%;min-height:0}
+#project-2 .speechArt svg{display:block;width:100%;height:100%;max-height:100%}
+#project-2 .speechArt:focus-visible{outline:2px solid #c0e8ff;outline-offset:-5px}

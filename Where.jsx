@@ -318,12 +318,18 @@ export default function WhereStudy(){
     <div><div className="label">WHEREABOUTS　 /　 MOBILE APP CONCEPT</div>
      <h1>Where did<br/>I put it<i>?</i></h1>
      <p>Snap a photo today. Find your passport weeks later, right down to the drawer.</p><div className="jlLinks"><a href="#app">Try the app ↓</a><a href="#film">Watch the film ↓</a></div>
-    <p className="disclaimer">Interactive prototype · Photos stay in this browser</p>
+    <p className="disclaimer">Concept prototype · Demo data stays in this browser</p>
     </div>
    <div id="app"><Phone/></div>
    </div>
+   <section className="studyFacts whStudyFacts" aria-label="Project overview">
+    <div><small>ROLE</small><b>Product and interaction design</b></div>
+    <div><small>CORE FLOW</small><b>Save · Find · Update</b></div>
+    <div><small>PLATFORM</small><b>Mobile web prototype</b></div>
+    <div><small>DATA</small><b>Stored in this browser</b></div>
+   </section>
    <section className="whFeatureIntro" aria-labelledby="wh-features-title">
-    <div className="whFeatureHeader"><span>ONE SMALL MEMORY</span><h2 id="wh-features-title">Right where<br/>you left it.</h2><p>Save a photo and a place. Search by either the item or its location.</p></div>
+    <div className="whFeatureHeader"><span>ONE SMALL MEMORY</span><h2 id="wh-features-title">Right where<br/>you left it.</h2><p>Save a photo and a place. Find it later by item, location or voice.</p></div>
     <div className="whFeatureGrid">
      <article className="whFeatureCard whFeatureFind"><span>01 / FIND</span><h3>Find it<br/>by name.</h3><p>Type “passport” to see where and when you last saved it.</p><div className="whFeatureSearch">⌕ &nbsp; passport <i>Desk drawer</i></div></article>
      <article className="whFeatureCard whFeatureSnap"><span>02 / SNAP</span><h3>Snap now.<br/>Name it later.</h3><p>Take a photo or choose one. Keep the suggested name or add your own.</p><div className="whFeatureFrame"><Scene kind="keys" hue="#3b4037" label="Illustrated keys preview"/><i>✓</i></div></article>
