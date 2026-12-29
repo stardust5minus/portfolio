@@ -72,3 +72,11 @@ html,body{background:var(--portfolio-bg);color:var(--portfolio-ink)}
 #project-2 .speechArt{display:grid;place-items:center;width:100%;height:100%;min-height:0}
 #project-2 .speechArt svg{display:block;width:100%;height:100%;max-height:100%}
 #project-2 .speechArt:focus-visible{outline:2px solid #c0e8ff;outline-offset:-5px}
+.speechStudy .speechStudyHero{display:grid;grid-template-columns:1fr 1.05fr;align-items:center;gap:5%;padding:clamp(58px,9vw,130px) 0}
+.speechStudy .speechStudyHero h1{font-size:clamp(46px,7vw,96px);line-height:.98;letter-spacing:-.065em;margin:22px 0}
+.speechStudy .speechStudyHero h1 i{color:#aebfce;font-style:normal}
+.speechStudy .speechStudyHero p{max-width:480px;color:#c0c6ce;font-size:17px;line-height:1.6;margin:0 0 26px}
+.speechStudy .speechStudyArt{min-width:0;aspect-ratio:1.4;display:grid;place-items:center;border:1px solid #ffffff1c;border-radius:22px;background:radial-gradient(ellipse at 32% 48%,#20364b,transparent 60%),linear-gradient(120deg,#0b1320,#191920);overflow:hidden}
+.speechStudy .speechArt{display:grid;width:100%;height:100%;place-items:center}
+.speechStudy .speechArt svg{width:100%;height:100%}
+@media(max-width:740px){.speechStudy .speechStudyHero{grid-template-columns:1fr;gap:26px;padding:52px 0}.speechStudy .speechStudyHero p{font-size:15px}.speechStudy .speechStudyArt{aspect-ratio:1.15}}

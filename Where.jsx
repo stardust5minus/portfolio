@@ -317,7 +317,7 @@ export default function WhereStudy(){
    <div className="whHero" id="where-story">
     <div><div className="label">WHEREABOUTS　 /　 MOBILE APP CONCEPT</div>
      <h1>Where did<br/>I put it<i>?</i></h1>
-     <p>Snap a photo today. Find your passport weeks later, right down to the drawer.</p><div className="jlLinks"><a href="#app">Try the app ↓</a><a href="#film">Watch the film ↓</a></div>
+     <p>Snap a photo today. Find your passport weeks later, right down to the drawer.</p><p className="whContribution">Role · Product design and implementation<br/>Tools · React, browser storage and on-device recognition demo</p><div className="jlLinks"><a href="#app">Try the app ↓</a><a href="#film">Watch the film ↓</a></div>
     <p className="disclaimer">Concept prototype · Demo data stays in this browser</p>
     </div>
    <div id="app"><Phone/></div>
@@ -325,7 +325,8 @@ export default function WhereStudy(){
    <section className="studyFacts whStudyFacts" aria-label="Project overview">
     <div><small>ROLE</small><b>Product and interaction design</b></div>
     <div><small>CORE FLOW</small><b>Save · Find · Update</b></div>
-    <div><small>PLATFORM</small><b>Mobile web prototype</b></div>
+    <div><small>PLATFORM</small><b>Mobile web · Demo below</b></div>
+    <div><small>TOOLS</small><b>React · Browser storage · ML demo</b></div>
     <div><small>DATA</small><b>Stored in this browser</b></div>
    </section>
    <section className="whFeatureIntro" aria-labelledby="wh-features-title">

@@ -425,7 +425,7 @@ function LumaStudy(){
     <div><small>ROLE</small><b>Product and interaction design</b></div>
     <div><small>SCOPE</small><b>Discover · Configure · Review</b></div>
     <div><small>PRODUCT</small><b>Connected device ecosystem</b></div>
-    <div><small>STATUS</small><b>Concept store · No real payments</b></div>
+    <div><small>TOOLS</small><b>React · Three.js · CSS</b></div><div><small>STATUS</small><b>Concept store · No real payments</b></div>
    </section>
    <section className="lumaFilmSection" aria-labelledby="luma-film-heading"><div><span className="label">LUMA / BRAND FILM</span><h2 id="luma-film-heading">A connected family, made to feel simple.</h2></div><video className="lumaFilm" controls playsInline preload="metadata" aria-label="Luma brand product film" src={lumaFilm}/></section>
    <div className="chapter"><div className="label">01　 /　 THE PROBLEM</div><div>
@@ -608,7 +608,7 @@ function App(){
      <Device key={finish} id={finish} interactive/></div>}
     </div>    <div className="projectCaption">
      <div><div className="projectMeta">0{n+1}　/　{type}</div><h3>{name}</h3><p>{descriptions[n]}</p></div>
-     <div className="projectActions">{n===0&&<a href="?project=luma">Read case study ↗</a>}{n===1&&<a href="?project=where">Read case study ↗</a>}{n===2?<a href={projects[n][4]} target="_blank" rel="noreferrer">{projects[n][5]}</a>:<button onClick={openProject}>{n===0?'Try the store ↗':'Try the app ↗'}</button>}</div>
+     <div className="projectActions">{n===0&&<a href="?project=luma">Read case study ↗</a>}{n===1&&<a href="?project=where">Read case study ↗</a>}{n===2&&<a href="?project=speech">Read case study ↗</a>}{n===2?<a href={projects[n][4]} target="_blank" rel="noreferrer">{projects[n][5]}</a>:<button onClick={openProject}>{n===0?'Try the store ↗':'Try the app ↗'}</button>}</div>
     </div>
    </article>
   })}</section>
@@ -626,6 +626,16 @@ function App(){
    <div className="foot-line"><span>✳ Jane Lou</span><span>Davis, California</span></div>
   </footer>
   <dialog className="shopDialog" aria-label="Luma demo store" ref={store} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}><Store initialColor={finish} close={()=>store.current.close()}/></dialog> </main>
+}
+function SpeechStudy(){
+ React.useEffect(()=>{document.title="Speech Review — Case Study · Jane Lou"},[])
+ return <main className="study speechStudy"><header><a className="jlHome" href="./">✳ Jane Lou</a><nav><a href="./#project-2">← Selected work</a><a href="https://github.com/stardust5minus/speech-review" target="_blank" rel="noreferrer">GitHub ↗</a></nav></header><article>
+  <div className="speechStudyHero"><div><div className="label">SPEECH REVIEW　/　RESEARCH TOOL</div><h1>Where does<br/>one word end<i>?</i></h1><p>Review a transcript against its recording, then adjust word timing where the two drift apart.</p><a className="demoLink" href="https://github.com/stardust5minus/speech-review" target="_blank" rel="noreferrer">View on GitHub ↗</a></div><div className="speechStudyArt"><SpeechCover/></div></div>
+  <section className="studyFacts" aria-label="Project overview"><div><small>ROLE</small><b>Product design and implementation</b></div><div><small>TOOLS</small><b>React · Web Audio · MFA</b></div><div><small>WORKFLOW</small><b>Listen · Review · Align</b></div><div><small>STATUS</small><b>Open source prototype</b></div></section>
+  <div className="chapter"><div className="label">01　 /　 THE PROBLEM</div><div><h2>Transcript and timing need to agree.</h2><p>Automatic transcription gives a useful first draft, but word boundaries can drift from the recording. Fixing one phrase often means switching between audio, text and alignment tools, then checking the same moment again.</p><p>Speech Review brings those pieces into one workspace so an annotator can hear a phrase, inspect its words and make a focused correction.</p></div></div>
+  <div className="chapter"><div className="label">02　 /　 DESIGN APPROACH</div><div><h2>Make the correction easy to hear and see.</h2><p>The transcript and waveform share a timeline. Select a word boundary, listen around it and adjust its position while neighboring words update with it. The waveform gives a visual cue, while playback keeps the recording as the reference.</p><p>The workflow connects transcript review with alignment output, reducing the need to lose context between steps.</p><p><strong>My contribution:</strong> I designed and built the browser interface, including transcript review and word-boundary adjustment. The project is available as open source.</p></div></div>
+  <div className="chapter"><div className="label">03　 /　 WHAT I’D TEST</div><div><h2>Does each edit feel dependable?</h2><p>I would test whether annotators can find a timing error, correct it and verify the result without replaying unrelated audio. I would also compare boundary accuracy and correction time across short and long recordings.</p><p>This is an open source research tool. These are design goals, not reported study results.</p><a className="demoLink" href="https://github.com/stardust5minus/speech-review" target="_blank" rel="noreferrer">Explore the project on GitHub ↗</a></div></div>
+ </article><footer className="jlNext"><a href="./#project-2">← Back to selected work</a></footer></main>
 }
 const route=new URLSearchParams(location.search).get('project')
 function PortfolioMotion(){
@@ -669,7 +679,7 @@ function PortfolioMotion(){
  },[])
  return <><div ref={light} hidden className="jlLight" aria-hidden="true"/><div className="jlProgress" aria-hidden="true"/></>
 }
-createRoot(document.getElementById('root')).render(<><PortfolioMotion/>{route==='luma-about'?<About/>:route==='luma'?<LumaStudy/>:route==='where'?<WhereStudy/>:<App/>}</>)
+createRoot(document.getElementById('root')).render(<><PortfolioMotion/>{route==='luma-about'?<About/>:route==='luma'?<LumaStudy/>:route==='where'?<WhereStudy/>:route==='speech'?<SpeechStudy/>:<App/>}</>)
 
 
 
