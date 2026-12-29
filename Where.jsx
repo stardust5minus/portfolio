@@ -358,6 +358,7 @@ export default function WhereStudy(){
     <p><b>What counts as a lookup?</b> Opening a record counts once, even if you were just browsing. Stats uses those counts to suggest five things to check before leaving.</p>
     <p><b>When a friend borrows it.</b> Mark an item as lent and enter a name. Stats shows who has it and since when. Mark it returned to take it off the list.</p>
    </div></div>
+   <section className="whereEvidence"><div className="label">CORE FLOW / IMPLEMENTED IN THE PROTOTYPE</div><h2>Capture once. Find it in the way you remember.</h2><div className="whereFlow"><article><small>01 / SNAP</small><b>Photo + place</b><p>Save an image, location and time together.</p></article><i>→</i><article><small>02 / SAVE</small><b>Keep it here</b><p>Demo records persist in this browser.</p></article><i>→</i><article><small>03 / FIND</small><b>Name, place or voice</b><p>Search the saved record and reopen its details.</p></article></div><p className="whereEvidenceNote">Prototype behavior shown above the fold. Voice and recognition depend on browser support and user confirmation.</p></section>
    <div className="chapter"><div className="label">03　 /　 WHAT I’D TEST NEXT</div><div>
     <h2>Would anyone snap twice?</h2>
     <p>I’d ask five people to try Whereabouts for a week. Do they take a second photo on a busy day? When they need something, do they search by name or place?</p>
